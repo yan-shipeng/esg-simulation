@@ -74,28 +74,17 @@
     .sidebar{display:grid;gap:16px;align-content:start;width:260px}
     .sticky{position:sticky;top:20px}
     /* v43：右栏不再自己滚动——面板按内容自然撑开，整页只留一条滚动条 */
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2){position:static;align-self:start}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{height:320px !important}
-    /* v19：选中带目标的动作后，决策网络图搬进动作卡，直接在图上点节点选人（固定点位，不再拖拽） */
+    /* v22：右栏已删，决策页单栏；选中动作后网络图进动作卡（桌面手机同一套）。
+       地图限宽居中，太宽会把节点拉得太散。 */
     .map-slot{margin:2px 0 10px}
-    .map-slot .svg-wrapper{height:340px;margin-top:6px}
+    .map-slot .svg-wrapper{height:360px;max-width:720px;margin:6px auto 0}
     .map-slot-hint{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.45}
-    @media (max-width:820px){.map-slot{display:none}}
-    /* v21：长按节点的浮动资料窗 */
+    /* v22：单击节点的浮动资料窗 */
     .node-pop{position:fixed;z-index:12000;width:300px;max-width:86vw;max-height:62vh;overflow:auto;
       background:#0e2230;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;
       box-shadow:0 16px 48px rgba(0,0,0,.55);color:var(--text);font-size:13px}
     @media (max-width:820px){
       .node-pop{left:50%!important;top:auto!important;bottom:calc(var(--tabbar-h,56px) + 66px);transform:translateX(-50%);width:92vw;max-height:48vh}}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2{max-height:none !important;overflow:visible !important}
-    /* v132：桌面宽屏下右栏（网络图）吸顶跟随——滚动动作列表时网络永远在视线里。
-       窄屏/手机维持原样（单列自然排版）。 */
-    @media (min-width:1100px){
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2){
-        position:sticky!important;top:60px;align-self:start;
-        max-height:calc(100vh - 80px);overflow-y:auto;overflow-x:hidden;
-      }
-    }
 
     .cards{display:grid;gap:12px}
     .card{padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);transition:border-color .16s ease,background-color .16s ease}
@@ -646,21 +635,6 @@
     #screen-decision > div[data-decision-grid]{gap:12px!important;grid-template-columns:minmax(0,1fr)!important}
     #screen-decision > div[data-decision-grid] > .panel{min-width:0}
     #screen-decision > div[data-decision-grid] .detail{overflow-wrap:break-word}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2){position:static!important;max-height:none!important;overflow:visible!important;order:2}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{height:300px!important}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed .svg-wrapper,
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed #detailBox2,
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed > h2,
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed > .small{display:none!important}
-    .net-toggle{
-      display:flex;align-items:center;justify-content:space-between;gap:8px;
-      width:100%;margin-top:10px;padding:11px 12px;border-radius:10px;
-      border:1px solid rgba(47,158,95,.35);background:rgba(47,158,95,.12);
-      color:#6fd8a0;font-size:13px;font-weight:700;text-align:left;
-    }
-    .net-collapsed .net-toggle{margin-top:0}
-    .net-toggle .chev{transition:transform .2s ease;font-size:15px}
-    .net-collapsed .net-toggle .chev{transform:rotate(-90deg)}
 
     /* v61：推进栏在所有阶段都贴着底部导航之上 */
     /* v116→v117：手机端把推进栏和标签栏做成一个连续的整体——同底色、去阴影去分界线。
@@ -2172,7 +2146,7 @@
     </section>
 
     <section class="screen" id="screen-decision">
-      <div data-decision-grid style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div data-decision-grid style="display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:20px">
         <div class="panel section">
           <div class="flow-steps" id="flowSteps">
             <span class="fs on" data-fs="1">① 选动作</span><span class="arrow">›</span>
@@ -2184,16 +2158,15 @@
           <div id="situationLine" style="margin-top:12px"></div>
           <div id="actionList" class="cards" style="margin-top:14px"></div>
         </div>
-        <div class="panel section">
-          <h2>决策时同步查看网络</h2>
-          <div class="small muted" id="decisionMapCaption">高亮节点表示选择对象；浅光圈节点处于"扩散影响圈"内，本轮抵抗力较低。</div>
-          <div class="svg-wrapper" style="height:500px;margin-top:12px">
-            <svg id="networkSvg2"></svg>
-          </div>
-          <div id="detailBox2" class="detail" style="margin-top:12px"></div>
-        </div>
       </div>
-  
+      <!-- v22：右栏已删——网络图只在选中动作时出现在动作卡里（桌面手机一致），
+           平时停在隐藏停车场；浮动资料窗负责看人物介绍 -->
+      <div id="mapPark" style="display:none">
+        <div class="svg-wrapper">
+          <svg id="networkSvg2"></svg>
+        </div>
+        <div class="small muted" id="decisionMapCaption">高亮节点表示选择对象；浅光圈节点处于"扩散影响圈"内，本轮抵抗力较低。</div>
+      </div>
     </section>
 
     <!-- v61：全局推进栏——从第一回合到结算，所有推进都走这一条 -->
@@ -4143,25 +4116,14 @@ function drawNetwork(svgId, forceView){
     text.textContent = p.name;
     nodeG.appendChild(text);
 
-    /* v19：节点职责单一——在决策页选中带目标的动作时，点节点就是选人；
-       其余情况点节点只是查看人物介绍。点位固定（PEOPLE 的教学布局），不再拖拽。 */
+    /* v22：单击节点 = 选人（选中带目标的动作时）/ 聚焦 + 弹出浮动资料窗。
+       点位固定（PEOPLE 的教学布局），不拖拽。 */
     const onNodeActivate=()=>{
-      /* v21：长按刚弹出的那次抬起，不触发选人/聚焦（_popAt 时间戳，600ms 内豁免） */
-      if(state._popAt && Date.now()-state._popAt<600) return;
       const act=(state.selectedAction!=null && state.currentScreen==='decision')?ACTIONS[state.selectedAction]:null;
-      if(act && act.need>0 && id!=='pm'){ toggleTarget(id); return; }
-      state.focusedNode=id;
-      renderDetail(id,'detailBox2');
-      render();
+      if(act && act.need>0 && id!=='pm'){ toggleTarget(id); }
+      else { state.focusedNode=id; render(); }
+      showNodePop(id);
     };
-    /* v21：按住节点约半秒 → 浮动资料窗；快速点按仍是选人/聚焦 */
-    let _lpTimer=null;
-    const _lpCancel=()=>{ if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer=null; } };
-    nodeG.addEventListener('pointerdown',()=>{
-      _lpCancel();
-      _lpTimer=setTimeout(()=>{ _lpTimer=null; showNodePop(id); }, 480);
-    });
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>nodeG.addEventListener(ev,_lpCancel));
     nodeG.addEventListener('click',onNodeActivate);
     nodeG.addEventListener('keydown',(e)=>{
       if(e.key==='Enter' || e.key===' '){
@@ -6747,7 +6709,6 @@ function render(){
   renderActions(); updateRunButton();
   try{ updatePassBanner(); }catch(_){}
   if(!state.focusedNode && Object.keys(state.people).length>0) state.focusedNode='pm';
-  renderDetail(state.focusedNode,'detailBox2');
   if(state.currentScreen==='log') renderLogScreen();
   /* v19：选中有目标的动作后，决策页右栏的网络图搬进动作卡的选人区；
      renderActions 每次重建卡片，所以搬图必须在每次 render() 末尾幂等地做。 */
@@ -6756,11 +6717,11 @@ function render(){
   try{ if(state._popNode){ renderDetail(state._popNode,'nodePop'); positionNodePop(state._popNode); } }catch(_){}
 }
 
-/* v19：把决策网络图在「右栏」和「选中动作卡的选人区」之间搬动。
-   只搬 .svg-wrapper 元素本身（连同说明小字），SVG 内容每次都由
-   render() 里的 drawNetwork('networkSvg2') 按 id 重建，与位置无关。
-   窄屏（≤820px）不搬：手机上图留在右栏，用名字按钮选人。 */
-let _dmWrap=null;   // v19b：renderActions 可能已把图摘出文档，getElementById 找不到时靠它兜底
+/* v22：网络图没有常驻位置了——选中带目标的动作时进动作卡的选人区，
+   否则停进隐藏停车场（#mapPark）。只搬 .svg-wrapper 元素本身（连同说明小字），
+   SVG 内容每次都由 render() 里的 drawNetwork('networkSvg2') 按 id 重建，与位置无关。
+   桌面手机同一套逻辑。 */
+let _dmWrap=null;   // renderActions 可能已把图摘出文档，getElementById 找不到时靠它兜底
 function mountDecisionMap(){
   let svg=el('networkSvg2');
   let wrap=null;
@@ -6768,29 +6729,25 @@ function mountDecisionMap(){
   else if(_dmWrap && _dmWrap.querySelector('#networkSvg2')){ wrap=_dmWrap; svg=wrap.querySelector('#networkSvg2'); }
   if(!wrap||!svg) return;
   _dmWrap=wrap;
-  const grid=document.querySelector('#screen-decision > div[data-decision-grid]');
-  if(!grid) return;
-  const home=grid.querySelectorAll('.panel')[1];
-  if(!home) return;
   const slot=el('decisionMapSlot');
-  const wide=window.matchMedia('(min-width:821px)').matches;
-  if(slot && wide){
+  const park=el('mapPark');
+  if(slot){
     if(wrap.parentNode!==slot){
       slot.appendChild(wrap);
       const cap=el('decisionMapCaption');
       if(cap) slot.appendChild(cap);
     }
-  } else if(wrap.parentNode!==home){
-    const anchor=el('detailBox2');
-    home.insertBefore(wrap, anchor || null);
+  } else if(park && wrap.parentNode!==park){
+    park.appendChild(wrap);
     const cap=el('decisionMapCaption');
-    if(cap) home.insertBefore(cap, wrap);
+    if(cap) park.appendChild(cap);
   }
 }
 window.addEventListener('resize', ()=>{ try{ mountDecisionMap(); }catch(_){} });
 
-/* v21：浮动人物资料窗——长按节点弹出，复用 renderDetail 的完整档案。
-   点窗口外任意处关闭；滚动/缩放时跟着节点重新定位。 */
+/* v22：浮动人物资料窗——单击节点即弹出（选人/聚焦与弹窗不冲突），
+   复用 renderDetail 的完整档案。点窗口外任意处关闭（点节点不算：
+   那会由节点自己的处理器换成新窗口）；滚动时跟着节点重新定位。 */
 let _nodePopEl=null;
 function showNodePop(id){
   if(!state.people[id]) return;
@@ -6826,7 +6783,7 @@ function positionNodePop(id){
 }
 document.addEventListener('click',(e)=>{
   if(!_nodePopEl || _nodePopEl.hidden) return;
-  if(state._popAt && Date.now()-state._popAt<600) return;   /* 长按弹出的那次抬起不关 */
+  if(e.target && e.target.closest && e.target.closest('g.node')) return;  /* 点节点 = 换新窗口 */
   if(!_nodePopEl.contains(e.target)) hideNodePop();
 });
 window.addEventListener('scroll', ()=>{ if(state._popNode) positionNodePop(state._popNode); }, true);
@@ -7159,29 +7116,6 @@ if(el('nextDecisionBtn')){
     showScreen('decision'); render();
   });
 }
-/* v25：决策页网络图在手机上默认折叠，点一下展开 */
-(function bindDecisionNetToggle(){
-  const grid = document.querySelector('#screen-decision > div[data-decision-grid]');
-  if(!grid) return;
-  const panel = grid.querySelectorAll('.panel')[1];
-  if(!panel || panel.querySelector('.net-toggle')) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'net-toggle';
-  btn.innerHTML = '<span class="net-toggle-label">🌐 展开网络图（也可以直接在动作卡里点人名选对象）</span><span class="chev">⌄</span>';
-  const h2 = panel.querySelector('h2');
-  if(h2 && h2.parentNode) h2.parentNode.insertBefore(btn, h2.nextSibling);
-  else panel.insertBefore(btn, panel.firstChild);
-  btn.addEventListener('click', ()=>{
-    const collapsed = panel.classList.toggle('net-collapsed');
-    const label = btn.querySelector('.net-toggle-label');
-    if(label) label.textContent = collapsed
-      ? '🌐 展开网络图（也可以直接在动作卡里点人名选对象）'
-      : '🌐 收起网络图，专心看动作';
-  });
-  if(window.matchMedia('(max-width:820px)').matches) panel.classList.add('net-collapsed');
-})();
-
 /* v17：局终结算弹窗的专属按钮 — 避免误点「重新开始」 */
 if(el('finalViewLogBtn')){
   el('finalViewLogBtn').addEventListener('click', ()=>{ closeModal(); showScreen('log'); });
