@@ -79,12 +79,21 @@
     .map-slot{margin:2px 0 10px}
     .map-slot .svg-wrapper{height:360px;max-width:720px;margin:6px auto 0}
     .map-slot-hint{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.45}
-    /* v23：单击节点的浮动资料窗——默认是 240px 快讯卡，点「详情 ›」才变宽展开 */
-    .node-pop{position:fixed;z-index:12000;width:240px;max-width:86vw;max-height:62vh;overflow:auto;
-      background:#0e2230;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;
-      box-shadow:0 16px 48px rgba(0,0,0,.55);color:var(--text);font-size:13px}
-    @media (max-width:820px){
-      .node-pop{left:50%!important;top:auto!important;bottom:calc(var(--tabbar-h,56px) + 66px);transform:translateX(-50%);width:92vw;max-height:48vh}}
+    /* v24：底部抽屉资料窗——单击节点从底边滑出，桌面手机同一形态 */
+    .node-pop-backdrop{position:fixed;inset:0;z-index:11999;background:rgba(4,10,16,.45);opacity:0;pointer-events:none;transition:opacity .22s ease}
+    .node-pop-backdrop.open{opacity:1;pointer-events:auto}
+    .node-pop{position:fixed;left:50%;bottom:0;transform:translate(-50%,102%);z-index:12000;
+      width:min(680px,100vw);max-height:44vh;overflow:auto;
+      background:#0e2230;border:1px solid rgba(255,255,255,.16);border-bottom:none;border-radius:16px 16px 0 0;
+      padding:4px 18px calc(14px + env(safe-area-inset-bottom,0px));
+      box-shadow:0 -14px 50px rgba(0,0,0,.5);color:var(--text);font-size:13px;
+      transition:transform .22s ease}
+    .node-pop.open{transform:translate(-50%,0)}
+    .np-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;
+      padding:4px 0 8px;background:#0e2230;cursor:grab;touch-action:none}
+    .np-grip{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+    .np-close{position:absolute;right:4px;top:4px;background:none;border:none;color:#9db8c4;font-size:16px;cursor:pointer;padding:4px 10px}
+    .np-close:hover{color:#fff}
 
     .cards{display:grid;gap:12px}
     .card{padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);transition:border-color .16s ease,background-color .16s ease}
@@ -6713,14 +6722,8 @@ function render(){
   /* v19：选中有目标的动作后，决策页右栏的网络图搬进动作卡的选人区；
      renderActions 每次重建卡片，所以搬图必须在每次 render() 末尾幂等地做。 */
   try{ mountDecisionMap(); }catch(_){}
-  /* v23：浮动资料窗跟着 render 刷新（回合推进后分数/状态会变） */
-  try{
-    if(state._popNode && _nodePopEl && !_nodePopEl.hidden){
-      if(state._popMode==='full'){ renderDetail(state._popNode,'nodePop'); }
-      else { _nodePopEl.innerHTML=miniPopHtml(state._popNode); }
-      positionNodePop(state._popNode);
-    }
-  }catch(_){}
+  /* v24：底部抽屉资料窗跟着 render 刷新（回合推进后分数/状态会变） */
+  try{ if(state._popNode && _nodePopEl && _nodePopEl.classList.contains('open')){ renderDetail(state._popNode,'npBody'); } }catch(_){}
 }
 
 /* v22：网络图没有常驻位置了——选中带目标的动作时进动作卡的选人区，
@@ -6751,80 +6754,48 @@ function mountDecisionMap(){
 }
 window.addEventListener('resize', ()=>{ try{ mountDecisionMap(); }catch(_){} });
 
-/* v23：单击节点先弹「微气泡」快讯卡（名字/档位/分数/汇报对象/会不会掉分），
-   点卡里的「详情 ›」才展开完整档案。快讯卡挡住的东西最少，选人流不被打断。
-   点窗口外任意处关闭（点节点不算：那会由节点自己的处理器换成新窗口）；
-   滚动时跟着节点重新定位。 */
-let _nodePopEl=null;
-function miniPopHtml(id){
-  const p=state.people[id]; if(!p) return '';
-  const inf=statusInfo(p.status);
-  const cold=inf.decay<0;
-  return `<div>
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <strong style="font-size:14px">${p.name}</strong>
-      <span class="status s${p.status}" style="padding:1px 7px;font-size:10.5px;white-space:nowrap"><span class="glyph">${GLYPHS[p.status]}</span> ${statusLabelFor(id,p.status)}</span>
-    </div>
-    <div class="small muted" style="margin-top:2px;font-size:11px"><strong>${p.role||''}</strong>${p.faction?' · '+p.faction:''}</div>
-    <div class="small" style="margin-top:5px;font-size:11.5px;line-height:1.6">
-      • 当前分数：${p.score}<br/>
-      • 汇报对象：${p.reportsTo&&state.people[p.reportsTo]?state.people[p.reportsTo].name:'—'}
-    </div>
-    ${id==='pm'?'':`<div style="margin-top:5px"><span class="decay-tag ${cold?'cold':'warm'}">${cold?('❄ 会回冷 · '+decayHint(p.status)):'✔ 不再掉分'}</span></div>`}
-    <button type="button" data-pop-expand style="margin-top:8px;padding:3px 12px;font-size:11px;border-radius:8px;border:1px solid rgba(47,158,95,.4);background:rgba(47,158,95,.12);color:#6fd8a0;cursor:pointer;font-weight:600">详情 ›</button>
-  </div>`;
-}
+/* v24：底部抽屉资料窗——单击节点从屏幕底边滑出完整档案（桌面手机同一形态）。
+   三种关闭：点遮罩、点 ✕、抓着顶部横条向下滑。抽屉 fixed 在底部，滚动页面不用重定位。 */
+let _nodePopEl=null,_nodePopBk=null;
 function showNodePop(id){
   if(!state.people[id]) return;
   if(!_nodePopEl){
+    _nodePopBk=document.createElement('div');
+    _nodePopBk.className='node-pop-backdrop';
+    _nodePopBk.addEventListener('click',hideNodePop);
+    document.body.appendChild(_nodePopBk);
     _nodePopEl=document.createElement('div');
     _nodePopEl.id='nodePop';
     _nodePopEl.className='node-pop';
-    _nodePopEl.addEventListener('click',(e)=>{
-      const b=e.target.closest && e.target.closest('[data-pop-expand]');
-      if(b){ e.stopPropagation(); expandNodePop(); return; }
-      e.stopPropagation();
-    });
-    _nodePopEl.addEventListener('pointerdown',e=>e.stopPropagation());
+    _nodePopEl.setAttribute('role','dialog');
+    _nodePopEl.innerHTML='<div class="np-head"><span class="np-grip"></span><button type="button" class="np-close" aria-label="关闭">✕</button></div><div id="npBody"></div>';
     document.body.appendChild(_nodePopEl);
+    _nodePopEl.querySelector('.np-close').addEventListener('click',hideNodePop);
+    /* 抓着顶部横条下滑关闭。移动监听挂 window：手指划出横条后仍跟手；
+       不用 pointer capture——那会把 ✕ 的点击重定向掉（v20 踩过的坑）。 */
+    const head=_nodePopEl.querySelector('.np-head');
+    let sy=0, dy=0, dragging=false;
+    const npMove=(e)=>{ if(!dragging) return; dy=Math.max(0,e.clientY-sy); _nodePopEl.style.transform='translate(-50%,'+dy+'px)'; };
+    const npUp=()=>{ if(!dragging) return; dragging=false; window.removeEventListener('pointermove',npMove); window.removeEventListener('pointerup',npUp); window.removeEventListener('pointercancel',npUp); _nodePopEl.style.transition=''; _nodePopEl.style.transform=''; if(dy>70) hideNodePop(); };
+    head.addEventListener('pointerdown',(e)=>{
+      if(e.target.closest('.np-close')) return;
+      dragging=true; sy=e.clientY; dy=0;
+      _nodePopEl.style.transition='none';
+      window.addEventListener('pointermove',npMove);
+      window.addEventListener('pointerup',npUp);
+      window.addEventListener('pointercancel',npUp);
+    });
   }
   state._popNode=id;
-  state._popMode='mini';
-  _nodePopEl.style.width='240px';
-  _nodePopEl.innerHTML=miniPopHtml(id);
-  _nodePopEl.hidden=false;
-  positionNodePop(id);
-}
-function expandNodePop(){
-  const id=state._popNode;
-  if(!id||!state.people[id]) return;
-  state._popMode='full';
-  _nodePopEl.style.width='300px';
-  renderDetail(id,'nodePop');
-  positionNodePop(id);
+  renderDetail(id,'npBody');
+  _nodePopEl.classList.add('open');
+  _nodePopBk.classList.add('open');
 }
 function hideNodePop(){
   state._popNode=null;
-  if(_nodePopEl) _nodePopEl.hidden=true;
+  if(_nodePopEl) _nodePopEl.classList.remove('open');
+  if(_nodePopBk) _nodePopBk.classList.remove('open');
 }
-function positionNodePop(id){
-  if(!_nodePopEl || _nodePopEl.hidden) return;
-  if(window.matchMedia('(max-width:820px)').matches) return;  /* 窄屏由 CSS 固定在底部 */
-  const g=document.querySelector('g.node[data-id="'+id+'"]');
-  if(!g){ hideNodePop(); return; }
-  const r=g.getBoundingClientRect();
-  const w=_nodePopEl.offsetWidth||300, h=_nodePopEl.offsetHeight||200;
-  let left=Math.min(window.innerWidth-w-10, Math.max(10, r.right+12));
-  let top=Math.min(window.innerHeight-h-10, Math.max(60, r.top+r.height/2-h/2));
-  _nodePopEl.style.left=left+'px';
-  _nodePopEl.style.top=top+'px';
-}
-document.addEventListener('click',(e)=>{
-  if(!_nodePopEl || _nodePopEl.hidden) return;
-  if(e.target && e.target.closest && e.target.closest('g.node')) return;  /* 点节点 = 换新窗口 */
-  if(!_nodePopEl.contains(e.target)) hideNodePop();
-});
-window.addEventListener('scroll', ()=>{ if(state._popNode) positionNodePop(state._popNode); }, true);
 
 /* =========================================================
    v101：本地自动存档。
