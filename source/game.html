@@ -76,6 +76,11 @@
     /* v43：右栏不再自己滚动——面板按内容自然撑开，整页只留一条滚动条 */
     #screen-decision > div[data-decision-grid] > .panel:nth-child(2){position:static;align-self:start}
     #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{height:320px !important}
+    /* v19：选中带目标的动作后，决策网络图搬进动作卡，直接在图上点节点选人（固定点位，不再拖拽） */
+    .map-slot{margin:2px 0 10px}
+    .map-slot .svg-wrapper{height:340px;margin-top:6px}
+    .map-slot-hint{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.45}
+    @media (max-width:820px){.map-slot{display:none}}
     #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2{max-height:none !important;overflow:visible !important}
     /* v132：桌面宽屏下右栏（网络图）吸顶跟随——滚动动作列表时网络永远在视线里。
        窄屏/手机维持原样（单列自然排版）。 */
@@ -2176,7 +2181,7 @@
       <div class="layout">
         <div class="panel section">
           <h2>社会网络</h2>
-          <div class="small muted">点击节点查看信息，拖拽节点重新排列。正式关系是组织图上的汇报与协作；非正式关系是一起做事长出来的私交，合作越多线越粗，扩散时越省力。</div>
+          <div class="small muted">点击节点查看人物信息。正式关系是组织图上的汇报与协作；非正式关系是一起做事长出来的私交，合作越多线越粗，扩散时越省力。</div>
           <div class="netview-bar" id="netViewBar" role="tablist" aria-label="网络视图">
             <button class="nv-btn" data-view="all" role="tab" aria-selected="true">全部网络</button>
             <button class="nv-btn" data-view="formal" role="tab" aria-selected="false">正式网络</button>
@@ -2221,7 +2226,7 @@
         </div>
         <div class="panel section">
           <h2>决策时同步查看网络</h2>
-          <div class="small muted">高亮节点表示选择对象；浅光圈节点处于"扩散影响圈"内，本轮抵抗力较低。</div>
+          <div class="small muted" id="decisionMapCaption">高亮节点表示选择对象；浅光圈节点处于"扩散影响圈"内，本轮抵抗力较低。</div>
           <div class="svg-wrapper" style="height:500px;margin-top:12px">
             <svg id="networkSvg2"></svg>
           </div>
@@ -3136,16 +3141,6 @@ function clonePeople(){
      而 PEOPLE 的键才是 id、对象里没有这个字段——所以那道"门槛高 5 分"的规则
      自 v48 以来其实一直没生效过。这里补上，规则才真的是规则。 */
   Object.keys(cloned).forEach(id=>{ cloned[id].id = id; });
-  // v17: 恢复用户拖拽过的节点坐标
-  try{
-    const saved = JSON.parse(safeStorage.getItem('co-v17-nodePos') || '{}');
-    Object.keys(saved).forEach(id=>{
-      if(cloned[id] && typeof saved[id].x==='number' && typeof saved[id].y==='number'){
-        cloned[id].x = saved[id].x;
-        cloned[id].y = saved[id].y;
-      }
-    });
-  }catch(_){}
   return cloned;
 }
 function resetNodePositions(){
@@ -4191,69 +4186,21 @@ function drawNetwork(svgId, forceView){
     text.textContent = p.name;
     nodeG.appendChild(text);
 
-    // 拖拽（带阈值）+ 触摸
-    const beginDrag=(clientX, clientY)=>{
-      state.draggedNode=id;
-      state.draggedStarted=false;
-      const startX=clientX, startY=clientY;
-      const startNodeX=p.x, startNodeY=p.y;
-      const threshold=5;
-      // 计算 SVG 视口坐标系到屏幕像素的比例（用于 viewBox 缩放补偿）
-      const rect=svg.getBoundingClientRect();
-      const vb=svg.viewBox.baseVal;
-      const sx=vb&&rect.width?vb.width/rect.width:1;
-      const sy=vb&&rect.height?vb.height/rect.height:1;
-      const onMove=(cx,cy)=>{
-        const dx=cx-startX, dy=cy-startY;
-        if(!state.draggedStarted && Math.hypot(dx,dy)<threshold) return;
-        state.draggedStarted=true;
-        svg.classList.add('grabbing');
-        p.x=startNodeX+dx*sx; p.y=startNodeY+dy*sy;
-        // 增量更新：只改此节点与其边
-        updateNodePosition(svgId, id);
-      };
-      const onUp=()=>{
-        svg.classList.remove('grabbing');
-        document.removeEventListener('mousemove',mm);
-        document.removeEventListener('mouseup',mu);
-        document.removeEventListener('touchmove',tm);
-        document.removeEventListener('touchend',tu);
-        // v17: 拖拽结束后持久化坐标
-        if(state.draggedStarted){
-          try{
-            const saved = JSON.parse(safeStorage.getItem('co-v17-nodePos') || '{}');
-            saved[id] = { x: p.x, y: p.y };
-            safeStorage.setItem('co-v17-nodePos', JSON.stringify(saved));
-          }catch(_){}
-        }
-        setTimeout(()=>{ state.draggedNode=null; }, 0);
-      };
-      const mm=(ev)=>onMove(ev.clientX, ev.clientY);
-      const mu=()=>onUp();
-      const tm=(ev)=>{ if(ev.touches[0]) onMove(ev.touches[0].clientX, ev.touches[0].clientY); };
-      const tu=()=>onUp();
-      document.addEventListener('mousemove',mm);
-      document.addEventListener('mouseup',mu);
-      document.addEventListener('touchmove',tm,{passive:false});
-      document.addEventListener('touchend',tu);
-    };
-    nodeG.addEventListener('mousedown',(e)=>{ e.preventDefault(); beginDrag(e.clientX, e.clientY); });
-    nodeG.addEventListener('touchstart',(e)=>{ if(e.touches.length!==1) return; beginDrag(e.touches[0].clientX, e.touches[0].clientY); },{passive:true});
-
-    nodeG.addEventListener('click',()=>{
-      if(state.draggedNode===id && state.draggedStarted) return;
+    /* v19：节点职责单一——在决策页选中带目标的动作时，点节点就是选人；
+       其余情况点节点只是查看人物介绍。点位固定（PEOPLE 的教学布局），不再拖拽。 */
+    const onNodeActivate=()=>{
+      const act=(state.selectedAction!=null && state.currentScreen==='decision')?ACTIONS[state.selectedAction]:null;
+      if(act && act.need>0 && id!=='pm'){ toggleTarget(id); return; }
       state.focusedNode=id;
       renderDetail(id,'detailBox');
       renderDetail(id,'detailBox2');
       render();
-    });
+    };
+    nodeG.addEventListener('click',onNodeActivate);
     nodeG.addEventListener('keydown',(e)=>{
       if(e.key==='Enter' || e.key===' '){
         e.preventDefault();
-        state.focusedNode=id;
-        renderDetail(id,'detailBox');
-        renderDetail(id,'detailBox2');
-        render();
+        onNodeActivate();
       }
     });
 
@@ -4482,6 +4429,7 @@ function buildActionCard(a, idx){
     const toggleIcon=state.selectedAction===idx?'▼':'▶';
 
     const targetsHtml = a.need ? `<div class="target-selector ${state.selectedAction===idx?'show':''}">
+      ${state.selectedAction===idx?'<div class="map-slot" id="decisionMapSlot"><div class="map-slot-hint">🖱 点图上的节点就能选人，名字按钮和图是同一个名单。</div></div>':''}
       <div class="target-selector-header">
         <div class="target-selector-title">${a.roleMode==='teacher'?'选择讲师与学员':'选择目标人物'}</div>
         <div class="target-selector-count">${a.roleMode==='teacher'
@@ -6986,13 +6934,52 @@ function renderMobileListPanel(){
    全局渲染
    ========================================================= */
 function render(){
-  renderTop(); renderActions(); updateRunButton(); drawNetwork('networkSvg', state.netView||'all'); drawNetwork('networkSvg2','all'); renderLegend(); renderNetView();
+  /* v19：两张 SVG 必须先画——renderActions 重建动作列表会把搬进去的
+     .svg-wrapper 连同整张 SVG 一起摘出文档，之后再按 id 就找不到了。 */
+  renderTop(); drawNetwork('networkSvg', state.netView||'all'); drawNetwork('networkSvg2','all');
+  renderActions(); updateRunButton(); renderLegend(); renderNetView();
   try{ updatePassBanner(); }catch(_){}
   if(!state.focusedNode && Object.keys(state.people).length>0) state.focusedNode='pm';
   renderDetail(state.focusedNode,'detailBox'); renderDetail(state.focusedNode,'detailBox2');
   renderPeopleQuickList();
   if(state.currentScreen==='log') renderLogScreen();
+  /* v19：选中有目标的动作后，决策页右栏的网络图搬进动作卡的选人区；
+     renderActions 每次重建卡片，所以搬图必须在每次 render() 末尾幂等地做。 */
+  try{ mountDecisionMap(); }catch(_){}
 }
+
+/* v19：把决策网络图在「右栏」和「选中动作卡的选人区」之间搬动。
+   只搬 .svg-wrapper 元素本身（连同说明小字），SVG 内容每次都由
+   render() 里的 drawNetwork('networkSvg2') 按 id 重建，与位置无关。
+   窄屏（≤820px）不搬：手机上图留在右栏，用名字按钮选人。 */
+let _dmWrap=null;   // v19b：renderActions 可能已把图摘出文档，getElementById 找不到时靠它兜底
+function mountDecisionMap(){
+  let svg=el('networkSvg2');
+  let wrap=null;
+  if(svg){ wrap=svg.closest('.svg-wrapper'); }
+  else if(_dmWrap && _dmWrap.querySelector('#networkSvg2')){ wrap=_dmWrap; svg=wrap.querySelector('#networkSvg2'); }
+  if(!wrap||!svg) return;
+  _dmWrap=wrap;
+  const grid=document.querySelector('#screen-decision > div[data-decision-grid]');
+  if(!grid) return;
+  const home=grid.querySelectorAll('.panel')[1];
+  if(!home) return;
+  const slot=el('decisionMapSlot');
+  const wide=window.matchMedia('(min-width:821px)').matches;
+  if(slot && wide){
+    if(wrap.parentNode!==slot){
+      slot.appendChild(wrap);
+      const cap=el('decisionMapCaption');
+      if(cap) slot.appendChild(cap);
+    }
+  } else if(wrap.parentNode!==home){
+    const anchor=el('detailBox2');
+    home.insertBefore(wrap, anchor || null);
+    const cap=el('decisionMapCaption');
+    if(cap) home.insertBefore(cap, wrap);
+  }
+}
+window.addEventListener('resize', ()=>{ try{ mountDecisionMap(); }catch(_){} });
 
 /* =========================================================
    v101：本地自动存档。
