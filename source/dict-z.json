@@ -530,5 +530,6 @@
   "跳过动画 ≫": "Skip animation ≫",
   "经 ${a} 的关系带动": "lifted through ${a}'s relationships",
   "🖱 点图上的节点就能选人，名字按钮和图是同一个名单。": "🖱 Click a node on the map to select them — the name buttons and the map are the same list.",
-  "点击节点查看人物信息。": "Click a node to view their profile."
+  "点击节点查看人物信息。": "Click a node to view their profile.",
+  "详情 ›": "Details ›"
 }
