@@ -292,8 +292,17 @@ function makeAurora(host, opts){
 const VB = { x:-60, y:-50, w:500, h:450 };
 const nets = new Map();   /* svgId -> entry */
 
+/* v25：viewBox 改为按人物分布动态收紧后，光晕层必须跟着实际 viewBox 走 */
+function readVB(entry){
+  try{
+    const b=entry.svg.viewBox.baseVal;
+    if(b && b.width>0) entry.vb={x:b.x,y:b.y,w:b.width,h:b.height};
+  }catch(_){}
+}
+function evb(entry){ return entry.vb || VB; }
+
 function netEntry(svgId){
-  if(nets.has(svgId)) return nets.get(svgId);
+  if(nets.has(svgId)){ const e0=nets.get(svgId); readVB(e0); return e0; }
   const svg = elx(svgId);
   if(!svg) return null;
   const wrap = svg.closest('.svg-wrapper') || svg.parentElement;
@@ -307,11 +316,13 @@ function netEntry(svgId){
     k:1, tx:0, ty:0, vx:0, vy:0,       /* 缩放/平移（viewBox 单位） */
     panning:false, moved:0, px:0, py:0,
     ptr:{x:-999, y:-999, inside:false},
+    vb:null,
     offsets:{},                        /* 斥力视觉偏移 */
     pulses:[], waves:[], seeds:{}, floats:[],
     hover:null, lastStatus:{}, lastHist:0, lastSoft:{},
     hasPulse:false, hasWave:false
   };
+  readVB(entry);
   setupNetInput(entry);
   nets.set(svgId, entry);
   addTask(netFrame);
@@ -320,17 +331,19 @@ function netEntry(svgId){
 
 /* 图坐标 → 屏幕坐标（含缩放平移） */
 function netMap(entry, gx, gy){
+  const v = evb(entry);
   const r = entry.wrap.getBoundingClientRect();
-  const bw = Math.min(r.width / VB.w, r.height / VB.h);
-  const cx = (r.width - VB.w * bw) / 2, cy = (r.height - VB.h * bw) / 2;
-  return [ cx + (gx - VB.x - entry.tx) * bw * entry.k,
-           cy + (gy - VB.y - entry.ty) * bw * entry.k ];
+  const bw = Math.min(r.width / v.w, r.height / v.h);
+  const cx = (r.width - v.w * bw) / 2, cy = (r.height - v.h * bw) / 2;
+  return [ cx + (gx - v.x - entry.tx) * bw * entry.k,
+           cy + (gy - v.y - entry.ty) * bw * entry.k ];
 }
 function netUnmap(entry, sx, sy){
+  const v = evb(entry);
   const r = entry.wrap.getBoundingClientRect();
-  const base = Math.min(r.width / VB.w, r.height / VB.h);
-  const cx = (r.width - VB.w * base) / 2, cy = (r.height - VB.h * base) / 2;
-  return [ VB.x + entry.tx + (sx - cx) / (base * entry.k), VB.y + entry.ty + (sy - cy) / (base * entry.k) ];
+  const base = Math.min(r.width / v.w, r.height / v.h);
+  const cx = (r.width - v.w * base) / 2, cy = (r.height - v.h * base) / 2;
+  return [ v.x + entry.tx + (sx - cx) / (base * entry.k), v.y + entry.ty + (sy - cy) / (base * entry.k) ];
 }
 function applyView(entry){
   entry.svg.setAttribute('viewBox', `${VB.x + entry.tx} ${VB.y + entry.ty} ${VB.w / entry.k} ${VB.h / entry.k}`);
