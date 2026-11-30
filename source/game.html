@@ -193,6 +193,15 @@
       .td-bottom{padding:0 16px 16px}
     }
 
+    /* v41(user)：旧版 5 页开场简报下线，只留姓名页；正式简报统一由 TaskDeck 承担。
+       姓名页不再重复任务/机制文案，避免“新旧简报同时出现”。 */
+    #iSlide2,#iSlide3,#iSlide4,#iSlide5,
+    #introNavBar .intro-foot-status,
+    #introNavBar .intro-links,
+    #iSlide1 .intro-lead,
+    #iSlide1 .intro-stats{display:none!important}
+    #introNavBar{padding-top:8px}
+
     .cards{display:grid;gap:12px}
     .card{padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);transition:border-color .16s ease,background-color .16s ease}
     .card:hover{border-color:var(--primary);background:var(--primary-light)}
@@ -1495,7 +1504,7 @@
 
         <!-- ── Slide 1: Cinematic open ── -->
         <div class="intro-slide active anim-in" id="iSlide1">
-          <div class="intro-eyebrow">任务简报</div>
+          <div class="intro-eyebrow">开始之前</div>
           <h1 class="intro-h1">新战略已经拍板<br>轮到你来<em>执行落地。</em></h1>
           <p class="intro-lead">
             集团在欧盟的工厂迎来大考：<strong>CSRD</strong>（欧盟可持续发展报告指令）要求披露可审计的 ESG 数据，<strong>碳关税（CBAM）</strong>开始对进口商品按碳排放收费。监管、客户和投资者都在要数据——不行动就意味着罚款、丢订单、融资成本上升。<br>
@@ -1637,8 +1646,8 @@
     <script>
     /* ── Intro slideshow controller ── */
     (function(){
-      const TOTAL = 5;
-      const TITLES = ['任务简报','胜负条件','核心玩法','策略要点','准备就绪'];
+      const TOTAL = 1;  /* v41(user)：旧 5 页开场简报下线，只留姓名页 */
+      const TITLES = ['开始之前'];
       let cur = 1;
 
       function slide(n){ return document.getElementById('iSlide'+n); }
@@ -1655,7 +1664,7 @@
         const hint = document.getElementById('introHint');
         if(hint) hint.textContent = TITLES[cur-1] || '';
         const nb = document.getElementById('introNextBtn');
-        if(nb) nb.textContent = cur===TOTAL ? '开始模拟 →' : '下一步 →';
+        if(nb) nb.textContent = cur===TOTAL ? '进入简报 →' : '下一步 →';
         const pb = document.getElementById('introPrevBtn');
         const sep = document.getElementById('introLinkSep');
         const bn = document.getElementById('introBackNameBtn');
@@ -7722,8 +7731,12 @@ document.querySelectorAll('#tabsBar [data-screen]').forEach(btn=>btn.addEventLis
     try{ safeStorage.setItem('co-v17-learnerName', name); }catch(_){}
     if(introTag) introTag.textContent = '' + name;
     if(window._refreshIntroName) window._refreshIntroName();
-    // Advance to slide 2 (mission)
-    if(window._introGoTo) window._introGoTo(2);
+    /* v41(user)：姓名页的「进入简报」直接开启新的 TaskDeck，
+       不再走旧版 5 页开场简报。 */
+    revealSimulationChrome();
+    showScreen('task');
+    render();
+    try{ TaskDeck.show(); }catch(_){}
   });
 
   el('backToNameBtn').addEventListener('click', ()=>{
