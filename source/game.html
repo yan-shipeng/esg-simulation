@@ -605,6 +605,11 @@
   .impact-table td.why{color:var(--muted);font-size:12px;line-height:1.5;max-width:430px;word-break:break-word;overflow-wrap:break-word}
   .impact-table td:nth-child(1){white-space:nowrap}
   .impact-table td:nth-child(3){white-space:nowrap}
+  /* v44(user)：四段教学表专用样式——不复用 impact-table，避免手机上被套进「一人一卡」的
+     grid 布局和「说服度 / 为什么」伪元素标签。 */
+  .stage-map{width:100%;border-collapse:collapse;font-size:13px}
+  .stage-map th{text-align:left;padding:6px 8px;background:var(--surface2);color:var(--muted);font-weight:600}
+  .stage-map td{padding:7px 8px;border-top:1px solid var(--border);vertical-align:top}
   /* v46：未约谈者的说服度占位 */
   /* v47：档位的「会不会掉分」标记 */
   .decay-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:.2px}
@@ -810,6 +815,14 @@
     .impact-table td:nth-child(3)::before{content:'说服度 ';opacity:.7}
     .impact-table td:nth-child(5){grid-column:1/-1;grid-row:4;font-size:11.5px;line-height:1.5}
     .impact-table td:nth-child(5)::before{content:'为什么：';opacity:.7}
+    /* v44(user)：教学表在手机上改成一行一卡，列头用小标签表示，避免四列挤成一条 */
+    .stage-map thead{display:none}
+    .stage-map tr{display:grid;grid-template-columns:1fr;gap:2px;padding:9px 0;border-top:1px solid var(--border)}
+    .stage-map td{border:none!important;padding:1px 0!important}
+    .stage-map td:nth-child(1){font-weight:700;color:var(--primary);font-size:14px;margin-bottom:2px}
+    .stage-map td:nth-child(2)::before{content:'🌐 '}
+    .stage-map td:nth-child(3)::before{content:'👥 '}
+    .stage-map td:nth-child(4)::before{content:'🎯 '}
     /* 排行榜表格：六列挤在一屏里，表头不折行 */
     #endingBody table{font-size:12px}
     #endingBody table th,#endingBody table td{padding:5px 4px!important;white-space:nowrap}
@@ -2283,6 +2296,24 @@
           </div>
         </div>
       </div>
+
+      <!-- v44(user)：四段 × 三种力度的教学表——把整套动作讲成一条有先后的线，纯展示不改玩法 -->
+      <div class="panel section" style="margin-top:16px">
+        <h2>四段推进 · 三种打法</h2>
+        <div class="small muted" style="margin-bottom:12px">动作不是四个抽屉，而是一条有先后的线。每一段都按「先铺开、再深做、最后打穿一个」三层排：越往下越靠后。跳步是变革失败的头号死法。</div>
+        <table class="stage-map">
+          <thead><tr>
+            <th>阶段</th><th>🌐 全体铺开</th><th>👥 小团体深做</th><th>🎯 单人破局</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>💬 沟通</td><td>进展通报</td><td>ESG 访谈 · 小组聚会</td><td>私下劝说</td></tr>
+            <tr><td>🧪 验证</td><td>亲身示范</td><td>绿色试点 · 成功案例分享</td><td>—</td></tr>
+            <tr><td>🚀 赋能</td><td>公开课堂</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
+            <tr><td>🏛 制度</td><td>总部背书 · 调整奖惩</td><td>—</td><td>调整汇报关系 · 问责调整</td></tr>
+          </tbody>
+        </table>
+        <div class="small muted" style="margin-top:10px">「—」表示这一段还缺对应力度的动作，工具箱并不完整。</div>
+      </div>
     </section>
 
     <section class="screen" id="screen-decision">
@@ -2869,7 +2900,8 @@ const ACTIONS=[
     return r;
    }},
 
-  {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,type:'试点',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ return affectTargets(ids,16,'试点成功了，示范效应开始显现。',true,'试点'); }},
+  {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,type:'试点',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ /* v44(user)：base 16→12，保留 spill——削的是推力，不是社会网络的教学效应 */
+   return affectTargets(ids,12,'试点成功了，示范效应开始显现。',true,'试点'); }},
   /* v83：新增「成功案例分享」。
      验证段原来只有两件事：自己先做（示范）、小范围跑通（试点）——都是「造」证据，
      缺一件「把证据递到别人眼前」的事。案例分享补的就是这一环：
@@ -2888,11 +2920,13 @@ const ACTIONS=[
      const awareIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status>=2);
      const conv=convIds.length, aware=awareIds.length;
      let amount, story;
+    /* v44(user)：真案例两档 base 8/6 → 12/10，和削后的试点保持同一量级；
+       半成品(4)与空案例(2)不动——它们本来就该带着代价。 */
     if(conv>=3){
-       amount=8;
+       amount=12;
        story='案例不止一个，听众开始对号入座。';
      }else if(conv>=1){
-       amount=6;
+       amount=10;
        story='有人真的做成了，讲出来就比道理管用。';
      }else if(aware>=1){
        amount=4;
@@ -3153,13 +3187,15 @@ let currentRoleId = 'integrator';
 const ACTION_GROUPS = [
   { key:'unfreeze', label:'💬 沟通', en:'Urgency & Coalition',
     hint:'第 1–2 步：先解决「为什么非变不可」和「谁跟我一起」。先问清楚，再开口劝——这两步没做够就往下走，后面每一步都在还债',
-    ids:['recon','persuade','gathering','broadcast'] },
+    /* v44(user)：全体动作排每组第一——先铺声量，再小团体深做，最后单点破局 */
+    ids:['broadcast','recon','persuade','gathering'] },
   { key:'mobilize', label:'🧪 验证', en:'Validate & Demonstrate',
     hint:'第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次',
     ids:['exemplify','pilot','showcase'] },
   { key:'enable',   label:'🚀 赋能', en:'Empower & Quick Wins',
     hint:'第 5–6 步：拆掉「不会做」和「做不成」的障碍，把已经跑通的成果变成能复制的东西',
-    ids:['training','internal-training','public-lecture','honor'] },
+    /* v44(user)：公开课堂（全体）提到第一位 */
+    ids:['public-lecture','training','internal-training','honor'] },
   { key:'anchor',   label:'🏛 制度', en:'Consolidate & Anchor',
     /* v86：总部背书从「造势」挪到「制度」——它借的是正式权力（position power），
        不是关系。放在造势里，学生会把它当成"又一个拉人动作"；
