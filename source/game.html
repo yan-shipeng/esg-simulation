@@ -2335,7 +2335,7 @@
         <div class="svg-wrapper">
           <svg id="networkSvg2"></svg>
         </div>
-        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；灰=初步理解，橙=有限认同，绿=完全配合。</div>
+        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；名字下方三格=当前档位（灰/橙/绿）；绿「喜」=吃这套动作，红「厌」=反感这套动作。</div>
       </div>
     </section>
 
@@ -3209,13 +3209,14 @@ let currentRoleId = 'integrator';
 const ACTION_GROUPS = [
   { key:'unfreeze', label:'💬 沟通', en:'Urgency & Coalition',
     hint:'第 1–2 步：先解决「为什么非变不可」和「谁跟我一起」。先问清楚，再开口劝——这两步没做够就往下走，后面每一步都在还债',
-    /* v44(user)：全体动作排每组第一——先铺声量，再小团体深做，最后单点破局 */
-    ids:['broadcast','recon','persuade','gathering'] },
+    /* v50(user)：组内顺序统一为 群体(need0) → 小组(need≥2) → 个人(need1) */
+    ids:['broadcast','recon','gathering','persuade'] },
   { key:'mobilize', label:'🧪 验证', en:'Validate & Demonstrate',
     /* v48(user)：专家背书从制度组挪回验证组——它给的是一条第三方专业证据，不是正式权力。
        验证组由此凑齐四张：做给一个人看（定点示范）、请专家说（背书）、小范围跑通（试点）、把成果讲出去（案例）。 */
     hint:'第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次；外部专家的认可也是一种证据',
-    ids:['exemplify','ceo-endorse','pilot','showcase'] },
+    /* v50(user)：群体→小组→个人：专家背书(全体) → 试点/案例(小组) → 定点示范(单人) */
+    ids:['ceo-endorse','pilot','showcase','exemplify'] },
   { key:'enable',   label:'🚀 赋能', en:'Empower & Quick Wins',
     hint:'第 5–6 步：拆掉「不会做」和「做不成」的障碍，把已经跑通的成果变成能复制的东西',
     /* v44(user)：公开课堂（全体）提到第一位 */
@@ -4198,10 +4199,13 @@ function drawNetwork(svgId, forceView){
   /* v25：viewBox 按实际人物分布收紧（含下方名字标签），让网络占满画布边缘。
      窄屏侧留白收窄（标签折两行后不用那么宽），同样屏宽网络放到最大。 */
   const NSCALE=(typeof window!=='undefined' && window.innerWidth<821)?1.3:1;
-  const PADX=(NSCALE>1)?30:58;
-  /* v26：窄屏纵向拉伸——同列两排间距 90→106，折行名字不再压住下一排人物头像。
-     宽度仍是瓶颈（scale 由宽度决定），拉伸纵向是白捡的空间，图不会变小。 */
-  const YSP=(NSCALE>1)?1.18:1;
+  /* v50(user)：最右列贴边——viewBox 右侧留白加大、左侧收窄，让整张图在画布里偏左。
+     旧 PADX 左右对称；现在分 PADL / PADR。 */
+  const PADL=(NSCALE>1)?34:46;
+  const PADR=(NSCALE>1)?46:84;
+  /* v50(user)：分数胶囊加上后上下挤——两档都纵向拉伸，把「胶囊 / 头像 / 名字」三段撑开。
+     宽度是缩放瓶颈，纵向拉伸是白捡的空间，图不会变小。桌面 1→1.22，窄屏 1.18→1.32。 */
+  const YSP=(NSCALE>1)?1.32:1.22;
   const YC=165;
   const YF=y=>YC+(y-YC)*YSP;
   window.__netY=YF;
@@ -4228,7 +4232,8 @@ function drawNetwork(svgId, forceView){
     return lines;
   };
   const _maxLines=Math.max(1,...Object.values(state.people).filter(pp=>!pp.removed).map(pp=>wrapName(pp.name).length));
-  const LABELBOT=(NSCALE>1)?((34+(_maxLines-1)*12+8)*NSCALE):48;
+  /* v50：名字下方加三格档位条，底部留白相应加高，避免被 viewBox 裁掉。 */
+  const LABELBOT=(NSCALE>1)?((34+(_maxLines-1)*12+8+14)*NSCALE):(48+14);
   let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
   Object.values(state.people).forEach(pp=>{
     if(pp.removed) return;
@@ -4236,7 +4241,8 @@ function drawNetwork(svgId, forceView){
     mny=Math.min(mny,YF(pp.y)); mxy=Math.max(mxy,YF(pp.y)+LABELBOT);
   });
   if(mnx>mxx){ mnx=0; mny=0; mxx=400; mxy=368; }
-  svg.setAttribute('viewBox', (mnx-PADX)+' '+(mny-46)+' '+(mxx-mnx+PADX*2)+' '+(mxy-mny+60));
+  /* v50：左收右放——内容整体偏左，最右列不再贴边；顶部留白容纳分数胶囊。 */
+  svg.setAttribute('viewBox', (mnx-PADL)+' '+(mny-48)+' '+(mxx-mnx+PADL+PADR)+' '+(mxy-mny+62));
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.removeAttribute('width');
   svg.removeAttribute('height');
@@ -4499,20 +4505,23 @@ function drawNetwork(svgId, forceView){
       if(Math.abs(_pv)>1e-9){
         const _pos=_pv>0;
         const _bx=p.x-17*NSCALE, _by=YF(p.y)+17*NSCALE;   // 左下角
+        /* v50(user)：▲▼ 太抽象，改成「喜 / 厌」单字——绿喜=吃这套，红厌=反感，一眼看懂。 */
         const prefBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
         prefBadge.setAttribute('class','pref-badge');
         prefBadge.setAttribute('cx',_bx); prefBadge.setAttribute('cy',_by);
-        prefBadge.setAttribute('r',(7.5*NSCALE).toFixed(1));
+        prefBadge.setAttribute('r',(8.5*NSCALE).toFixed(1));
         prefBadge.setAttribute('fill',_pos?'#2f9e5f':'#c0392b');
-        prefBadge.setAttribute('stroke','#fff'); prefBadge.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
+        prefBadge.setAttribute('stroke','#fff'); prefBadge.setAttribute('stroke-width',(1.6*NSCALE).toFixed(1));
         prefBadge.setAttribute('pointer-events','none');
         const prefGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
         prefGlyph.setAttribute('class','pref-glyph');
         prefGlyph.setAttribute('x',_bx); prefGlyph.setAttribute('y',_by);
         prefGlyph.setAttribute('text-anchor','middle'); prefGlyph.setAttribute('dominant-baseline','central');
-        prefGlyph.setAttribute('font-size',(8.5*NSCALE).toFixed(1)); prefGlyph.setAttribute('font-weight','800');
+        prefGlyph.setAttribute('font-size',(9.5*NSCALE).toFixed(1)); prefGlyph.setAttribute('font-weight','800');
         prefGlyph.setAttribute('fill','#fff'); prefGlyph.setAttribute('pointer-events','none');
-        prefGlyph.textContent=_pos?'▲':'▼';
+        /* 中文「喜/厌」最直观；英文模式下圆标放不下单词，用 + / − 配颜色 */
+        const _en=(window.I18N && I18N.lang==='en');
+        prefGlyph.textContent=_en?(_pos?'+':'−'):(_pos?'喜':'厌');
         nodeG.appendChild(prefBadge);
         nodeG.appendChild(prefGlyph);
       }
@@ -4538,6 +4547,32 @@ function drawNetwork(svgId, forceView){
       text.textContent = p.name;
     }
     nodeG.appendChild(text);
+
+    /* v50(user)：三格档位条——名字下方画三个小格，按当前档位填充，一眼看出处于哪一阶段。
+       三格 = 初步理解 / 有限认同 / 完全配合；填充到当前档，未到的档留暗色。
+       与头像色罩、状态环三重编码同一件事，缩略图里也能一眼分辨三阶段。 */
+    if(id!=='pm'){
+      const _tier=p.status>=4?2:p.status===3?1:0;
+      const _nameLines=wrapName(p.name).length;
+      const _nameTop=YF(p.y)+(NSCALE>1?34:40)*NSCALE;
+      const _barY=_nameTop + (_nameLines-1)*(NSCALE>1?12:14)*NSCALE + 5*NSCALE;
+      const _cw=8*NSCALE, _ch=5*NSCALE, _gap=2.5*NSCALE;
+      const _totalW=_cw*3+_gap*2;
+      const _tierColors=['#77898e','#e08a3a','#5ab84a'];
+      for(let t=0;t<3;t++){
+        const _seg=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        _seg.setAttribute('class','tier-bar-seg');
+        _seg.setAttribute('x',p.x-_totalW/2+t*(_cw+_gap));
+        _seg.setAttribute('y',_barY);
+        _seg.setAttribute('width',_cw.toFixed(1)); _seg.setAttribute('height',_ch.toFixed(1));
+        _seg.setAttribute('rx',(1.5*NSCALE).toFixed(1));
+        _seg.setAttribute('fill',t<=_tier?_tierColors[t]:'rgba(255,255,255,.16)');
+        _seg.setAttribute('stroke',t<=_tier?'#fff':'rgba(255,255,255,.3)');
+        _seg.setAttribute('stroke-width',(0.8*NSCALE).toFixed(1));
+        _seg.setAttribute('pointer-events','none');
+        nodeG.appendChild(_seg);
+      }
+    }
 
     /* v25：隐形扩大热区——手机上胖手指也好点（半径比视觉大一圈） */
     const hitArea=document.createElementNS('http://www.w3.org/2000/svg','circle');
