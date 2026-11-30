@@ -6801,7 +6801,9 @@ function render(){
    否则停进隐藏停车场（#mapPark）。只搬 .svg-wrapper 元素本身（连同说明小字），
    SVG 内容每次都由 render() 里的 drawNetwork('networkSvg2') 按 id 重建，与位置无关。
    桌面手机同一套逻辑。 */
-let _dmWrap=null;   // renderActions 可能已把图摘出文档，getElementById 找不到时靠它兜底
+let _dmWrap=null, _dmCap=null;   /* v28：renderActions 重建会把图和图注一起摘出文档，
+  getElementById 只查文档树——caption 第一次选人后就永远丢失（卡片瞬矮 42px、页面上跳）。
+  两个模块级兜底引用保证每次搬图都带上图注。 */
 function mountDecisionMap(){
   let svg=el('networkSvg2');
   let wrap=null;
@@ -6809,17 +6811,17 @@ function mountDecisionMap(){
   else if(_dmWrap && _dmWrap.querySelector('#networkSvg2')){ wrap=_dmWrap; svg=wrap.querySelector('#networkSvg2'); }
   if(!wrap||!svg) return;
   _dmWrap=wrap;
+  const cap=el('decisionMapCaption')||(_dmCap&&_dmCap.id==='decisionMapCaption'?_dmCap:null);
+  if(cap) _dmCap=cap;
   const slot=el('decisionMapSlot');
   const park=el('mapPark');
   if(slot){
     if(wrap.parentNode!==slot){
       slot.appendChild(wrap);
-      const cap=el('decisionMapCaption');
       if(cap) slot.appendChild(cap);
     }
   } else if(park && wrap.parentNode!==park){
     park.appendChild(wrap);
-    const cap=el('decisionMapCaption');
     if(cap) park.appendChild(cap);
   }
 }
