@@ -4377,11 +4377,12 @@ function buildActionCard(a, idx){
         ? '先点一位<span style="color:var(--success);font-weight:700">完全配合</span>的人当讲师，再点三位还没动的学员。学员跟他有没有私交，直接决定这堂课有没有人真听。'
         : '谈过的人会标出他吃哪一套（▲ 偏好 / ▼ 抵触）。这个动作对他现在这一步对不对路、能推多少，执行后在结果页逐人告诉你。'}</div>
       ${state.targetHint?`<div class="sit-line warn" style="margin:-4px 0 10px;font-size:11.5px">${state.targetHint}</div>`:''}
-      ${(()=>{ /* v102：ESG 访谈选多人时把非线性价格摊开说——别让学生按 1 资源脑补 */
-        if(a.id!=='recon' || !state.selectedTargets || state.selectedTargets.length<2) return '';
-        const n=state.selectedTargets.length;
-        const c=actionCost(a,n);
-        return `<div class="sit-line warn" style="margin:-4px 0 10px;font-size:11.5px">⚠️ 批量打探：一次谈 ${n} 个人 = ${c} 资源（一对一只要 1，价格非线性上涨）。省下的是回合，多花的是资源；被同一场约谈卷进来的人，彼此也会熟络一分。每个人的信息无论谈几个都挖得一样深。</div>`;
+      ${(()=>{ /* v27：多人动作统一价格提醒——固定一行，随已选人数动态更新（v102 红字废除） */
+        if(!a.need) return '';
+        const n=(state.selectedTargets||[]).length;
+        const c=actionCost(a, Math.max(n, tMin(a)||1));
+        const short=c>state.resources;
+        return `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:${short?'#e05a5a':'#e0a03a'}">💰 已选 ${n} 人 · 执行消耗 ${c} 资源（当前剩 ${state.resources}）${short?' —— 资源不够':''}</div>`;
       })()}
       ${(()=>{ // v47：把 ❄ 的含义就地解释，别让学生猜
         const cold=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status<2);
