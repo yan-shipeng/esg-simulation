@@ -709,5 +709,15 @@
  "📈 进展分 ${pr.score}（完全配合 ${pr.conv}×3、有限认同 ${pr.agree}×2、有点动心 ${pr.warm}×1）：通报把已经发生的变化讲给观望的人听，推力 ${pr.amount}，进展越足越有分量。": "📈 Progress score ${p0} (${p1} fully committed ×3, ${p2} limited agreement ×2, ${p3} warming up ×1): the bulletin carries real change to the fence-sitters. Push ${p4} — more progress, more weight.",
  "进展分 ${pr.score}（完全配合 ${pr.conv}×3、有限认同 ${pr.agree}×2、有点动心 ${pr.warm}×1）：进展越足，同一封通报推力越大，当前 ${pr.amount}。": "Progress score ${p0} (${p1} fully committed ×3, ${p2} limited agreement ×2, ${p3} warming up ×1): more progress means a stronger bulletin. Currently ${p4}.",
  "现在还没有人真正往前走，通报推力 ${pr.amount}（最低档），不扣可信度。先推动一两个人动起来，通报会越来越值。": "Nobody has really moved yet, so the bulletin is at its weakest (${p0}). No credibility cost. Get one or two people moving first and it will grow stronger.",
- "📈 进展 ${pr.score} · 推力 ${pr.amount}": "📈 Progress ${p0} · Push ${p1}"
+ "📈 进展 ${pr.score} · 推力 ${pr.amount}": "📈 Progress ${p0} · Push ${p1}",
+ "你亲自做给一个人看：不是讲道理，是让他看见你真的这么做。它两头都管用——一开始用来给还没动心的人种下样本，等他过了 50 分，再示范一次能把最后那一跳补齐。同一人连着做会边际递减，但不会倒扣可信度：想清楚给谁看，比不敢用更重要。": "You do it in front of one person: not by arguing, but by letting them see you actually do it. It works at both ends — early on it plants a sample for someone not yet convinced; once they pass 50, one more demonstration can close the final gap. Repeating it on the same person fades, but never costs credibility: choosing who to show matters more than holding back.",
+ "示范建立的是信任，信任需要时间沉淀。连着给同一个人看，效果会一次比一次薄。": "Demonstration builds trust, and trust takes time. Show the same person twice and each round lands lighter.",
+ "关起门来一对一地谈，一次谈一个人，耗 2 份资源。它是一张入门万能牌：不用先摸清对方，对谁都推得动，你谈完的话还会顺着他的关系网传给身边人。代价是盲目——不知道他吃哪套，偏好那 25% 就白丢了。真正划算的，是先「ESG 访谈」摸清底，再换一把对他最对路的工具。连着劝同一个人效果会变薄，但不倒扣可信度。": "One closed-door, one-to-one conversation at a time, costing 2 resources. A starter all-rounder: no need to size the person up first, it moves anyone, and what you say travels through their network to the people around them. The cost is blindness — not knowing what they respond to wastes the 25% preference bonus. The smart play is to run an ESG Interview first, then pick the tool that fits. Repeating it on the same person fades, but never costs credibility.",
+ "反复劝同一个人，从「关心」会变成「纠缠」，效果一次比一次薄。": "Keep persuading the same person and care turns into nagging — each round lands lighter.",
+ "📉 对${p.name}已是第 ${n} 次示范：他还记得上一次，这次的分量薄了（×${soft.toFixed(2)}），但不会倒扣可信度。换个还没看过的人，或等他过了 50 分再来补最后一跳，更划算。": "📉 For ${p.name} this is demonstration number ${n}: they still remember the last one, so this lands lighter (×${s}) — but it costs no credibility. Pick someone new, or come back after they pass 50 to close the final gap.",
+ "🕯 第 ${n} 次劝${p.name}${delta}：话开始重复，这次推力打折（×${soft.toFixed(2)}），但不会倒扣可信度。": "🕯 Conversation number ${n} with ${p.name}${delta}: the words are getting repetitive, so the push is discounted (×${s}) — but it costs no credibility.",
+ "场上有已过 50 分、还没完全配合的人：这一下对他们有「过线专精」加成（×1.8），是补最后一跳的时机。": "Someone on the field has passed 50 without fully committing: this gets a closer bonus (×1.8) on them — the moment to seal the last jump.",
+ "这一把对 50 分以下的人是启动推力；等目标过了 50 分再来一次，会有过线专精加成（×1.8）。": "For people under 50 this is a starter push; come back once they pass 50 and you get a closer bonus (×1.8).",
+ "🎯 过线专精 · 有目标": "🎯 Closer bonus · target ready",
+ "🎯 过线专精 · 待时机": "🎯 Closer bonus · wait for it"
 }
