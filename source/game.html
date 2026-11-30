@@ -3039,8 +3039,8 @@ const ACTIONS=[
     r2.details.push('🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。这套机制开始替你盯着——而不是靠你天天去谈。');
     return r2;
   }},
-  {id:'reorg',label:'调整汇报关系',weeks:2,cooldown:6,need:1,type:'规则',reqCred:6,disrupt:2,adkar:'RE',
-   desc:'把某个人的汇报线改到已经认同变革的上级名下。组织结构本身就是杠杆：换了汇报对象，信息流向、资源分配和压力传导都会跟着改道。',
+  {id:'reorg',label:'调整汇报关系',weeks:2,cooldown:6,need:2,min:2,type:'规则',reqCred:6,disrupt:2,adkar:'RE',roleMode:'transfer',
+   desc:'先点要调整的人，再点他新的上级——换到谁名下，由你决定。组织结构本身就是杠杆：换了汇报对象，信息流向、资源分配和压力传导都会跟着改道。新上级越认同这件事，这条汇报线越值钱。',
    cooldownReason:'动组织结构是大事，一年内反复调整会让人觉得你在乱折腾，反而摧毁可信度。',
    run(ids){
      const id=ids[0]; const p=state.people[id];
@@ -3049,16 +3049,13 @@ const ACTIONS=[
          details:['总部 CEO / CFO 的汇报线在总部，区域总经理已直接向你汇报——都不是你能动的。']};
      }
      const oldBossId=p.reportsTo; const oldBoss=oldBossId?state.people[oldBossId]:null;
-     const cands=['region','ops','pm'].filter(x=>x!==id&&state.people[x]&&x!==oldBossId);
-     if(!cands.length){
-       return {story:`${p.name}已经直接挂在最合适的上级名下，没有更好的接法。`,
-         details:['这个人的汇报线已经是最优结构，再调一次只会制造噪音。']};
+     /* v45(user)：新上级由玩家指定，不再自动选最高档位的「你」。
+        校验在 toggleTarget 做；这里兜底，防止非法对象混进来。 */
+     let best=ids[1];
+     if(!best || best===id || !state.people[best] || state.people[best].removed || best===oldBossId){
+       return {story:'这次调整没成——新的上级不合规。',
+         details:['⚠️ 新上级必须是另一个还在场、且不是他当前上级的人。']};
      }
-     let best=cands[0];
-     cands.forEach(x=>{
-       const q=state.people[x], b=state.people[best];
-       if(q.status>b.status || (q.status===b.status && q.score>b.score)) best=x;
-     });
      const q=state.people[best];
      const bossLabel = best==='pm' ? '你（ESG 转型负责人）' : q.name;
      // 断旧线、接新线
@@ -4653,14 +4650,19 @@ function buildActionCard(a, idx){
     const targetsHtml = a.need ? `<div class="target-selector ${state.selectedAction===idx?'show':''}">
       ${state.selectedAction===idx?'<div class="map-slot" id="decisionMapSlot"><div class="map-slot-hint">🖱 点图上的节点选人；双击头像看完整人物介绍。</div></div>':''}
       <div class="target-selector-header">
-        <div class="target-selector-title">${a.roleMode==='teacher'?'选择讲师与学员':'选择目标人物'}</div>
+        <div class="target-selector-title">${a.roleMode==='teacher'?'选择讲师与学员':a.roleMode==='transfer'?'先点要调整的人，再点新上级':'选择目标人物'}</div>
         <div class="target-selector-count">${a.roleMode==='teacher'
           ? (state.selectedTargets.length? `讲师 ${state.people[state.selectedTargets[0]].name} · 学员 ${Math.max(0,state.selectedTargets.length-1)}/3` : '还没选讲师')
-          : `已选 ${state.selectedTargets.length} 人 · 需 ${tRangeText(a)}`}</div>
+          : a.roleMode==='transfer'
+            ? (state.selectedTargets.length>=2 ? `${state.people[state.selectedTargets[0]].name} → ${state.people[state.selectedTargets[1]].name}`
+                : state.selectedTargets.length===1 ? `${state.people[state.selectedTargets[0]].name} → 再点新上级` : '先点要调整的人')
+            : `已选 ${state.selectedTargets.length} 人 · 需 ${tRangeText(a)}`}</div>
       </div>
       <div style="font-size:11px;color:var(--muted);margin:-2px 0 10px;line-height:1.45">${a.roleMode==='teacher'
         ? '先点一位<span style="color:var(--success);font-weight:700">完全配合</span>的人当讲师，再点三位还没动的学员。学员跟他有没有私交，直接决定这堂课有没有人真听。'
-        : '谈过的人会标出他吃哪一套（▲ 偏好 / ▼ 抵触）。这个动作对他现在这一步对不对路、能推多少，执行后在结果页逐人告诉你。'}</div>
+        : a.roleMode==='transfer'
+          ? '先点要调整汇报线的人（总部 CEO / CFO、区域总经理除外），再点他新的上级。新上级越认同这件事，这条线越值钱——换到谁名下，由你决定。'
+          : '谈过的人会标出他吃哪一套（▲ 偏好 / ▼ 抵触）。这个动作对他现在这一步对不对路、能推多少，执行后在结果页逐人告诉你。'}</div>
       ${state.targetHint?`<div class="sit-line warn" style="margin:-4px 0 10px;font-size:11.5px">${state.targetHint}</div>`:''}
       ${(()=>{ /* v27：多人动作统一价格提醒——固定一行，随已选人数动态更新（v102 红字废除） */
         if(!a.need) return '';
@@ -4673,7 +4675,7 @@ function buildActionCard(a, idx){
         const cold=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status<2);
         return cold.length ? `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:#8fb9d4">❄ 标记的人还停在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。</div>` : '';
       })()}
-      ${a.id==='reorg'?`<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:var(--muted)">🏛 调整范围：总部 CEO / CFO 的汇报线不在你的权限内；区域总经理已经直接向你汇报，无需调整。</div>`:''}
+      ${a.id==='reorg'?`<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:var(--muted)">🏛 第一位是被调整的人（总部 CEO / CFO、区域总经理、你自己除外）；第二位是他新的上级，可以是任何人——包括你自己。</div>`:''}
       </div>` : '';
 
     const reasonChips = [];
@@ -4736,7 +4738,7 @@ function buildActionCard(a, idx){
               : '执行此动作消耗的资源数';
             return `<span class="chip" title="${tip}">⏱ ${label} 资源</span>`;
           })()}
-          <span class="chip ${a.need===0?'good':''}" title="${a.roleMode==='teacher'?'先点讲师（必须完全配合），再点三位学员':(a.need?'需要指定 '+tRangeText(a)+' 目标人物':'此动作影响所有人物，无需选择目标')}">${a.roleMode==='teacher'?'🎓 1 讲师 + 3 学员':(a.need?'👤 '+tRangeText(a):'🌐 全体')}</span>
+          <span class="chip ${a.need===0?'good':''}" title="${a.roleMode==='teacher'?'先点讲师（必须完全配合），再点三位学员':a.roleMode==='transfer'?'先点要调整的人，再点他新的上级':(a.need?'需要指定 '+tRangeText(a)+' 目标人物':'此动作影响所有人物，无需选择目标')}">${a.roleMode==='teacher'?'🎓 1 讲师 + 3 学员':a.roleMode==='transfer'?'🔁 1 人 + 1 新上级':(a.need?'👤 '+tRangeText(a):'🌐 全体')}</span>
           ${a.id==='showcase' ? (()=>{
             const n=convertedCount();
             const aw=Object.keys(state.people).filter(id=>id!=='pm'&&state.people[id].status>=2).length;
@@ -5859,7 +5861,10 @@ function refreshAfterTargetChange(){
     if(cnt){
       cnt.textContent = a.roleMode==='teacher'
         ? (state.selectedTargets.length? `讲师 ${state.people[state.selectedTargets[0]].name} · 学员 ${Math.max(0,state.selectedTargets.length-1)}/3` : '还没选讲师')
-        : `已选 ${state.selectedTargets.length} 人 · 需 ${tRangeText(a)}`;
+        : a.roleMode==='transfer'
+          ? (state.selectedTargets.length>=2 ? `${state.people[state.selectedTargets[0]].name} → ${state.people[state.selectedTargets[1]].name}`
+              : state.selectedTargets.length===1 ? `${state.people[state.selectedTargets[0]].name} → 再点新上级` : '先点要调整的人')
+          : `已选 ${state.selectedTargets.length} 人 · 需 ${tRangeText(a)}`;
     }
     /* 💰 价格行——用 💰 图标定位而不是「执行消耗」字样：英文模式下整串已被
        翻译成 "Selected … costs …"，按中文字样找不到，价格就不刷新了（v34 修复） */
@@ -5955,12 +5960,15 @@ function renderKeepScroll(){
 }
 function toggleTarget(id){
   if(state.ended) return;
-  if(id==='pm') return;   // v31：自己不是推动对象
   const a=ACTIONS[state.selectedAction];
   if(!a||a.need===0) return;
-  /* v110：调整汇报关系的可调范围不含总部 CEO / CFO（权限外）与区域总经理（已直接向玩家汇报） */
-  if(a.id==='reorg' && (id==='ceo'||id==='cfo'||id==='region')){
-    state.targetHint='总部 CEO / CFO 的汇报线不在你的权限内；区域总经理已经直接向你汇报。'; refreshAfterTargetChange(); return;
+  /* v31：自己不是推动对象；v45：但「调整汇报关系」里，把别人改到你自己名下是合法的新上级选择 */
+  const pmAsBoss = a.roleMode==='transfer' && id==='pm' && state.selectedTargets.length===1;
+  if(id==='pm' && !pmAsBoss) return;
+  /* v110：调整汇报关系——总部 CEO / CFO / 区域总经理不能作为「被调整的人」，
+     但他们可以当新上级（v45：新上级由玩家指定）。 */
+  if(a.roleMode==='transfer' && state.selectedTargets.length===0 && (id==='ceo'||id==='cfo'||id==='region'||id==='pm')){
+    state.targetHint='先把要调整汇报线的人点上（总部 CEO / CFO、区域总经理、你自己都不在调整范围内）。'; refreshAfterTargetChange(); return;
   }
   const arr=state.selectedTargets;
   const pos=arr.indexOf(id);
@@ -5975,6 +5983,13 @@ function toggleTarget(id){
     } else {
       if(p.status===4){ state.targetHint='已经转化的人当讲师，不当学员。'; refreshAfterTargetChange(); return; }
       if(arr.length-1>=3){ state.targetHint='一堂课只带三个人，再多就成公开课了。'; refreshAfterTargetChange(); return; }
+    }
+  }
+  /* v45：调整汇报关系——第二位是新上级，不能是自己、不能是被调整者当前的直接上级 */
+  if(a.roleMode==='transfer' && arr.length===1){
+    if(id===arr[0]){ state.targetHint='新上级不能是被调整的人自己。'; refreshAfterTargetChange(); return; }
+    if(state.people[arr[0]] && state.people[arr[0]].reportsTo===id){
+      state.targetHint='这人现在已经直接向他汇报了——换上去没有变化，挑另一个人。'; refreshAfterTargetChange(); return;
     }
   }
   state.targetHint='';

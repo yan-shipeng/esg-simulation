@@ -653,5 +653,17 @@
  "内部培训": "Internal Training",
  "总部背书": "HQ Endorsement",
  "调整奖惩": "Incentives",
- "调整汇报关系": "Reporting Line"
+ "调整汇报关系": "Reporting Line",
+ "先点要调整的人，再点他新的上级——换到谁名下，由你决定。组织结构本身就是杠杆：换了汇报对象，信息流向、资源分配和压力传导都会跟着改道。新上级越认同这件事，这条汇报线越值钱。": "Pick the person to move first, then their new boss — you decide who. Structure is itself a lever: change the reporting line and information flow, resources and pressure all reroute. The more the new boss believes, the more this line is worth.",
+ "先点要调整的人，再点新上级": "Pick the person, then the new boss",
+ "先点要调整的人": "Pick the person to move first",
+ "再点新上级": "then pick the new boss",
+ "先点要调整汇报线的人（总部 CEO / CFO、区域总经理除外），再点他新的上级。新上级越认同这件事，这条线越值钱——换到谁名下，由你决定。": "Pick the person whose reporting line changes (not HQ CEO / CFO or the regional GM), then their new boss. The more the new boss believes, the more this line is worth — you decide who.",
+ "🔁 1 人 + 1 新上级": "🔁 1 person + 1 new boss",
+ "🏛 第一位是被调整的人（总部 CEO / CFO、区域总经理、你自己除外）；第二位是他新的上级，可以是任何人——包括你自己。": "🏛 First pick the person to move (not HQ CEO / CFO, the regional GM, or yourself); second pick their new boss — anyone at all, including you.",
+ "先把要调整汇报线的人点上（总部 CEO / CFO、区域总经理、你自己都不在调整范围内）。": "First pick the person to move (HQ CEO / CFO, the regional GM and yourself are out of scope).",
+ "新上级不能是被调整的人自己。": "The new boss cannot be the person being moved.",
+ "这人现在已经直接向他汇报了——换上去没有变化，挑另一个人。": "They already report directly to this person — no change. Pick someone else.",
+ "这次调整没成——新的上级不合规。": "This move did not happen — the new boss is not valid.",
+ "⚠️ 新上级必须是另一个还在场、且不是他当前上级的人。": "⚠️ The new boss must be someone else still in play, and not their current boss."
 }
