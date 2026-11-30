@@ -2306,9 +2306,9 @@
           </tr></thead>
           <tbody>
             <tr><td>💬 沟通</td><td>进展通报</td><td>ESG 访谈 · 小组聚会</td><td>私下劝说</td></tr>
-            <tr><td>🧪 验证</td><td>亲身示范</td><td>绿色试点 · 成功案例分享</td><td>—</td></tr>
+            <tr><td>🧪 验证</td><td>亲身示范 · 专家背书</td><td>绿色试点 · 成功案例分享</td><td>—</td></tr>
             <tr><td>🚀 赋能</td><td>公开课堂</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
-            <tr><td>🏛 制度</td><td>总部背书 · 调整奖惩</td><td>专项考核</td><td>调整汇报关系 · 问责调整</td></tr>
+            <tr><td>🏛 制度</td><td>调整奖惩</td><td>专项考核</td><td>调整汇报关系 · 问责调整</td></tr>
           </tbody>
         </table>
         <div class="small muted" style="margin-top:10px">「—」表示这一段还缺对应力度的动作，工具箱并不完整。</div>
@@ -2708,28 +2708,26 @@ const ACTIONS=[
        这件事被一个不用挑人的动作抹掉了。降到 6 之后它回到本位：把所有人往前推一截，但推不过 85 分那条线。 */
     return affectAll(6,'你亲身示范，组织开始观察你的真实行动。','示范');
   }},
-  {id:'ceo-endorse',label:'总部背书',weeks:2,cooldown:5,need:0,type:'政治',reqCred:2,disrupt:1,adkar:'DE',desc:'通过公开支持提升你的正当性。首次背书信号最强；反复求背书会消耗与CEO的政治资本。',cooldownReason:'总部的每次公开表态都会被组织内部反复解读。频繁的背书反而会削弱信号的可信度，让人觉得这是"作秀"而非真正的承诺。',run(ids){
+  /* v48(user)：改名「专家背书」，从制度组挪回验证组。
+     教学理由：v77 当年把它移出验证，是因为「总部站台」容易被当成找领导撑腰，不是证据；
+     改成「外部专家的专业认可」后，它给的是一条独立的第三方证据——这属于验证：让人看见一个懂行的人也这么说。
+     背书人由 CEO 改为外部专家，因此撤掉原来「扣 CEO 分」的逻辑（场上没有专家节点可扣），
+     可信度 -2 / 压力 +1 / 首次 +7 的权衡保持不变。id 沿用 ceo-endorse 只为不破坏历史存档与复盘计数。 */
+  {id:'ceo-endorse',label:'专家背书',weeks:2,cooldown:5,need:0,type:'政治',reqCred:2,disrupt:1,adkar:'DE',desc:'请一位外部专家公开认可这次变革。首次背书信号清晰，等于给了一条独立第三方证据——连懂行的人都这么说。反复请同一个人站台会耗尽信用，组织会议论「是不是自己没主意，总要外人来说话」。',cooldownReason:'同一个专家反复背书会失效。第二次大家还在听，第三次就变成「又是他」，信号反而被稀释。',run(ids){
     const useN = state.actionUseCount[this.id] || 1; // 本次包含在内
-    // 第二次及以后使用——CEO耐心耗尽
+    // 第二次及以后使用——专家信用耗尽
     if(useN >= 2){
       state.credibility = Math.max(0, state.credibility - 2);
       state.pressure = Math.min(10, state.pressure + 1);
-      const ceo = state.people['ceo'];
-      const ceoHit = [];
-      if(ceo && ceo.status < 4){
-        const oldScore = ceo.score;
-        ceo.score = Math.max(0, ceo.score - 8);
-        if(ceo.score !== oldScore){ updateStatus(ceo); ceoHit.push(ceo.name); }
-      }
-      const r = affectAll(2, '你再次请总部站台，但这一次信号强度明显衰减。', '政治');
+      const r = affectAll(2, '你再次请专家站台，但这一次信号强度明显衰减。', '政治');
       r.details.unshift(
-        `⚠️ 政治资本透支：这已是你第 ${useN} 次请CEO背书，组织内部开始议论「是不是自己搞不定」。`,
-        `可信度 -2，压力 +1。` + (ceoHit.length ? `CEO对你的评分 -8（被频繁"消费"）。` : 'CEO态度已冷淡。')
+        `⚠️ 信用透支：这已是你第 ${useN} 次请同一位专家背书，组织开始议论「是不是自己没主意，总要外人来说话」。`,
+        '可信度 -2，压力 +1。'
       );
       return r;
     }
     // 首次使用——信号清晰
-    return affectAll(7,'总部公开支持了这次变革，信号清晰。','政治');
+    return affectAll(7,'外部专家公开认可了这次变革，信号清晰。','政治');
   }},
   /* v92：把「私人约谈」拆成两件事。
      原来一张卡同时干三件事——摸清底细、解锁隐藏目标、还顺手推 12 分，
@@ -3196,6 +3194,9 @@ let currentRoleId = 'integrator';
    让更多人同时听见（小会、聚会、通报），叫「沟通」比叫「造势」更贴机制。
    v86：再挪到「制度」——背书借的是正式权力，和奖惩、汇报关系是同一类东西；
    留在造势里，它会被当成「又一个拉人的动作」，而不是「把这件事变成组织安排」。
+   v48(user)：改名「专家背书」并挪回验证组——背书人从总部 CEO 改成外部专家，
+   给的是第三方专业证据，不再是正式权力；v77 担心的「找领导站台不算跑通」随之消解。
+   制度组让位给真正的组织安排（奖惩 / 考核 / 汇报 / 人事），验证组由此凑齐四张。
    这不是四个抽屉，而是一条有先后的推进线；跳步是变革失败的头号死法。
    （en 字段只作内部对照，不渲染到界面。） */
 const ACTION_GROUPS = [
@@ -3204,19 +3205,20 @@ const ACTION_GROUPS = [
     /* v44(user)：全体动作排每组第一——先铺声量，再小团体深做，最后单点破局 */
     ids:['broadcast','recon','persuade','gathering'] },
   { key:'mobilize', label:'🧪 验证', en:'Validate & Demonstrate',
-    hint:'第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次',
-    ids:['exemplify','pilot','showcase'] },
+    /* v48(user)：专家背书从制度组挪回验证组——它给的是一条第三方专业证据，不是正式权力。
+       验证组由此凑齐四张：自己做（示范）、请专家说（背书）、小范围跑通（试点）、把成果讲出去（案例）。 */
+    hint:'第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次；外部专家的认可也是一种证据',
+    ids:['exemplify','ceo-endorse','pilot','showcase'] },
   { key:'enable',   label:'🚀 赋能', en:'Empower & Quick Wins',
     hint:'第 5–6 步：拆掉「不会做」和「做不成」的障碍，把已经跑通的成果变成能复制的东西',
     /* v44(user)：公开课堂（全体）提到第一位 */
     ids:['public-lecture','training','internal-training','honor'] },
   { key:'anchor',   label:'🏛 制度', en:'Consolidate & Anchor',
-    /* v86：总部背书从「造势」挪到「制度」——它借的是正式权力（position power），
-       不是关系。放在造势里，学生会把它当成"又一个拉人动作"；
-       放在制度里，它和奖惩、汇报关系站在一起：都是"让这件事变成组织安排"的手段。 */
-    hint:'第 7–8 步：把新做法变成正式安排——总部的公开表态、奖惩口径、汇报关系、人事安排。让它不再依赖你个人去推',
+    /* v86：总部背书从「造势」挪到「制度」——它借的是正式权力（position power），不是关系。
+       v48(user)：背书改名为「专家背书」并挪回验证组后，制度组只剩奖惩、汇报关系、人事安排这类真正的组织安排。 */
+    hint:'第 7–8 步：把新做法变成正式安排——奖惩口径、汇报关系、人事安排。让它不再依赖你个人去推',
     /* v47(user)：专项考核（小团体）补进制度组，放在全体奖惩之后、单人汇报关系之前 */
-    ids:['ceo-endorse','incentive','kpi','reorg','replace'] }
+    ids:['incentive','kpi','reorg','replace'] }
 ];
 
 /* v66：ADKAR 只作为内部数据留着（结局复盘要判断「是不是只在治意愿」），
@@ -3483,7 +3485,7 @@ function updateTrust(){
   if(!state.coop) state.coop={};
   const direct=new Set(state.selectedTargets||[]);
   /* v74：只有「点名指定了几个人」的动作才会长出私交。
-     原来全体动作（进展通报 / 亲身示范 / 总部背书 / 调整奖惩）会把全场 12 个人
+     原来全体动作（进展通报 / 亲身示范 / 专家背书 / 调整奖惩）会把全场 12 个人
      一起塞进 touchedThisTurn，一次通报就给 66 对关系各加几分——不用花心思，人人自来熟。
      一起被卷进同一件事才叫合作；一起收到一封邮件不叫。
      全体动作仍然会「触及」所有人（那是防止自然回冷用的），但不再产生任何一对私交。 */

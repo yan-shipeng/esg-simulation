@@ -674,5 +674,16 @@
  "考核口径不能朝令夕改。这个月考核碳排，下个月又改回产量，下面只会学会不把考核当真。": "KPI definitions can't change on a whim. Measure carbon this month, switch back to output next month, and people will only learn not to take targets seriously.",
  "你给这几个人单独设了考核口径：做得到的算达标，做不到的有代价。": "You set a separate KPI for these few people: meeting it counts, missing it has a cost.",
  "📋 专项考核：${a}。口径只压这几个人，不铺到全场。": "📋 Targeted KPI: ${a}. The bar applies only to these few, not the whole floor.",
- "⚠️ 代价：压力 +1（现 ${a}）。范围小，反弹也小；但被单独拎出来考核的人会有感觉。": "⚠️ Cost: pressure +1 (now ${a}). Smaller scope, smaller backlash — but the people singled out will feel it."
+ "⚠️ 代价：压力 +1（现 ${a}）。范围小，反弹也小；但被单独拎出来考核的人会有感觉。": "⚠️ Cost: pressure +1 (now ${a}). Smaller scope, smaller backlash — but the people singled out will feel it.",
+ "专家背书": "Expert Endorsement",
+ "请一位外部专家公开认可这次变革。首次背书信号清晰，等于给了一条独立第三方证据——连懂行的人都这么说。反复请同一个人站台会耗尽信用，组织会议论「是不是自己没主意，总要外人来说话」。": "Ask an outside expert to publicly endorse the change. The first endorsement is a clear signal — an independent third-party piece of evidence: even someone who knows the field says so. Asking the same person repeatedly burns their credibility; people start saying 'can't make up your own mind, always needs an outsider to speak for you'.",
+ "同一个专家反复背书会失效。第二次大家还在听，第三次就变成「又是他」，信号反而被稀释。": "The same expert endorsing over and over stops working. People still listen the second time; by the third it's 'him again', and the signal actually weakens.",
+ "你再次请专家站台，但这一次信号强度明显衰减。": "You asked the expert to speak up again, but this time the signal is visibly weaker.",
+ "⚠️ 信用透支：这已是你第 ${a} 次请同一位专家背书，组织开始议论「是不是自己没主意，总要外人来说话」。": "⚠️ Credibility spent: this is the ${a}th time you've asked the same expert to endorse you. People are starting to say 'can't make up your own mind, always needs an outsider to speak for you'.",
+ "可信度 -2，压力 +1。": "Credibility −2, pressure +1.",
+ "外部专家公开认可了这次变革，信号清晰。": "An outside expert publicly endorsed the change — a clear signal.",
+ "第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次；外部专家的认可也是一种证据": "Steps 3–4: run it through once on yourself and in a small circle — a hundred speeches are worth less than one visible success; an outside expert's endorsement is also evidence",
+ "第 7–8 步：把新做法变成正式安排——奖惩口径、汇报关系、人事安排。让它不再依赖你个人去推": "Steps 7–8: make the new way official — incentive rules, reporting lines, personnel. Free it from depending on you personally",
+ "亲身示范 · 专家背书": "Lead by Example · Expert Endorsement",
+ "调整奖惩": "Incentives"
 }
