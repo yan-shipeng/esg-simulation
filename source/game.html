@@ -179,6 +179,12 @@
     .action-group-header .group-label{font-weight:700;font-size:14px;flex:1;letter-spacing:.3px}
     .action-group-header .group-meta{font-size:12px;color:var(--muted);background:rgba(47,158,95,.08);padding:2px 8px;border-radius:8px}
     .action-group-body{padding:10px;display:grid;gap:10px;background:rgba(0,0,0,.15)}
+    /* v33：宽屏双列——未选中的卡是紧凑三行，整行撑满宽屏会把文字全挤在左列、
+       右侧大片空白；桌面 ≥1100px 时一组两列排布，选中的卡横跨两列（图和选人区需要宽度）。 */
+    @media (min-width:1100px){
+      .action-group-body{grid-template-columns:1fr 1fr;align-items:start}
+      .action-group-body .action.selected{grid-column:1 / -1}
+    }
     .action-group-body .action{background:rgba(255,255,255,.02)}
     /* v15：HUD 资源数进度条 */
     .resources-bar-wrap{margin-top:6px;height:6px;background:rgba(47,158,95,.12);border-radius:3px;overflow:hidden}
