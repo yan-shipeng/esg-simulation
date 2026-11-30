@@ -2306,7 +2306,7 @@
           </tr></thead>
           <tbody>
             <tr><td>💬 沟通</td><td>进展通报</td><td>ESG 访谈 · 小组聚会</td><td>私下劝说</td></tr>
-            <tr><td>🧪 验证</td><td>亲身示范 · 专家背书</td><td>绿色试点 · 成功案例分享</td><td>—</td></tr>
+            <tr><td>🧪 验证</td><td>专家背书</td><td>绿色试点 · 成功案例分享</td><td>定点示范</td></tr>
             <tr><td>🚀 赋能</td><td>公开课堂</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
             <tr><td>🏛 制度</td><td>调整奖惩</td><td>专项考核</td><td>调整汇报关系 · 问责调整</td></tr>
           </tbody>
@@ -2695,18 +2695,25 @@ const GATHERING_ACTION = {
 };
 
 const ACTIONS=[
-  {id:'exemplify',label:'亲身示范',weeks:2,cooldown:4,need:0,type:'示范',reqCred:2,disrupt:0,adkar:'DE',desc:'先用行动建立可信度，再推动别人。连用两次以上而无其他实质动作配合，会退化为“作秀”。',cooldownReason:'这个动作建立的信任需要时间沉淀，过于频繁会显得虚伪。信任是组织变革的基础，不能急功近利。',run(ids){
-    // 上一轮也是 exemplify——连用导致信号退化为"作秀"
-    if(state.lastActionId === 'exemplify'){
+  /* v49(user)：从「亲身示范」全体动作改为「定点示范」一对一动作。
+     原来 2 资源推全场 12 人，是全场最划算的一键推人——不用挑人，把「挑对人、用对工具」抹掉了。
+     改成锁定一人后，它回到本位：你亲自做给一个人看，用行动给他建立可信度。
+     「定向」在游戏里已是 direct 动作的技术叫法，为避免混淆，取名「定点」。 */
+  {id:'exemplify',label:'定点示范',weeks:2,cooldown:4,need:1,min:1,type:'示范',reqCred:2,disrupt:0,adkar:'DE',desc:'你亲自做给一个人看：不是讲道理，是让他看见你真的这么做。对还没动心的人最有效——他缺的正是一个能看见的样本。对同一个人连着示范会变成作秀，可信度反被扣。',cooldownReason:'示范建立的是信任，信任需要时间沉淀。连着给同一个人看，他会觉得你在表演，而不是真做事。',run(ids){
+    const id = ids[0]; const p = state.people[id];
+    if(!p || p.removed) return {story:'这个人已经不在场上了。', details:['换一个人示范。'], fail:true};
+    // v49：连用判定从「上一轮用了本动作」改为「对同一人连着示范」——换人示范不算作秀
+    state.demoCount = state.demoCount || {};
+    state.demoCount[id] = (state.demoCount[id]||0) + 1;
+    if(state.demoCount[id] >= 2){
       state.credibility = Math.max(0, state.credibility - 1);
-      const r = affectAll(3, '你再一次亲自示范，但组织开始议论「除了摄影组有实际进展吗」。', '示范');
-      r.details.unshift('⚠️ 连用示范但缺乏其他实质动作配合——信号退化为"作秀"。可信度 -1。');
+      const r = affectTargets(ids, 3, `你又做给${p.name}看了一次，但他开始觉得这是在表演。`, false, '示范');
+      r.details.unshift(`⚠️ 对${p.name}连着示范已经变成作秀：可信度 -1，这次只推得动一点。`);
       return r;
     }
-    /* v71：全员动作 9 → 6。这是全场最划算的一键推人：2 个资源、12 个人同时 +9（广覆盖打折后仍有 3-4 分/人），
-       冷却 4 回合，一局能按 6-7 次。机器人实测：只用它 + 随便点点，12 个人全转化——「挑对人、用对工具」
-       这件事被一个不用挑人的动作抹掉了。降到 6 之后它回到本位：把所有人往前推一截，但推不过 85 分那条线。 */
-    return affectAll(6,'你亲身示范，组织开始观察你的真实行动。','示范');
+    const r = affectTargets(ids, 10, `你做给${p.name}看：说到做到的样子，他自己看得见。`, false, '示范');
+    r.details.unshift(`🎬 定点示范：整场只围着他一个人做，${p.name}看到的是真动作，不是口号。`);
+    return r;
   }},
   /* v48(user)：改名「专家背书」，从制度组挪回验证组。
      教学理由：v77 当年把它移出验证，是因为「总部站台」容易被当成找领导撑腰，不是证据；
@@ -3206,7 +3213,7 @@ const ACTION_GROUPS = [
     ids:['broadcast','recon','persuade','gathering'] },
   { key:'mobilize', label:'🧪 验证', en:'Validate & Demonstrate',
     /* v48(user)：专家背书从制度组挪回验证组——它给的是一条第三方专业证据，不是正式权力。
-       验证组由此凑齐四张：自己做（示范）、请专家说（背书）、小范围跑通（试点）、把成果讲出去（案例）。 */
+       验证组由此凑齐四张：做给一个人看（定点示范）、请专家说（背书）、小范围跑通（试点）、把成果讲出去（案例）。 */
     hint:'第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次；外部专家的认可也是一种证据',
     ids:['exemplify','ceo-endorse','pilot','showcase'] },
   { key:'enable',   label:'🚀 赋能', en:'Empower & Quick Wins',
@@ -3294,6 +3301,7 @@ function initState(){
     interviewCount:{},        // v17.7：对每个对象的访谈次数 {personId: count}（v92 起不再使用，保留兼容）
     reconCount:{},            // v92：对每个对象做过几次ESG 访谈
     persuadeCount:{},         // v92：对每个对象做过几次私下劝说
+    demoCount:{},             // v49：对每个对象做过几次定点示范（连着两次算作秀）
     deepReveal:{},            // v92：只有一对一打探才挖得到的深层信息（隐藏目标、台面下的关系）
     lastActionId:null,        // v17.7：上一轮的动作 id（用于检测连用同类）
     activeActionId:null,      // v48：本回合正在执行的动作
@@ -3404,6 +3412,9 @@ function preferenceMultiplier(personId, actionType){
    键是内部 5 个数值槽：0/1/2 都属于「初步理解」，3 是「有限认同」，4 是「完全配合」。
    ========================================================= */
 const STAGE_FIT={
+  /* v49(user)：定点示范改成一对一后补档位曲线——示范是「让他看见你真这么做」，
+     对还没动心的人（0-2）最有用；到了有限认同/完全配合，他缺的不再是榜样而是别的工具。 */
+  exemplify:          {0:1.20, 1:1.20, 2:1.10, 3:0.80, 4:0.60},
   recon:              {0:1.00, 1:1.00, 2:1.00, 3:1.00, 4:1.00},
   /* v92：劝说是「万能牌」——不需要先摸清对方，对谁都能推。
      但它并不最优：不知道他吃哪套，偏好加成那 25% 就白丢了；
@@ -3420,6 +3431,7 @@ const STAGE_FIT={
   reorg:              {0:0.95, 1:0.95, 2:1.00, 3:1.10, 4:1.00}
 };
 const STAGE_FIT_LABEL={
+  exemplify:          '他还没动心，最需要看见一个真做的样本',
   recon:              '他现在最需要的，是有人认真听他把话说完',
 
   gathering:          '他缺的是有人陪他坐一会儿，不是又一场会',
@@ -3485,7 +3497,7 @@ function updateTrust(){
   if(!state.coop) state.coop={};
   const direct=new Set(state.selectedTargets||[]);
   /* v74：只有「点名指定了几个人」的动作才会长出私交。
-     原来全体动作（进展通报 / 亲身示范 / 专家背书 / 调整奖惩）会把全场 12 个人
+     原来全体动作（进展通报 / 专家背书 / 调整奖惩）会把全场 12 个人
      一起塞进 touchedThisTurn，一次通报就给 66 对关系各加几分——不用花心思，人人自来熟。
      一起被卷进同一件事才叫合作；一起收到一封邮件不叫。
      全体动作仍然会「触及」所有人（那是防止自然回冷用的），但不再产生任何一对私交。 */
@@ -6305,7 +6317,7 @@ function diagnose(){
   // —— 7. 可信度
   if(state.credibility<=4){
     out.push({k:'warn', tag:'可信度', w:88,
-      t:`可信度只有 ${state.credibility}。低于 5 时动作力度打折、失败惩罚翻倍。先用「亲身示范」「绿色试点」把信誉做回来——没有信誉的推动只是在消耗你自己。`});
+      t:`可信度只有 ${state.credibility}。低于 5 时动作力度打折、失败惩罚翻倍。先用「定点示范」「绿色试点」把信誉做回来——没有信誉的推动只是在消耗你自己。`});
   }
 
   // —— 8. 资源告急
@@ -6666,7 +6678,7 @@ function runTurn(){
     const extraPressure = Math.min(3, Math.ceil(credGap/2));
     state.pressure = Math.min(10, state.pressure + extraPressure);
     credOverridePenalty.push(`💳 信誉不足（${state.credibility}/${a.reqCred}）：你还是把这件事推下去了，但组织看得见你没有那个信用基础。压力 +${extraPressure}（现 ${state.pressure}），而且这次动作换不来任何认可。`);
-    credOverridePenalty.push(`💡 这不是「不许做」，是「做得更贵」。想让它便宜，先用「亲身示范」「小范围试点」把信誉垫到 ${a.reqCred}。`);
+    credOverridePenalty.push(`💡 这不是「不许做」，是「做得更贵」。想让它便宜，先用「定点示范」「小范围试点」把信誉垫到 ${a.reqCred}。`);
   }
 
   state.activeActionId = a.id;   // v48：供 applyGain 判断档位匹配
@@ -6835,7 +6847,7 @@ function runTurn(){
 
   if(checkEnding()){ revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }, newlyConverted); return; }
 
-  // v17.7：记录本轮执行的动作 id，供下一轮「亲身示范连用」检测使用
+  // v17.7：记录本轮执行的动作 id（v49 起定点示范的连用检测改用 demoCount，按人判定）
   state.lastActionId = a.id;
 
   state.round++;

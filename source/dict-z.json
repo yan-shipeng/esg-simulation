@@ -685,5 +685,17 @@
  "第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次；外部专家的认可也是一种证据": "Steps 3–4: run it through once on yourself and in a small circle — a hundred speeches are worth less than one visible success; an outside expert's endorsement is also evidence",
  "第 7–8 步：把新做法变成正式安排——奖惩口径、汇报关系、人事安排。让它不再依赖你个人去推": "Steps 7–8: make the new way official — incentive rules, reporting lines, personnel. Free it from depending on you personally",
  "亲身示范 · 专家背书": "Lead by Example · Expert Endorsement",
- "调整奖惩": "Incentives"
+ "调整奖惩": "Incentives",
+ "定点示范": "Targeted Demo",
+ "你亲自做给一个人看：不是讲道理，是让他看见你真的这么做。对还没动心的人最有效——他缺的正是一个能看见的样本。对同一个人连着示范会变成作秀，可信度反被扣。": "You do it in front of one person: not explaining, but letting him see you actually do it. It works best on someone not yet convinced — what he lacks is a visible example. Demonstrating to the same person twice turns into a show, and costs you credibility.",
+ "示范建立的是信任，信任需要时间沉淀。连着给同一个人看，他会觉得你在表演，而不是真做事。": "A demo builds trust, and trust takes time to settle. Show the same person twice and he'll think you're performing rather than doing.",
+ "这个人已经不在场上了。": "This person is no longer in play.",
+ "换一个人示范。": "Pick someone else to demonstrate to.",
+ "你又做给${a}看了一次，但他开始觉得这是在表演。": "You did it in front of ${a} again, but he's starting to think it's a performance.",
+ "⚠️ 对${a}连着示范已经变成作秀：可信度 -1，这次只推得动一点。": "⚠️ Demonstrating to ${a} twice in a row has become a show: credibility −1, and this moved him only a little.",
+ "你做给${a}看：说到做到的样子，他自己看得见。": "You do it in front of ${a}: walking the talk, and he can see it for himself.",
+ "🎬 定点示范：整场只围着他一个人做，${a}看到的是真动作，不是口号。": "🎬 Targeted demo: the whole thing is done for just this one person; ${a} sees a real action, not a slogan.",
+ "他还没动心，最需要看见一个真做的样本": "He isn't convinced yet — what he needs most is to see someone actually do it",
+ "可信度只有 ${a}。低于 5 时动作力度打折、失败惩罚翻倍。先用「定点示范」「绿色试点」把信誉做回来——没有信誉的推动只是在消耗你自己。": "Credibility is only ${a}. Below 5, action force is discounted and failure penalties double. Rebuild it first with \"Targeted Demo\" and \"Small-Scale Pilot\" — pushing without credibility only burns yourself.",
+ "💡 这不是「不许做」，是「做得更贵」。想让它便宜，先用「定点示范」「小范围试点」把信誉垫到 ${a}。": "💡 This isn't \"not allowed\" — it's \"more expensive\". To make it cheaper, first build credibility up to ${a} with \"Targeted Demo\" and \"Small-Scale Pilot\"."
 }
