@@ -101,6 +101,17 @@
     .full-profile.open .fp-card{transform:translateY(0)}
     .fp-close{position:sticky;top:0;float:right;margin:-4px -4px 0 0;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:var(--text);font-size:15px;line-height:1;cursor:pointer;z-index:3}
     .fp-close:hover{background:rgba(255,255,255,.14)}
+    /* v37：任务屏关键人物总览 */
+    .po-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+    .po-card{display:flex;gap:10px;align-items:center;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:10px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+    .po-card:hover,.po-card:focus-visible{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06);outline:none}
+    .po-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,255,255,.15)}
+    .po-info{min-width:0;flex:1}
+    .po-name{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .po-faction{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+    .po-role{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .po-stance{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;flex-wrap:wrap}
+    .po-score{color:var(--muted);font-weight:600}
     .np-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;
       padding:2px 0 6px;background:#0e2230;cursor:grab;touch-action:none}
     .np-grip{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
@@ -2140,6 +2151,13 @@
         <div class="small" id="roleGoalText" style="padding:8px 12px;background:var(--primary-light);border-left:3px solid var(--primary);border-radius:4px"><strong>你的目标：</strong>在 60 个资源内让 ≥50% 的关键人物真正进入「完全配合」状态。过了 50% 就算达标——收工还是继续推，你自己判断。</div>
         <div class="badges" style="margin-top:12px"><span class="badge">先理解任务</span><span class="badge">再看社会网络</span><span class="badge">然后做决策</span></div>
         <div class="small muted" style="margin-top:10px">看完就点右下角那颗按钮——它会一直带着你往下走。</div>
+      </div>
+
+      <!-- v37：关键人物总览——开局先认识这 12 个人，再谈怎么推 -->
+      <div class="panel section" style="margin-top:16px">
+        <h2>关键人物</h2>
+        <div class="small muted" style="margin-bottom:12px">你即将打交道的 12 个人。名字、职位、阵营、当前立场都是公开信息；他吃哪一套、隐藏目标、台面下的关系，要做「ESG 访谈」才能摸清。点任何人的卡片看完整档案。</div>
+        <div id="peopleOverview" class="po-grid"></div>
       </div>
 
       <!-- v27：机制速览——开局就把"这个模拟器在教什么"讲清楚 -->
@@ -6918,6 +6936,34 @@ function render(){
   try{ mountDecisionMap(); }catch(_){}
   /* v24：底部抽屉资料窗跟着 render 刷新（回合推进后分数/状态会变） */
   try{ if(state._popNode && _nodePopEl && _nodePopEl.classList.contains('open')){ renderDetail(state._popNode,'npBody'); } }catch(_){}
+  /* v37：任务屏人物总览跟着 render 刷新（回合推进后立场/分数会变） */
+  try{ renderPeopleOverview(); }catch(_){}
+}
+
+/* v37：任务屏关键人物总览——12 个人的公开信息开局全亮出来。
+   名字/职位/阵营/当前立场是观察得到的；偏好与隐藏目标照旧锁着，访谈解锁。
+   点卡片打开全屏档案（与网络图双击同一入口）。离场的人不再显示。 */
+function renderPeopleOverview(){
+  const box=el('peopleOverview'); if(!box || !state.people) return;
+  const fc={'总部':['#2f9e5f','rgba(47,158,95,.1)'],'当地':['#2d8659','rgba(45,134,89,.1)'],'外部':['#d97706','rgba(217,119,6,.1)']};
+  box.innerHTML=Object.entries(state.people)
+    .filter(([id,p])=>id!=='pm' && p && !p.removed)
+    .map(([id,p])=>{
+      const c=fc[p.faction]||['#888','rgba(255,255,255,.05)'];
+      return `<div class="po-card" data-id="${id}" role="button" tabindex="0" aria-label="${p.name}">
+        ${AVATARS[id]?`<img class="po-avatar" src="${AVATARS[id]}" alt=""/>`:'<div class="po-avatar"></div>'}
+        <div class="po-info">
+          <div class="po-name">${p.name}<span class="po-faction" style="color:${c[0]};background:${c[1]};border-color:${c[0]}40">${p.faction||''}</span></div>
+          <div class="po-role">${p.role||''}</div>
+          <div class="po-stance"><span class="status s${p.status}"><span class="glyph">${GLYPHS[p.status]}</span> ${statusLabelFor(id,p.status)}</span><span class="po-score">${p.score} 分</span></div>
+        </div>
+      </div>`;
+    }).join('');
+  box.querySelectorAll('.po-card').forEach(card=>{
+    const open=()=>openFullProfile(card.dataset.id);
+    card.addEventListener('click',open);
+    card.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
+  });
 }
 
 /* v22：网络图没有常驻位置了——选中带目标的动作时进动作卡的选人区，
