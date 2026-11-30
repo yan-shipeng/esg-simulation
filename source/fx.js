@@ -332,6 +332,8 @@ function netEntry(svgId){
 /* 图坐标 → 屏幕坐标（含缩放平移） */
 function netMap(entry, gx, gy){
   const v = evb(entry);
+  if(typeof window!=='undefined' && window.__netY) gy=window.__netY(gy);   /* v26：窄屏纵向拉伸，与 drawNetwork 同一变换 */
+  /* 注：netUnmap 目前无调用方（缩放/拖拽已删），hover 判定全走 netMap 正变换，保持一致即可 */
   const r = entry.wrap.getBoundingClientRect();
   const bw = Math.min(r.width / v.w, r.height / v.h);
   const cx = (r.width - v.w * bw) / 2, cy = (r.height - v.h * bw) / 2;

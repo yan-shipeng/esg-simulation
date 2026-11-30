@@ -88,14 +88,14 @@
     .node-pop-backdrop{position:fixed;inset:0;z-index:11999;background:rgba(4,10,16,.45);opacity:0;pointer-events:none;transition:opacity .22s ease}
     .node-pop-backdrop.open{opacity:1;pointer-events:auto}
     .node-pop{position:fixed;left:50%;bottom:0;transform:translate(-50%,102%);z-index:12000;
-      width:min(680px,100vw);max-height:44vh;overflow:auto;
+      width:min(680px,100vw);max-height:52vh;overflow:auto;
       background:#0e2230;border:1px solid rgba(255,255,255,.16);border-bottom:none;border-radius:16px 16px 0 0;
-      padding:4px 18px calc(14px + env(safe-area-inset-bottom,0px));
-      box-shadow:0 -14px 50px rgba(0,0,0,.5);color:var(--text);font-size:13px;
+      padding:2px 14px calc(12px + env(safe-area-inset-bottom,0px));
+      box-shadow:0 -14px 50px rgba(0,0,0,.5);color:var(--text);font-size:12.5px;
       transition:transform .22s ease}
     .node-pop.open{transform:translate(-50%,0)}
     .np-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;
-      padding:4px 0 8px;background:#0e2230;cursor:grab;touch-action:none}
+      padding:2px 0 6px;background:#0e2230;cursor:grab;touch-action:none}
     .np-grip{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
     .np-close{position:absolute;right:4px;top:4px;background:none;border:none;color:#9db8c4;font-size:16px;cursor:pointer;padding:4px 10px}
     .np-close:hover{color:#fff}
@@ -3843,12 +3843,12 @@ function showScreen(name){
    ========================================================= */
 function renderDetail(id, boxId){
   const p=state.people[id], box=el(boxId); if(!p||!box) return;
-  const softenInfo = state.softened[id] ? `<div class="small" style="margin-top:8px;color:var(--success)">⚡ 处于扩散影响圈（来自 ${state.people[state.softenedOrigin[id]]?.name||'—'}）：剩 ${state.softened[id]} 回合</div>` : '';
+  const softenInfo = state.softened[id] ? `<div class="small" style="margin-top:6px;color:var(--success)">⚡ 处于扩散影响圈（来自 ${state.people[state.softenedOrigin[id]]?.name||'—'}）：剩 ${state.softened[id]} 回合</div>` : '';
   const bridgeNote = isBridge(id) ? `<span class="chip good" style="margin-left:6px">🌉 桥梁节点（ties ${p.ties.length}）</span>` : '';
   let hiddenTiesSection = '';
   if(state.revealed[id] && state.deepReveal && state.deepReveal[id] && p.hidden_ties && p.hidden_ties.length > 0) {
     const hiddenTiesNames = p.hidden_ties.map(t=>state.people[t]?.name).filter(Boolean).join('、');
-    hiddenTiesSection = `<div class="small" style="margin-top:8px;padding:8px;background:rgba(217,119,6,.08);border-radius:6px;border-left:3px solid #d97706">
+    hiddenTiesSection = `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(217,119,6,.08);border-radius:6px;border-left:3px solid #d97706">
       <strong style="color:#d97706">🔗 朋友关系（打探后发现）：</strong>${hiddenTiesNames}
     </div>`;
   }
@@ -3870,13 +3870,13 @@ function renderDetail(id, boxId){
       : '';
     // pm 没有偏好表，也没有隐藏目标——跳过
     if(p.hidden_goal || prefRows){
-      hiddenSection = `<div class="small" style="margin-top:10px;padding:8px;background:rgba(122,78,196,.08);border-radius:8px;border-left:3px solid var(--s3)">
+      hiddenSection = `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(122,78,196,.08);border-radius:8px;border-left:3px solid var(--s3)">
         ${goalHtml}
         ${prefRows?`<div class="pref-table">${prefRows}</div>`:''}
       </div>`;
     }
   } else if(id!=='pm') {
-    hiddenSection = `<div class="small" style="margin-top:10px;padding:8px;background:rgba(255,255,255,.04);border-radius:8px;border-left:3px solid var(--muted);color:var(--muted)">
+    hiddenSection = `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(255,255,255,.04);border-radius:8px;border-left:3px solid var(--muted);color:var(--muted)">
       🔒 隐藏目标与动作偏好：未知。做一次「ESG 访谈」就能全部摸清——谈几个人都行。
     </div>`;
   }
@@ -3886,14 +3886,14 @@ function renderDetail(id, boxId){
     .map(x=>({name:state.people[x].name, v:trustOf(id,x)}))
     .sort((a,b)=>b.v-a.v);
   const trustLine = trustPartners.length
-    ? `• 合作信任：${trustPartners.map(o=>o.name+' '+o.v+'/40').join('、')}<br/>`
+    ? `<span style="color:var(--muted)">合作信任</span><span>${trustPartners.map(o=>o.name+' '+o.v+'/40').join('、')}</span>`
     : '';
   // v26：合作累积出来的非正式关系
   const informalPartners=Object.keys(state.people)
     .filter(x=>x!==id && isInformalPair(id,x))
     .map(x=>({id:x, name:state.people[x].name, v:trustOf(id,x)}))
     .sort((a,b)=>b.v-a.v);
-  const informalSection = informalPartners.length ? `<div class="small" style="margin-top:10px;padding:8px;background:rgba(224,160,58,.1);border-radius:8px;border-left:3px solid #e0a03a">
+  const informalSection = informalPartners.length ? `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(224,160,58,.1);border-radius:8px;border-left:3px solid #e0a03a">
       <strong style="color:#e0a03a">🤝 非正式关系（合作建立）：</strong>
       ${informalPartners.map(o=>`${o.name}（信任 ${o.v} · 扩散 ×${informalMul(id,o.id,1.60,0.50).toFixed(2)}）`).join('、')}
       <div style="margin-top:4px;color:var(--muted)">信任越深、扩散越猛；再一起做事，这条线还会变粗。</div>
@@ -3903,35 +3903,35 @@ function renderDetail(id, boxId){
   const isStubborn = isKnownResistant(id);
   const stubbornBadge = isStubborn ? '<span class="stubborn-marker" style="display:inline-block;padding:4px 10px;background:rgba(192,0,0,.1);color:#c00;border-radius:4px;font-size:11px;font-weight:600;border:1px solid rgba(192,0,0,.3)">🔒 关键阻力（已确认）</span>' : '';
   const avatarHtml = (id==='pm')
-    ? `<div style="width:68px;height:68px;border-radius:50%;background:#0d9488;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:3px solid #0d9488;"><span style="font-size:28px;color:#fff;font-weight:bold;">你</span></div>`
+    ? `<div style="width:48px;height:48px;border-radius:50%;background:#0d9488;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid #0d9488;"><span style="font-size:20px;color:#fff;font-weight:bold;">你</span></div>`
     : AVATARS[id]
-      ? `<img src="${AVATARS[id]}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid ${factionColor};flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.15)" alt="${p.name}"/>`
-      : `<div style="width:68px;height:68px;border-radius:50%;background:${factionColor};flex-shrink:0;"></div>`;
-  box.innerHTML=`<div style="display:flex;gap:14px;align-items:flex-start">
+      ? `<img src="${AVATARS[id]}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid ${factionColor};flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.15)" alt="${p.name}"/>`
+      : `<div style="width:48px;height:48px;border-radius:50%;background:${factionColor};flex-shrink:0;"></div>`;
+  box.innerHTML=`<div style="display:flex;gap:10px;align-items:center">
     ${avatarHtml}
     <div style="min-width:0;flex:1">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <strong style="font-size:17px">${p.name}</strong>
+        <strong style="font-size:15px">${p.name}</strong>
         ${p.faction?`<span style="display:inline-block;padding:3px 10px;background:${factionBg};color:${factionColor};border-radius:4px;font-size:11px;font-weight:600;border:1px solid ${factionColor}40">${p.faction}</span>`:''}
         ${stubbornBadge}
       </div>
       <div class="small muted" style="margin-top:4px"><strong>${p.role}</strong></div>
-      <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         <span class="status s${p.status}" style="white-space:nowrap"><span class="glyph">${GLYPHS[p.status]}</span> ${statusLabelFor(id,p.status)}</span>
         ${id==='pm'?'':`<span class="decay-tag ${statusInfo(p.status).decay<0?'cold':'warm'}">${statusInfo(p.status).decay<0?('❄ 会回冷 · '+decayHint(p.status)):'✔ 不再掉分'}</span>`}
       </div>
-      ${id==='pm'?'':`<div class="small" style="margin-top:6px;line-height:1.55;color:var(--muted)">${statusInfo(p.status).what}<br/>→ ${statusInfo(p.status).how}</div>`}
+      ${id==='pm'?'':`<div class="small" style="margin-top:4px;line-height:1.45;color:var(--muted)">${statusInfo(p.status).what} → ${statusInfo(p.status).how}</div>`}
     </div>
   </div>
-  ${bridgeNote?`<div style="margin-top:8px">${bridgeNote}</div>`:''}
-  <div class="small" style="margin-top:10px;line-height:1.6">${p.desc}</div>
-  <div class="small" style="margin-top:10px;padding:10px;background:rgba(255,255,255,.04);border-radius:6px;border-left:3px solid ${factionColor};border:1px solid rgba(255,255,255,.08);border-left:3px solid ${factionColor}">
-    <strong style="color:${factionColor}">📊 关键信息</strong><br/>
-    • 当前分数：${p.score}<br/>
-    • 汇报对象：${p.reportsTo&&state.people[p.reportsTo]?state.people[p.reportsTo].name:'—'}<br/>
-    • 紧密关系：${p.ties.map(t=>state.people[t]?.name).filter(Boolean).join('、') || '—'}<br/>
+  ${bridgeNote?`<div style="margin-top:6px">${bridgeNote}</div>`:''}
+  <div class="small" style="margin-top:6px;line-height:1.5">${p.desc}</div>
+  <div class="small" style="margin-top:8px;padding:7px 10px;background:rgba(255,255,255,.04);border-radius:6px;border:1px solid rgba(255,255,255,.08);border-left:3px solid ${factionColor};display:grid;grid-template-columns:auto 1fr;gap:2px 10px;line-height:1.5;align-items:baseline">
+    <strong style="color:${factionColor};grid-column:1/-1;font-size:11px;letter-spacing:.05em">📊 关键信息</strong>
+    <span style="color:var(--muted)">当前分数</span><span><b>${p.score}</b></span>
+    <span style="color:var(--muted)">汇报对象</span><span>${p.reportsTo&&state.people[p.reportsTo]?state.people[p.reportsTo].name:'—'}</span>
+    <span style="color:var(--muted)">紧密关系</span><span>${p.ties.map(t=>state.people[t]?.name).filter(Boolean).join('、') || '—'}</span>
     ${trustLine}
-    ${p.hidden_goal && !state.revealed[id]?`• 隐藏目标：<em style="color:var(--muted)">[未解锁]</em>`:p.hidden_goal && state.revealed[id]?`• 隐藏目标：${p.hidden_goal}`:''}
+    ${p.hidden_goal && !state.revealed[id]?`<span style="color:var(--muted)">隐藏目标</span><span><em style="color:var(--muted)">[未解锁]</em></span>`:p.hidden_goal && state.revealed[id]?`<span style="color:var(--muted)">隐藏目标</span><span>${p.hidden_goal}</span>`:''}
   </div>
   ${informalSection}
   ${hiddenTiesSection}
@@ -3951,10 +3951,22 @@ function drawNetwork(svgId, forceView){
      窄屏侧留白收窄（标签折两行后不用那么宽），同样屏宽网络放到最大。 */
   const NSCALE=(typeof window!=='undefined' && window.innerWidth<821)?1.3:1;
   const PADX=(NSCALE>1)?30:58;
+  /* v26：窄屏纵向拉伸——同列两排间距 90→106，折行名字不再压住下一排人物头像。
+     宽度仍是瓶颈（scale 由宽度决定），拉伸纵向是白捡的空间，图不会变小。 */
+  const YSP=(NSCALE>1)?1.18:1;
+  const YC=165;
+  const YF=y=>YC+(y-YC)*YSP;
+  window.__netY=YF;
   /* v25d：折行按宽度预算（CJK=1，拉丁=0.62，每行≤3.15），拉丁连写不拆词：
      总部CEO→总部/CEO，当地HR总监→当地HR/总监 */
   const wrapName=(nm)=>{
     if(NSCALE<=1 || nm.length<=3) return [nm];
+    /* v26b：纯中文名最多两行对半折（当地厂长→当地/厂长，当地区域总经理→当地区域/总经理），
+       不再出现 3 行第二三行顶住下一排人物 */
+    if(nm.length<=8 && /^[\u2e80-\u9fff]+$/.test(nm)){
+      const mid=Math.ceil(nm.length/2);
+      return [nm.slice(0,mid), nm.slice(mid)];
+    }
     const units=ch=>/[\u2e80-\u9fff\uf900-\ufaff]/.test(ch)?1:0.62;
     const lines=[]; let cur='', cu=0;
     for(const ch of nm){
@@ -3968,12 +3980,12 @@ function drawNetwork(svgId, forceView){
     return lines;
   };
   const _maxLines=Math.max(1,...Object.values(state.people).filter(pp=>!pp.removed).map(pp=>wrapName(pp.name).length));
-  const LABELBOT=(NSCALE>1)?((40+(_maxLines-1)*14+8)*NSCALE):48;
+  const LABELBOT=(NSCALE>1)?((34+(_maxLines-1)*12+8)*NSCALE):48;
   let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
   Object.values(state.people).forEach(pp=>{
     if(pp.removed) return;
     mnx=Math.min(mnx,pp.x); mxx=Math.max(mxx,pp.x);
-    mny=Math.min(mny,pp.y); mxy=Math.max(mxy,pp.y+LABELBOT);
+    mny=Math.min(mny,YF(pp.y)); mxy=Math.max(mxy,YF(pp.y)+LABELBOT);
   });
   if(mnx>mxx){ mnx=0; mny=0; mxx=400; mxy=368; }
   svg.setAttribute('viewBox', (mnx-PADX)+' '+(mny-46)+' '+(mxx-mnx+PADX*2)+' '+(mxy-mny+60));
@@ -4003,8 +4015,8 @@ function drawNetwork(svgId, forceView){
     const line=document.createElementNS(NS,'line');
     const hot=state.selectedTargets.includes(a)||state.selectedTargets.includes(b)||state.focusedNode===a||state.focusedNode===b;
     const spread=(p.status===4&&state.softened[b])||(q.status===4&&state.softened[a]);
-    line.setAttribute('x1',p.x); line.setAttribute('y1',p.y);
-    line.setAttribute('x2',q.x); line.setAttribute('y2',q.y);
+    line.setAttribute('x1',p.x); line.setAttribute('y1',YF(p.y));
+    line.setAttribute('x2',q.x); line.setAttribute('y2',YF(q.y));
     line.setAttribute('data-edge',key);
     if(kind==='informal'){
       const d=Math.min(1, Math.max(0,(trust-40)/60));      // 40→0, 100→1
@@ -4058,7 +4070,7 @@ function drawNetwork(svgId, forceView){
     const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
     circle.setAttribute('class','bg');
     circle.setAttribute('cx',p.x);
-    circle.setAttribute('cy',p.y);
+    circle.setAttribute('cy',YF(p.y));
     circle.setAttribute('r',(26*NSCALE).toFixed(1));
     nodeG.appendChild(circle);
 
@@ -4067,11 +4079,11 @@ function drawNetwork(svgId, forceView){
       if(id==='pm'){
         // "You" = plain teal circle with 你 label, no avatar
         const pmCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        pmCircle.setAttribute('cx',p.x); pmCircle.setAttribute('cy',p.y); pmCircle.setAttribute('r',(22*NSCALE).toFixed(1));
+        pmCircle.setAttribute('cx',p.x); pmCircle.setAttribute('cy',YF(p.y)); pmCircle.setAttribute('r',(22*NSCALE).toFixed(1));
         pmCircle.setAttribute('fill','#0d9488'); pmCircle.setAttribute('stroke','#fff'); pmCircle.setAttribute('stroke-width',(3*NSCALE).toFixed(1));
         nodeG.appendChild(pmCircle);
         const pmTxt=document.createElementNS('http://www.w3.org/2000/svg','text');
-        pmTxt.setAttribute('x',p.x); pmTxt.setAttribute('y',p.y+5*NSCALE);
+        pmTxt.setAttribute('x',p.x); pmTxt.setAttribute('y',YF(p.y)+5*NSCALE);
         pmTxt.setAttribute('text-anchor','middle'); pmTxt.setAttribute('font-size',(13*NSCALE).toFixed(1));
         pmTxt.setAttribute('fill','#fff'); pmTxt.setAttribute('font-weight','bold');
         pmTxt.textContent='你';
@@ -4081,13 +4093,13 @@ function drawNetwork(svgId, forceView){
       const clipPath=document.createElementNS('http://www.w3.org/2000/svg','clipPath');
       clipPath.setAttribute('id','clip-'+svgId+'-'+id);
       const clipCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      clipCircle.setAttribute('cx',p.x); clipCircle.setAttribute('cy',p.y); clipCircle.setAttribute('r',(23*NSCALE).toFixed(1));
+      clipCircle.setAttribute('cx',p.x); clipCircle.setAttribute('cy',YF(p.y)); clipCircle.setAttribute('r',(23*NSCALE).toFixed(1));
       clipPath.appendChild(clipCircle);
       defs.appendChild(clipPath);
       nodeG.appendChild(defs);
       const img=document.createElementNS('http://www.w3.org/2000/svg','image');
       img.setAttribute('href',AVATARS[id]);
-      img.setAttribute('x',p.x-23*NSCALE); img.setAttribute('y',p.y-23*NSCALE);
+      img.setAttribute('x',p.x-23*NSCALE); img.setAttribute('y',YF(p.y)-23*NSCALE);
       img.setAttribute('width',(46*NSCALE).toFixed(1)); img.setAttribute('height',(46*NSCALE).toFixed(1));
       img.setAttribute('clip-path','url(#clip-'+svgId+'-'+id+')');
       img.setAttribute('preserveAspectRatio','xMidYMid slice');
@@ -4108,7 +4120,7 @@ function drawNetwork(svgId, forceView){
       const glyph=document.createElementNS('http://www.w3.org/2000/svg','text');
       glyph.setAttribute('class','glyph');
       glyph.setAttribute('x',p.x);
-      glyph.setAttribute('y',p.y);
+      glyph.setAttribute('y',YF(p.y));
       glyph.setAttribute('font-size',(28*NSCALE).toFixed(1));
       glyph.textContent=GLYPHS[p.status];
       nodeG.appendChild(glyph);
@@ -4117,14 +4129,14 @@ function drawNetwork(svgId, forceView){
     // Status indicator badge (bottom-right corner)
     const statusColors=['#8a7a6e','#2c5f99','#2f9e5f','#5e2db0','#2a6f28'];
     const statusRing=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    statusRing.setAttribute('cx',p.x+17*NSCALE); statusRing.setAttribute('cy',p.y+17*NSCALE);
+    statusRing.setAttribute('cx',p.x+17*NSCALE); statusRing.setAttribute('cy',YF(p.y)+17*NSCALE);
     statusRing.setAttribute('r',(8*NSCALE).toFixed(1));
     statusRing.setAttribute('fill',statusColors[p.status]);
     statusRing.setAttribute('stroke','#fff'); statusRing.setAttribute('stroke-width',(2*NSCALE).toFixed(1));
     statusRing.setAttribute('pointer-events','none');
     statusRing.setAttribute('class','status-ring');
     const statusGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
-    statusGlyph.setAttribute('x',p.x+17*NSCALE); statusGlyph.setAttribute('y',p.y+17*NSCALE);
+    statusGlyph.setAttribute('x',p.x+17*NSCALE); statusGlyph.setAttribute('y',YF(p.y)+17*NSCALE);
     statusGlyph.setAttribute('text-anchor','middle'); statusGlyph.setAttribute('dominant-baseline','central');
     statusGlyph.setAttribute('font-size',(9*NSCALE).toFixed(1)); statusGlyph.setAttribute('font-weight','800');
     statusGlyph.setAttribute('fill','#fff'); statusGlyph.setAttribute('pointer-events','none');
@@ -4137,13 +4149,13 @@ function drawNetwork(svgId, forceView){
     const stubbornChars = ['union','ops','engineer'];
     if(stubbornChars.includes(id) && knowsSecret(id)){
       const stubbornBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      stubbornBadge.setAttribute('cx',p.x-17*NSCALE); stubbornBadge.setAttribute('cy',p.y-17*NSCALE);
+      stubbornBadge.setAttribute('cx',p.x-17*NSCALE); stubbornBadge.setAttribute('cy',YF(p.y)-17*NSCALE);
       stubbornBadge.setAttribute('r',(7*NSCALE).toFixed(1));
       stubbornBadge.setAttribute('fill','#c00');
       stubbornBadge.setAttribute('stroke','#fff'); stubbornBadge.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
       stubbornBadge.setAttribute('pointer-events','none');
       const stubbornText=document.createElementNS('http://www.w3.org/2000/svg','text');
-      stubbornText.setAttribute('x',p.x-17*NSCALE); stubbornText.setAttribute('y',p.y-17*NSCALE);
+      stubbornText.setAttribute('x',p.x-17*NSCALE); stubbornText.setAttribute('y',YF(p.y)-17*NSCALE);
       stubbornText.setAttribute('text-anchor','middle'); stubbornText.setAttribute('dominant-baseline','central');
       stubbornText.setAttribute('font-size',(8*NSCALE).toFixed(1)); stubbornText.setAttribute('font-weight','800');
       stubbornText.setAttribute('fill','#fff'); stubbornText.setAttribute('pointer-events','none');
@@ -4155,16 +4167,16 @@ function drawNetwork(svgId, forceView){
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     text.setAttribute('class','label');
     text.setAttribute('x',p.x);
-    text.setAttribute('y',p.y+40*NSCALE);
+    text.setAttribute('y',YF(p.y)+(NSCALE>1?34:40)*NSCALE);
     text.setAttribute('text-anchor','middle');
-    text.setAttribute('font-size',(12*NSCALE).toFixed(1));
+    text.setAttribute('font-size',((NSCALE>1?11:12)*NSCALE).toFixed(1));
     const _lines=wrapName(p.name);
     if(_lines.length>1){
       /* 窄屏：名字折行——横向占地减半，图就能放大近一倍（v25d：拉丁不拆词） */
       _lines.forEach((c,i)=>{
         const ts=document.createElementNS('http://www.w3.org/2000/svg','tspan');
         ts.setAttribute('x',p.x);
-        if(i>0) ts.setAttribute('dy',(14*NSCALE).toFixed(1));
+        if(i>0) ts.setAttribute('dy',((NSCALE>1?12:14)*NSCALE).toFixed(1));
         ts.textContent=c;
         text.appendChild(ts);
       });
@@ -4175,7 +4187,7 @@ function drawNetwork(svgId, forceView){
 
     /* v25：隐形扩大热区——手机上胖手指也好点（半径比视觉大一圈） */
     const hitArea=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    hitArea.setAttribute('cx',p.x); hitArea.setAttribute('cy',p.y);
+    hitArea.setAttribute('cx',p.x); hitArea.setAttribute('cy',YF(p.y));
     hitArea.setAttribute('r',(30*NSCALE+12).toFixed(1));
     hitArea.setAttribute('fill','transparent');
     nodeG.appendChild(hitArea);
@@ -4529,6 +4541,8 @@ function buildActionCard(a, idx){
     </div>`;
     card.addEventListener('click',(e)=>{
       if(e.target.classList.contains('target')) return;
+      /* v26：网络图里点节点=选人/看资料，不许冒泡成「选卡片」——否则页面每次都被重新对齐 */
+      if(e.target.closest('.svg-wrapper')) return;
       /* v70：整张卡都算选中。
          原来点「查看详细参数」「ⓘ 说明」只展开、不选中，学生以为要「先点开看看、再点才选上」，
          白点两下。现在卡片上任何一处（除了人名）点下去都等于选它，说明区只是顺手摊开。 */
