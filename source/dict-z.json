@@ -719,5 +719,13 @@
  "场上有已过 50 分、还没完全配合的人：这一下对他们有「过线专精」加成（×1.8），是补最后一跳的时机。": "Someone on the field has passed 50 without fully committing: this gets a closer bonus (×1.8) on them — the moment to seal the last jump.",
  "这一把对 50 分以下的人是启动推力；等目标过了 50 分再来一次，会有过线专精加成（×1.8）。": "For people under 50 this is a starter push; come back once they pass 50 and you get a closer bonus (×1.8).",
  "🎯 过线专精 · 有目标": "🎯 Closer bonus · target ready",
- "🎯 过线专精 · 待时机": "🎯 Closer bonus · wait for it"
+ "🎯 过线专精 · 待时机": "🎯 Closer bonus · wait for it",
+ "总部最高决策者，决定这个项目的预算与时间表，也决定总部把 ESG 摆在多高的位置。他认不认这件事，会影响资源的松紧。": "Group's top decision-maker: they set this project's budget and timeline, and decide how high HQ puts ESG on the agenda. Whether they buy in shapes how tight your resources are.",
+ "总部 CEO / CFO 是上级，制度只管得到你以下的人——考核、汇报、人事都动不了他们。": "HQ CEO / CFO are your superiors — institutional levers only reach people below you. You cannot change their targets, reporting line, or position.",
+ "<em>12 个人</em>：你要打交道的": "<em>12 people</em>: the ones you will deal with",
+ "每个人 0-100 分，分三档：<b>65 分有限认同、85 分完全配合</b>。没到 65 的人每回合会自己冷掉，站上 65 才稳得住。同一个动作，推谁很关键。": "Everyone sits on a 0-100 scale in three tiers: <b>65 = limited agreement, 85 = full commitment</b>. Below 65 they cool off each round; at 65 they hold steady. The same action works very differently depending on who you aim it at.",
+ "全场喊话能推到 50 分上下，再往上就使不上劲。要过线，得用<b>定点示范或私下劝说</b>一对一补最后那一跳。卡片上的「过线专精」会告诉你什么时候该用。": "Broadcasts can push people to around 50, then run out of steam. To close the gap, use <b>one-to-one demonstration or persuasion</b> for the last jump. The 'Closer bonus' chip on the card tells you when.",
+ "一个人完全配合，会去说服他的邻居。<b>先打穿一个桥梁人物，比在十个人身上各加一点更划算。</b>": "Once someone fully commits, they persuade their neighbours. <b>Breaking through one bridge figure beats nudging ten people at once.</b>",
+ "谁是关键阻力、谁吃哪一套、心里想要什么，开局都是隐藏的。<b>先 ESG 访谈摸清，再选对路的工具</b>，不然偏好那 25% 加成白白丢掉。": "Who the key resisters are, what each person responds to, and what they really want are all hidden at the start. <b>Run an ESG Interview first, then pick the right tool</b> — otherwise you waste the 25% preference bonus.",
+ "改奖惩、调考核、动汇报关系不吃 50 分锁，能一路推到底——但<b>只对已经动起来的人有效</b>，推不动还没开始的人。代价是组织压力，压力到顶会反弹。": "Changing incentives, targets or reporting lines ignores the 50-point lock and can push all the way — but <b>only on people already moving</b>; it cannot start someone from cold. The price is organisational pressure, and too much triggers a backlash."
 }
