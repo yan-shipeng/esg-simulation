@@ -2836,9 +2836,23 @@ const ACTIONS=[
       }
       return r;
     }},
-  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'培训',reqCred:5,disrupt:1,adkar:'KN',desc:'请外面的人来教，帮想做但不会做的人掌握实际技能：把人从「不想」推到「不会」，再推到「会」。小班效果最好——只带一个人时能贴身教，人一多就变成走过场的公开课（一次最多带三个）。',cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',run(ids){ return affectTargets(ids, Math.round(12*focusMul(ids.length)), ids.length===1?'一对一带着做，对方真的学会了。':'培训让他们获得了实际能力。', false, '培训'); }},
+  /* v56(user)：外部培训＝小班专属。人越少越贴身教，收益越陡；人一多就摊薄成走过场。
+     1 人 16 分 ×focus1.55 ≈ 25，2 人 ×1.15、3 人 ×1.00，明显递减。 */
+  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'培训',reqCred:5,disrupt:1,adkar:'KN',
+   desc:'请外面的人来教，帮想做但不会做的人掌握实际技能。人越少，教得越贴身——只带一个人能手把手带着做，人一多就变成走过场的公开课。最多带三个，但带满三个时每个人都只学到个大概。',
+   cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',
+   run(ids){
+     const n=ids.length;
+     /* v56：外部培训专属递减——1 人 ×1.55、2 人 ×1.10、3 人 ×0.85，
+        比通用 focusMul 更陡，突出「人少才贴身教」。 */
+     const scale={1:1.55,2:1.10,3:0.85}[n]||0.85;
+     const per=Math.round(16*scale);
+     const r=affectTargets(ids, per, n===1?'一对一带着做，对方真的学会了。':(n===2?'两个人贴身教，都学扎实了。':'三个人一起听，学到的是通识，不是手艺。'), false, '培训');
+     r.details.unshift(`📚 外部培训：只带 ${n} 人，人均推力 ${per}。${n===1?'一对一最贴身，这是外部培训最划算的用法。':(n===2?'两个人还带得动。':'人再多就摊薄了——想深教，下次少带人。')}`);
+     return r;
+   }},
   {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:4,type:'培训',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
-   desc:'让一个已经转化的人去带三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。先点讲师（必须完全配合），再点三位学员。',
+   desc:'让一个已经走通的人去带三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。到了中后期，已经有一批人走通，这堂课就成了把「有限认同」推成「完全配合」的主力工具。先点讲师（必须完全配合），再点三位学员。',
    cooldownReason:'内部讲师也要上自己的班，连续开课会拖垮他的本职。',
    run(ids){
      const tId=ids[0], t=state.people[tId];
@@ -2849,6 +2863,8 @@ const ACTIONS=[
      const bridge=isBridge(tId);
      const weak=t.score<88;
      const details=[];
+     /* v56(user)：内部培训升为中后期主力——基础 10 → 15，3 档（有限认同）再 ×1.30，
+        桥梁/私交加成与 ×1.8 封顶保留。原来它比外部培训弱，配不上「自己人讲更贴身」的设定。 */
      students.forEach(sid=>{
        const q=state.people[sid];
        let mul=1;
@@ -2857,62 +2873,50 @@ const ACTIONS=[
        if(isInformalPair(tId,sid)){ mul*=1.5; tags.push('两人本来就有私交 ×1.5'); }
        if(isResistant(sid)){ mul*=0.6; tags.push('学员不服他 ×0.6'); }
        if(weak){ mul*=0.6; tags.push('讲师自己刚过线 ×0.6'); }
-       /* v68：乘数封顶 1.8。桥梁（1.4）× 私交（1.5）= 2.1 时，
-          一个学员能一次拿走 34 分，三个学员加讲师一次顶别人两轮——
-          凑齐条件是本事，但不该一步登天。 */
        const mulUsed=Math.min(1.8, mul);
        if(mul>1.8+1e-9) tags.push('合计按 ×1.8 计');
        const before=q.status;
-       const r=applyGain(sid, Math.round(10*mulUsed), '培训', 'direct');
+       const r=applyGain(sid, Math.round(15*mulUsed), '培训', 'direct');
        const up = (STATUS_LABELS[q.status]!==STATUS_LABELS[before]) ? `（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）` : '';
        details.push(`${q.name} 听了 ${t.name} 的课，${gainText(sid, r.amount)}${up}${tags.length?'（'+tags.join('、')+'）':''}。`);
        const gained=seedTrust(tId,sid,14);
        if(gained>0) details.push(`🤝 ${t.name} ↔ ${q.name} 信任 +${gained}——一起备课、答疑，比任何动作都长得快。`);
      });
+     /* v56：讲师本人也受益 +4（讲过的话自己更得做到），占用生产时间压力 +1 */
      applyGain(tId, 4, '培训', 'direct');
      details.push(`${t.name} 讲完这一课，自己也更认这件事了（+4）：公开讲过的话，自己更得做到。`);
      state.pressure=Math.min(10, state.pressure+1);
      details.push('⏳ 占用生产时间，压力 +1。');
+     details.unshift(`🎓 内部培训：${t.name} 带 ${students.length} 位学员。中后期由自己人讲，比外部专家更能推到底。`);
      return {story:`你让 ${t.name} 给 ${students.map(i=>state.people[i].name).join('、')} 讲了一堂课。`, details};
    }},
-  /* v32：赋能组新增「公开课堂」——面向全员的现场大课。
-     它和「进展通报」的分工：通报是把进展写给所有人看（异步、便宜、不点名），
-     课堂是把人请进一个房间、现场讲、现场问（同步、贵、有气场）。
-     效果同样看手里有没有真东西，但课堂的现场感让「有人作证」这件事放大：
-     台上站着一个真做成的人，比邮件里一段文字有力得多。
-     分数线（对全员广播基数，经 broad 折减后实际到手更少）：
-       有人做成 ≥2：10 —— 满堂作证，全场峰值
-       有人做成 =1：7  —— 一位证人上台，分量明显不同
-       只有人动心：4  —— 讲的是方法，没人能作证
-       完全没人动：2，且可信度 -1 —— 空课堂，台下在回邮件 */
-  {id:'public-lecture',label:'公开课堂',weeks:3,cooldown:5,need:0,type:'培训',reqCred:5,disrupt:1,adkar:'KN',
-   desc:'把全员请进一间教室，讲清楚这件事到底怎么做，现场问答。它和进展通报的分工：通报是把进展写给所有人看，课堂是把人聚到一个房间、现场讲、现场问——同步、更贵、但气场完全不同。效果看手里有没有真东西：让已经做成的人上台讲十分钟，比你在台上讲一百分钟都管用。一个完全没人动的组织里，这堂课就是一次漂亮的空转。',
+  /* v56(user)：公开课堂＝早期播种、后期退场。
+     早场没人做成时，大课把方向讲清、给全员一记启动推力（cost 2，比原来便宜）；
+     一旦场上有 2+ 完全配合的人，大课就变成泛泛而谈——听众听过太多遍，收益反而下滑，
+     并明确提示改用小班（外部/内部培训）。 */
+
+  {id:'public-lecture',label:'公开课堂',weeks:2,cooldown:5,need:0,type:'培训',reqCred:5,disrupt:0,adkar:'KN',
+   desc:'把全员请进一间教室，把方向和方法一次讲清，现场问答。它是早期工具：组织还没人走通时，一堂课能把方向讲透、给所有人垫一脚。但它有天花板——一旦场上有两三个人真做成，再开大课就成了泛泛而谈，听众心里想的是「我要听他怎么做的，不是再听一遍为什么」。那时候该换成小班和外部/内部培训。',
    cooldownReason:'公开课要备课，人气也要攒。连着办，第二堂课就开始有人「刚好有事」。',
    run(ids){
-    const convIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status===4);
-    const awareIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status>=2);
-    const conv=convIds.length, aware=awareIds.length;
-    if(conv>=2){
-      const r=affectAll(10,'课堂讲到了实处：两位做成的人被请上台，台下开始认真记笔记。','培训');
-      r.details.unshift(`🎤 满堂作证：${convIds.slice(0,3).map(i=>state.people[i].name).join('、')}${conv>3?' 等':''} ${conv} 位已经跑通的人轮番上台讲做法——听众问的都是「那我们车间怎么落地」，不是「为什么要变」。`);
+    const convIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status===4 && !state.people[id].removed);
+    const conv=convIds.length;
+    if(conv===0){
+      /* 早期：方向讲清，全员一记启动推力，不罚信誉 */
+      const r=affectAll(9,'课堂把方向和方法讲透了，大家第一次听明白这件事要怎么做。','培训');
+      r.details.unshift('🌱 早期大课：还没有人做成，但方向讲清了，全员各得启动推力。这是公开课最划算的时机。');
       return r;
     }
     if(conv===1){
-      const r=affectAll(7,'课堂有了一个证人：他讲自己怎么做到的，比你的讲义有力。','培训');
-      r.details.unshift(`🎤 一位证人：${state.people[convIds[0]].name} 上台讲了十分钟自己的做法。只有一位，但现场感让这段话的分量远超通报。`);
+      const r=affectAll(7,'课堂有了一个证人：他讲自己怎么做到的，比讲义有力。','培训');
+      r.details.unshift(`🎤 一位证人：${state.people[convIds[0]].name} 上台讲了十分钟自己的做法，现场感让这段话分量足。`);
       return r;
     }
-    if(aware>=1){
-      const r=affectAll(4,'课堂讲的是方法，但台下没有人能上台作证——有人在点头，没人被点燃。','培训');
-      r.details.unshift('⚠️ 没有证人：你讲的是「该怎么做」，但一个跑通的人都没有。听众客气地记了笔记，心里想的是「成没成过」。');
-      return r;
-    }
-    state.credibility=Math.max(0,state.credibility-2);
-    const r=affectAll(2,'课堂办完了，但台下大部分人都在回邮件。','培训');
-    r.details.unshift('⚠️ 空课堂：完全没人动过的组织里，大课就是一次漂亮的空转。可信度 -2（结算 +1 后净 -1）——他们记住了你「讲得多、做得少」。');
+    /* 后期：2+ 证人，大课反而贬值——听众想听具体做法，不想再听一遍为什么 */
+    const r=affectAll(3,'台下有人小声说「这些我们都听过了」——大课开始泛泛而谈。','培训');
+    r.details.unshift(`⚠️ 大课贬值：已经有 ${conv} 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。`);
     return r;
    }},
-
   {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,type:'试点',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ /* v44(user)：base 16→12，保留 spill——削的是推力，不是社会网络的教学效应 */
    return affectTargets(ids,12,'试点成功了，示范效应开始显现。',true,'试点'); }},
   /* v83：新增「成功案例分享」。
@@ -3452,8 +3456,11 @@ const STAGE_FIT={
 
   /* v93：小组聚会按人数变，档位曲线只留一条中性的——它靠的是「人」，不是「他对哪套敏感」 */
   gathering:          {0:1.00, 1:1.00, 2:1.00, 3:0.85, 4:0.70},
-  training:           {0:0.65, 1:0.65, 2:0.75, 3:1.35, 4:0.70},
-  'internal-training':{0:0.55, 1:0.55, 2:0.65, 3:1.30, 4:1.00},
+  /* v56(user)：外部培训——小班教技能，对「有限认同但不会做」的 3 档最有效 */
+  training:           {0:0.60, 1:0.60, 2:0.75, 3:1.40, 4:0.60},
+  /* v56(user)：内部培训——中后期主力，3 档（有限认同→完全配合）Curve 最高，
+     4 档也能再推一把。基础 15 + 3档×1.45，超过外部培训，配得上「自己人讲更贴身」。 */
+  'internal-training':{0:0.45, 1:0.45, 2:0.60, 3:1.45, 4:1.15},
   pilot:              {0:0.90, 1:0.90, 2:1.00, 3:1.30, 4:0.80},
   showcase:           {0:1.10, 1:1.10, 2:1.00, 3:0.75, 4:0.50},
   honor:              {0:0.60, 1:0.60, 2:0.75, 3:1.25, 4:1.35},

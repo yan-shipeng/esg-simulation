@@ -638,7 +638,7 @@
  "💬 沟通": "💬 Communicate",
  "🧪 验证": "🧪 Validate",
  "🚀 赋能": "🚀 Empower",
- "🏛 制度": "🏛 Anchor",
+ "🏛 制度": "🏛 Institutionalize",
  "进展通报": "Progress Update",
  "ESG 访谈 · 小组聚会": "ESG Interview · Small Group",
  "绿色试点 · 成功案例分享": "Green Pilot · Success Story",
@@ -727,5 +727,16 @@
  "全场喊话能推到 50 分上下，再往上就使不上劲。要过线，得用<b>定点示范或私下劝说</b>一对一补最后那一跳。卡片上的「过线专精」会告诉你什么时候该用。": "Broadcasts can push people to around 50, then run out of steam. To close the gap, use <b>one-to-one demonstration or persuasion</b> for the last jump. The 'Closer bonus' chip on the card tells you when.",
  "一个人完全配合，会去说服他的邻居。<b>先打穿一个桥梁人物，比在十个人身上各加一点更划算。</b>": "Once someone fully commits, they persuade their neighbours. <b>Breaking through one bridge figure beats nudging ten people at once.</b>",
  "谁是关键阻力、谁吃哪一套、心里想要什么，开局都是隐藏的。<b>先 ESG 访谈摸清，再选对路的工具</b>，不然偏好那 25% 加成白白丢掉。": "Who the key resisters are, what each person responds to, and what they really want are all hidden at the start. <b>Run an ESG Interview first, then pick the right tool</b> — otherwise you waste the 25% preference bonus.",
- "改奖惩、调考核、动汇报关系不吃 50 分锁，能一路推到底——但<b>只对已经动起来的人有效</b>，推不动还没开始的人。代价是组织压力，压力到顶会反弹。": "Changing incentives, targets or reporting lines ignores the 50-point lock and can push all the way — but <b>only on people already moving</b>; it cannot start someone from cold. The price is organisational pressure, and too much triggers a backlash."
+ "改奖惩、调考核、动汇报关系不吃 50 分锁，能一路推到底——但<b>只对已经动起来的人有效</b>，推不动还没开始的人。代价是组织压力，压力到顶会反弹。": "Changing incentives, targets or reporting lines ignores the 50-point lock and can push all the way — but <b>only on people already moving</b>; it cannot start someone from cold. The price is organisational pressure, and too much triggers a backlash.",
+ "请外面的人来教，帮想做但不会做的人掌握实际技能。人越少，教得越贴身——只带一个人能手把手带着做，人一多就变成走过场的公开课。最多带三个，但带满三个时每个人都只学到个大概。": "Bring in outside trainers to give people who are willing but unable the practical skills. The smaller the group, the closer the coaching — with one person you can guide them hands-on; with more it turns into a going-through-the-motions class. Three at most, and at three each person only gets the gist.",
+ "让一个已经走通的人去带三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。到了中后期，已经有一批人走通，这堂课就成了把「有限认同」推成「完全配合」的主力工具。先点讲师（必须完全配合），再点三位学员。": "Have someone who has genuinely come around teach three who have not moved. However right an outside expert is, the学员's 'you don't know our place' never goes away; when one of their own teaches, the persuasion comes from the relationship, not the content. By the middle and late game, once a batch of people have come through, this class becomes the main tool for turning limited agreement into full commitment. Pick the teacher first (must be fully committed), then three students.",
+ "把全员请进一间教室，把方向和方法一次讲清，现场问答。它是早期工具：组织还没人走通时，一堂课能把方向讲透、给所有人垫一脚。但它有天花板——一旦场上有两三个人真做成，再开大课就成了泛泛而谈，听众心里想的是「我要听他怎么做的，不是再听一遍为什么」。那时候该换成小班和外部/内部培训。": "Bring everyone into one room and lay out the direction and the method, with live Q&A. It is an early-game tool: before anyone has made it work, a good session clarifies the direction and gives everyone a starting push. But it has a ceiling — once two or three people have genuinely succeeded, another big class turns into generalities, and the audience is thinking 'I want to hear how they did it, not why again'. That is when you switch to small-group outside or internal training.",
+ "📚 外部培训：只带 ${n} 人，人均推力 ${amt}。": "📚 Outside training: ${n} people, ${amt} push each. ",
+ "🌱 早期大课：还没有人做成，但方向讲清了，全员各得启动推力。这是公开课最划算的时机。": "🌱 Early big class: nobody has succeeded yet, but the direction is clear and everyone gets a starter push. This is when a big class pays off most.",
+ "🎤 一位证人：": "🎤 One witness: ",
+ "⚠️ 大课贬值：已经有 ": "⚠️ Big class losing value: ",
+ " 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。": " people have made it work. The audience wants 'how did you do it', not the direction again. Everyone gets only 3 push — switch to outside training (small-group coaching) or internal training (one of their own).",
+ "🎓 内部培训：": "🎓 Internal training: ",
+ " 带 ": " teaching ",
+ " 位学员。中后期自己人讲，比外部专家更能推到底。": " students. In the middle and late game, one of their own lands farther than any outside expert."
 }
