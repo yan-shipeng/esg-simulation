@@ -665,5 +665,7 @@
  "新上级不能是被调整的人自己。": "The new boss cannot be the person being moved.",
  "这人现在已经直接向他汇报了——换上去没有变化，挑另一个人。": "They already report directly to this person — no change. Pick someone else.",
  "这次调整没成——新的上级不合规。": "This move did not happen — the new boss is not valid.",
- "⚠️ 新上级必须是另一个还在场、且不是他当前上级的人。": "⚠️ The new boss must be someone else still in play, and not their current boss."
+ "⚠️ 新上级必须是另一个还在场、且不是他当前上级的人。": "⚠️ The new boss must be someone else still in play, and not their current boss.",
+ "洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；灰=初步理解，橙=有限认同，绿=完全配合。": "Magenta ring = current pick; number above head = acceptance revealed by interviews (0-100); grey = initial awareness, amber = qualified buy-in, green = full buy-in.",
+ "打探过的人头顶会显示接受度数字；头像越绿，表示越接近完全配合。": "Interviewed people show an acceptance number above their head; the greener the avatar, the closer they are to full buy-in."
 }

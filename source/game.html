@@ -232,17 +232,18 @@
     .node text.label{fill:#d8eef4;font-size:12px;font-weight:700;pointer-events:none;user-select:none;paint-order:stroke;stroke:#06111a;stroke-width:3px;stroke-linejoin:round}
     .node text.glyph{font-size:28px;font-weight:800;pointer-events:none;user-select:none;text-anchor:middle;dominant-baseline:central}
 
-    /* 状态颜色：填充表示状态。形状由 glyph 文本（○ ◔ ◑ ◕ ●）+ 边框样式共同编码 */
-    .node.s0 circle.bg{fill:rgba(255,255,255,.08);stroke:var(--s0);stroke-width:2.5;stroke-dasharray:3 3}
-    .node.s0 text.glyph{fill:var(--s0)}
-    .node.s1 circle.bg,.node.s2 circle.bg{fill:rgba(255,255,255,.08);stroke:var(--s0);stroke-width:2.5;stroke-dasharray:3 3}
-    .node.s1 text.glyph,.node.s2 text.glyph{fill:var(--s0)}
-    .node.s2 circle.bg{fill:var(--s2-light);stroke:var(--s2);stroke-width:3}
-    .node.s2 text.glyph{fill:var(--s2)}
-    .node.s3 circle.bg{fill:var(--s3-light);stroke:var(--s3);stroke-width:3.5}
-    .node.s3 text.glyph{fill:var(--s3)}
-    .node.s4 circle.bg{fill:var(--s4);stroke:var(--s4-light);stroke-width:3}
+    /* v46(user)：三档视觉一眼可辨——初步理解=冷灰虚线，有限认同=琥珀实线，完全配合=整颗头像染绿。
+       头像色罩由 JS 画在 image 之上（裁切到头像圆），这里管外圈、填充与字形。 */
+    .node.s0 circle.bg,.node.s1 circle.bg,.node.s2 circle.bg{
+      fill:rgba(106,122,126,.18);stroke:#77898e;stroke-width:2.5;stroke-dasharray:4 3
+    }
+    .node.s0 text.glyph,.node.s1 text.glyph,.node.s2 text.glyph{fill:#8a9ca0}
+    .node.s3 circle.bg{fill:rgba(224,138,58,.24);stroke:#e08a3a;stroke-width:3.5}
+    .node.s3 text.glyph{fill:#e08a3a}
+    .node.s4 circle.bg{fill:rgba(58,158,56,.92);stroke:#9bf59a;stroke-width:4}
     .node.s4 text.glyph{fill:#ffffff}
+    /* v46：头顶接受度胶囊数字——描边保证在任何色底上都读得出 */
+    .node text.score-badge-text{paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:2px;stroke-linejoin:round}
 
     .node.selected circle.bg{stroke:var(--primary);stroke-width:4}
     .node.selected image{filter:none}
@@ -253,10 +254,8 @@
     }
     .node.targeted .selection-halo{opacity:1}
 
-    /* 派系颜色：为节点边框添加派系颜色指示 */
-    .node.faction-hq circle.bg{stroke-width:2.5;stroke:#2f9e5f}
-    .node.faction-local circle.bg{stroke-width:2.5;stroke:#2d8659}
-    .node.faction-external circle.bg{stroke-width:2.5;stroke:#d97706}
+    /* v46(user)：派系色移到状态边框内侧的细环（JS 画的 faction-ring），不再覆盖阶段色——
+       主边框严格按三档显示（灰/琥珀/绿），派系仍可从内环看出总部/当地，两者互不干扰。 */
 
     .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
     .legend-item{display:inline-flex;align-items:center;gap:6px}
@@ -2336,7 +2335,7 @@
         <div class="svg-wrapper">
           <svg id="networkSvg2"></svg>
         </div>
-        <div class="small muted" id="decisionMapCaption">高亮节点表示选择对象；浅光圈节点处于"扩散影响圈"内，本轮抵抗力较低。</div>
+        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；灰=初步理解，橙=有限认同，绿=完全配合。</div>
       </div>
     </section>
 
@@ -4299,6 +4298,20 @@ function drawNetwork(svgId, forceView){
     circle.setAttribute('r',(26*NSCALE).toFixed(1));
     nodeG.appendChild(circle);
 
+    /* v46(user)：派系色画成边框内侧的细环（r=24.5，头像 r=23 之内露出 1.5px），
+       不再用派系色覆盖 circle.bg 的状态描边，三档阶段色一眼可辨。 */
+    if(factionClass){
+      const fRing=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      fRing.setAttribute('class','faction-ring');
+      fRing.setAttribute('cx',p.x); fRing.setAttribute('cy',YF(p.y));
+      fRing.setAttribute('r',(24.5*NSCALE).toFixed(1));
+      fRing.setAttribute('fill','none');
+      fRing.setAttribute('stroke',p.faction==='总部'?'#2f9e5f':p.faction==='当地'?'#2d8659':'#d97706');
+      fRing.setAttribute('stroke-width',(1.6*NSCALE).toFixed(1));
+      fRing.setAttribute('pointer-events','none');
+      nodeG.appendChild(fRing);
+    }
+
     // Avatar image (if available)
     if(AVATARS[id]){
       if(id==='pm'){
@@ -4333,6 +4346,17 @@ function drawNetwork(svgId, forceView){
       img.setAttribute('opacity','1');
       img.setAttribute('filter','grayscale(0)');
       nodeG.appendChild(img);
+      /* v46(user)：三档状态色罩——盖在头像上、裁切到头像圆。有限认同=琥珀半透明，
+         完全配合=强绿（头像几乎全绿但仍可辨人），初步理解=冷灰降饱和。色罩在状态环/角标之下绘制，不遮挡标记。 */
+      const _tier=p.status>=4?2:p.status===3?1:0;
+      const _tint=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      _tint.setAttribute('class','status-tint');
+      _tint.setAttribute('x',p.x-23*NSCALE); _tint.setAttribute('y',YF(p.y)-23*NSCALE);
+      _tint.setAttribute('width',(46*NSCALE).toFixed(1)); _tint.setAttribute('height',(46*NSCALE).toFixed(1));
+      _tint.setAttribute('clip-path','url(#clip-'+svgId+'-'+id+')');
+      _tint.setAttribute('fill',_tier===2?'rgba(34,126,34,.78)':_tier===1?'rgba(224,138,58,.34)':'rgba(90,110,118,.42)');
+      _tint.setAttribute('pointer-events','none');
+      nodeG.appendChild(_tint);
       }
     } else {
       const glyph=document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -4344,8 +4368,8 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(glyph);
     }
 
-    // Status indicator badge (bottom-right corner)
-    const statusColors=['#8a7a6e','#2c5f99','#2f9e5f','#5e2db0','#2a6f28'];
+    // v46(user)：状态环统一到三档语义色——初步理解=灰、有限认同=琥珀、完全配合=亮绿；形状仍用 5 档 GLYPHS 保留细粒度
+    const statusColors=['#77898e','#77898e','#77898e','#e08a3a','#5ab84a'];
     const statusRing=document.createElementNS('http://www.w3.org/2000/svg','circle');
     statusRing.setAttribute('cx',p.x+17*NSCALE); statusRing.setAttribute('cy',YF(p.y)+17*NSCALE);
     statusRing.setAttribute('r',(8*NSCALE).toFixed(1));
@@ -4403,6 +4427,31 @@ function drawNetwork(svgId, forceView){
       ivGlyph.textContent=_seen?'✓':'?';
       nodeG.appendChild(ivBadge);
       nodeG.appendChild(ivGlyph);
+    }
+
+    /* v46(user)：打探过的人，头顶显示接受度数字（0-100）——谈过才知道他站在哪一格。
+       胶囊放正中上方，避开左上固执🔒、右上访谈✓、右下状态环、左下偏好角标，互不遮挡。 */
+    if(id!=='pm' && knowsSecret(id)){
+      const _sc=Math.max(0,Math.min(100,Math.round(p.score)));
+      const _scTier=p.status>=4?2:p.status===3?1:0;
+      const _scFill=_scTier===2?'#2a7d28':_scTier===1?'#c97a24':'#55707a';
+      const _cap=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      _cap.setAttribute('class','score-badge');
+      _cap.setAttribute('x',p.x-13*NSCALE); _cap.setAttribute('y',YF(p.y)-42*NSCALE);
+      _cap.setAttribute('width',(26*NSCALE).toFixed(1)); _cap.setAttribute('height',(15*NSCALE).toFixed(1));
+      _cap.setAttribute('rx',(7.5*NSCALE).toFixed(1));
+      _cap.setAttribute('fill',_scFill);
+      _cap.setAttribute('stroke','#fff'); _cap.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
+      _cap.setAttribute('pointer-events','none');
+      const _capT=document.createElementNS('http://www.w3.org/2000/svg','text');
+      _capT.setAttribute('class','score-badge-text');
+      _capT.setAttribute('x',p.x); _capT.setAttribute('y',YF(p.y)-34.5*NSCALE);
+      _capT.setAttribute('text-anchor','middle'); _capT.setAttribute('dominant-baseline','central');
+      _capT.setAttribute('font-size',(10*NSCALE).toFixed(1)); _capT.setAttribute('font-weight','800');
+      _capT.setAttribute('fill','#fff'); _capT.setAttribute('pointer-events','none');
+      _capT.textContent=String(_sc);
+      nodeG.appendChild(_cap);
+      nodeG.appendChild(_capT);
     }
 
     /* v39(user)：选中动作后，打探过的人头像上标出对「这类动作」的偏好方向：
