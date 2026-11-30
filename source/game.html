@@ -2335,7 +2335,7 @@
         <div class="svg-wrapper">
           <svg id="networkSvg2"></svg>
         </div>
-        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；名字下方三格=当前档位（灰/橙/绿）；绿「喜」=吃这套动作，红「厌」=反感这套动作。</div>
+        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)，没数字且带 ?=还没访谈；名字下方三格=当前档位（灰/橙/绿）；绿「喜」=吃这套动作，红「厌」=反感这套动作。</div>
       </div>
     </section>
 
@@ -4386,14 +4386,16 @@ function drawNetwork(svgId, forceView){
       img.setAttribute('filter','grayscale(0)');
       nodeG.appendChild(img);
       /* v46(user)：三档状态色罩——盖在头像上、裁切到头像圆。有限认同=琥珀半透明，
-         完全配合=强绿（头像几乎全绿但仍可辨人），初步理解=冷灰降饱和。色罩在状态环/角标之下绘制，不遮挡标记。 */
-      const _tier=p.status>=4?2:p.status===3?1:0;
+         完全配合=强绿（头像几乎全绿但仍可辨人），初步理解=冷灰降饱和。
+         v51：未访谈的人一律中性灰罩——档位是访谈解锁的信息，没谈过就只留问号，不靠颜色泄露档位。 */
+      const _seenTint=knowsSecret(id);
+      const _tier=_seenTint?(p.status>=4?2:p.status===3?1:0):-1;
       const _tint=document.createElementNS('http://www.w3.org/2000/svg','rect');
       _tint.setAttribute('class','status-tint');
       _tint.setAttribute('x',p.x-23*NSCALE); _tint.setAttribute('y',YF(p.y)-23*NSCALE);
       _tint.setAttribute('width',(46*NSCALE).toFixed(1)); _tint.setAttribute('height',(46*NSCALE).toFixed(1));
       _tint.setAttribute('clip-path','url(#clip-'+svgId+'-'+id+')');
-      _tint.setAttribute('fill',_tier===2?'rgba(34,126,34,.78)':_tier===1?'rgba(224,138,58,.34)':'rgba(90,110,118,.42)');
+      _tint.setAttribute('fill',_tier===2?'rgba(34,126,34,.78)':_tier===1?'rgba(224,138,58,.34)':(_tier===0?'rgba(90,110,118,.42)':'rgba(90,110,118,.28)'));
       _tint.setAttribute('pointer-events','none');
       nodeG.appendChild(_tint);
       }
@@ -4407,24 +4409,8 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(glyph);
     }
 
-    // v46(user)：状态环统一到三档语义色——初步理解=灰、有限认同=琥珀、完全配合=亮绿；形状仍用 5 档 GLYPHS 保留细粒度
-    const statusColors=['#77898e','#77898e','#77898e','#e08a3a','#5ab84a'];
-    const statusRing=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    statusRing.setAttribute('cx',p.x+17*NSCALE); statusRing.setAttribute('cy',YF(p.y)+17*NSCALE);
-    statusRing.setAttribute('r',(8*NSCALE).toFixed(1));
-    statusRing.setAttribute('fill',statusColors[p.status]);
-    statusRing.setAttribute('stroke','#fff'); statusRing.setAttribute('stroke-width',(2*NSCALE).toFixed(1));
-    statusRing.setAttribute('pointer-events','none');
-    statusRing.setAttribute('class','status-ring');
-    const statusGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
-    statusGlyph.setAttribute('x',p.x+17*NSCALE); statusGlyph.setAttribute('y',YF(p.y)+17*NSCALE);
-    statusGlyph.setAttribute('text-anchor','middle'); statusGlyph.setAttribute('dominant-baseline','central');
-    statusGlyph.setAttribute('font-size',(9*NSCALE).toFixed(1)); statusGlyph.setAttribute('font-weight','800');
-    statusGlyph.setAttribute('fill','#fff'); statusGlyph.setAttribute('pointer-events','none');
-    statusGlyph.setAttribute('class','status-glyph');
-    statusGlyph.textContent=GLYPHS[p.status];
-    nodeG.appendChild(statusRing);
-    nodeG.appendChild(statusGlyph);
+    /* v51(user)：右下角状态环删除——档位已由「名字下方三格条」+ 头像色罩表达，
+       再挂一个小圆点属重复编码，视觉更乱。5 档细粒度仍可在人物详情与结果页查看。 */
 
     // Stubborn character indicator (top-left corner)
     const stubbornChars = ['union','ops','engineer'];
@@ -4445,31 +4431,31 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(stubbornText);
     }
 
-    /* v40(user)：访谈状态明确标识——右上角 ? = 还没访谈，✓ = 已经访谈。
-       位置与右下状态环、左下偏好角标、左上固执🔒完全错开。 */
-    if(id!=='pm'){
-      const _seen=knowsSecret(id);
+    /* v51(user)：右上角只标「还没访谈」=?。
+       已访谈的人不再画勾——头顶的接受度数字本身就说明已经谈过（没谈过就没有数字），
+       勾属于重复信息。位置与左上固执🔒、左下偏好角标、名字下三格条互不遮挡。 */
+    if(id!=='pm' && !knowsSecret(id)){
       const _ix=p.x+17*NSCALE, _iy=YF(p.y)-17*NSCALE;
       const ivBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
       ivBadge.setAttribute('class','interview-badge');
       ivBadge.setAttribute('cx',_ix); ivBadge.setAttribute('cy',_iy);
       ivBadge.setAttribute('r',(7.5*NSCALE).toFixed(1));
-      ivBadge.setAttribute('fill',_seen?'#2f9e5f':'#d97706');
+      ivBadge.setAttribute('fill','#d97706');
       ivBadge.setAttribute('stroke','#fff'); ivBadge.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
       ivBadge.setAttribute('pointer-events','none');
       const ivGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
       ivGlyph.setAttribute('class','interview-glyph');
       ivGlyph.setAttribute('x',_ix); ivGlyph.setAttribute('y',_iy);
       ivGlyph.setAttribute('text-anchor','middle'); ivGlyph.setAttribute('dominant-baseline','central');
-      ivGlyph.setAttribute('font-size',(9*NSCALE).toFixed(1)); ivGlyph.setAttribute('font-weight','800');
+      ivGlyph.setAttribute('font-size',(10*NSCALE).toFixed(1)); ivGlyph.setAttribute('font-weight','800');
       ivGlyph.setAttribute('fill','#fff'); ivGlyph.setAttribute('pointer-events','none');
-      ivGlyph.textContent=_seen?'✓':'?';
+      ivGlyph.textContent='?';
       nodeG.appendChild(ivBadge);
       nodeG.appendChild(ivGlyph);
     }
 
     /* v46(user)：打探过的人，头顶显示接受度数字（0-100）——谈过才知道他站在哪一格。
-       胶囊放正中上方，避开左上固执🔒、右上访谈✓、右下状态环、左下偏好角标，互不遮挡。 */
+       v51：数字本身就是「已访谈」的标记，右上不再画勾。胶囊放正中上方，避开左上固执🔒与左下偏好角标。 */
     if(id!=='pm' && knowsSecret(id)){
       const _sc=Math.max(0,Math.min(100,Math.round(p.score)));
       const _scTier=p.status>=4?2:p.status===3?1:0;
@@ -4550,8 +4536,8 @@ function drawNetwork(svgId, forceView){
 
     /* v50(user)：三格档位条——名字下方画三个小格，按当前档位填充，一眼看出处于哪一阶段。
        三格 = 初步理解 / 有限认同 / 完全配合；填充到当前档，未到的档留暗色。
-       与头像色罩、状态环三重编码同一件事，缩略图里也能一眼分辨三阶段。 */
-    if(id!=='pm'){
+       v51：只对已访谈的人显示——档位和接受度数字同属访谈解锁的信息，没谈过就只留问号，不泄露档位。 */
+    if(id!=='pm' && knowsSecret(id)){
       const _tier=p.status>=4?2:p.status===3?1:0;
       const _nameLines=wrapName(p.name).length;
       const _nameTop=YF(p.y)+(NSCALE>1?34:40)*NSCALE;
@@ -4626,9 +4612,7 @@ function updateNodePosition(svgId, personId){
     // For PM: update the teal circle and text inside nodeG (not in defs)
     const pmCircle = personId==='pm' ? Array.from(nodeG.querySelectorAll('circle')).find(c=>c.getAttribute('fill')==='#0d9488') : null;
     const pmText = personId==='pm' ? Array.from(nodeG.querySelectorAll('text')).find(t=>t.textContent==='你') : null;
-    // Status badge: use class selector instead of coordinate matching
-    const statusRing = nodeG.querySelector('circle.status-ring');
-    const statusGlyph = nodeG.querySelector('text.status-glyph');
+    /* v51：状态环已删除（档位由三格条表达），不再需要重定位 statusRing/statusGlyph。 */
     if(circle){ circle.setAttribute('cx',p.x); circle.setAttribute('cy',p.y); }
     if(glyph){ glyph.setAttribute('x',p.x); glyph.setAttribute('y',p.y); }
     if(label){ label.setAttribute('x',p.x); label.setAttribute('y',p.y+44); }
@@ -4636,8 +4620,6 @@ function updateNodePosition(svgId, personId){
     if(clipCircle){ clipCircle.setAttribute('cx',p.x); clipCircle.setAttribute('cy',p.y); }
     if(pmCircle){ pmCircle.setAttribute('cx',p.x); pmCircle.setAttribute('cy',p.y); }
     if(pmText){ pmText.setAttribute('x',p.x); pmText.setAttribute('y',p.y+5); }
-    if(statusRing){ statusRing.setAttribute('cx',p.x+17); statusRing.setAttribute('cy',p.y+17); }
-    if(statusGlyph){ statusGlyph.setAttribute('x',p.x+17); statusGlyph.setAttribute('y',p.y+17); }
   }
   // 更新关联边
   p.ties.forEach(t=>{

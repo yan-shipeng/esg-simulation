@@ -668,6 +668,7 @@
  "⚠️ 新上级必须是另一个还在场、且不是他当前上级的人。": "⚠️ The new boss must be someone else still in play, and not their current boss.",
  "洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；灰=初步理解，橙=有限认同，绿=完全配合。": "Magenta ring = current pick; number above head = acceptance revealed by interviews (0-100); grey = initial awareness, amber = qualified buy-in, green = full buy-in.",
  "洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；名字下方三格=当前档位（灰/橙/绿）；绿「喜」=吃这套动作，红「厌」=反感这套动作。": "Magenta ring = current pick; number above head = acceptance revealed by interviews (0-100); three bars under the name = current tier (grey/amber/green); green = likes this kind of action, red = dislikes it.",
+ "洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)，没数字且带 ?=还没访谈；名字下方三格=当前档位（灰/橙/绿）；绿「喜」=吃这套动作，红「厌」=反感这套动作。": "Magenta ring = current pick; number above head = acceptance revealed by interviews (0-100), no number plus ? = not interviewed yet; three bars under the name = current tier (grey/amber/green); green = likes this kind of action, red = dislikes it.",
  "打探过的人头顶会显示接受度数字；头像越绿，表示越接近完全配合。": "Interviewed people show an acceptance number above their head; the greener the avatar, the closer they are to full buy-in.",
  "专项考核": "Targeted KPI",
  "从 14 个动作中选一，指定目标人物，执行决策。": "Pick 1 of 14 actions, choose target people, and execute.",
