@@ -699,5 +699,8 @@
  "🎬 定点示范：整场只围着他一个人做，${a}看到的是真动作，不是口号。": "🎬 Targeted demo: the whole thing is done for just this one person; ${a} sees a real action, not a slogan.",
  "他还没动心，最需要看见一个真做的样本": "He isn't convinced yet — what he needs most is to see someone actually do it",
  "可信度只有 ${a}。低于 5 时动作力度打折、失败惩罚翻倍。先用「定点示范」「绿色试点」把信誉做回来——没有信誉的推动只是在消耗你自己。": "Credibility is only ${a}. Below 5, action force is discounted and failure penalties double. Rebuild it first with \"Targeted Demo\" and \"Small-Scale Pilot\" — pushing without credibility only burns yourself.",
- "💡 这不是「不许做」，是「做得更贵」。想让它便宜，先用「定点示范」「小范围试点」把信誉垫到 ${a}。": "💡 This isn't \"not allowed\" — it's \"more expensive\". To make it cheaper, first build credibility up to ${a} with \"Targeted Demo\" and \"Small-Scale Pilot\"."
+ "💡 这不是「不许做」，是「做得更贵」。想让它便宜，先用「定点示范」「小范围试点」把信誉垫到 ${a}。": "💡 This isn't \"not allowed\" — it's \"more expensive\". To make it cheaper, first build credibility up to ${a} with \"Targeted Demo\" and \"Small-Scale Pilot\".",
+ "洋红圈=本次选择对象；右上圆：?=还没访谈，数字=接受度(0-100)，底色=当前档位（绿/橙/蓝灰）；名字下方三格也标档位；绿「喜」=吃这套动作，红「厌」=反感这套动作。": "Magenta ring = current pick; top-right circle: ? = not interviewed, number = acceptance (0-100), its colour = current tier (green/amber/blue-grey); three bars under the name show the tier too; green 喜 = likes this action, red 厌 = dislikes it.",
+ "喜": "+",
+ "厌": "−"
 }

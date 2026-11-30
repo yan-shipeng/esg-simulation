@@ -2335,7 +2335,7 @@
         <div class="svg-wrapper">
           <svg id="networkSvg2"></svg>
         </div>
-        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)，没数字且带 ?=还没访谈；名字下方三格=当前档位（灰/橙/绿）；绿「喜」=吃这套动作，红「厌」=反感这套动作。</div>
+        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；右上圆：?=还没访谈，数字=接受度(0-100)，底色=当前档位（绿/橙/蓝灰）；名字下方三格也标档位；绿「喜」=吃这套动作，红「厌」=反感这套动作。</div>
       </div>
     </section>
 
@@ -4431,52 +4431,37 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(stubbornText);
     }
 
-    /* v51(user)：右上角只标「还没访谈」=?。
-       已访谈的人不再画勾——头顶的接受度数字本身就说明已经谈过（没谈过就没有数字），
-       勾属于重复信息。位置与左上固执🔒、左下偏好角标、名字下三格条互不遮挡。 */
-    if(id!=='pm' && !knowsSecret(id)){
+    /* v52(user)：右上角一个圆，直接承载访谈状态——
+       没访谈 = 橙底「?」；访谈过 = 档位色底 + 接受度数字（0-100），取代原来的头顶胶囊与勾。
+       数字底色用三档语义色（绿/橙/蓝灰），不再单独做灰胶囊；位置与左上固执🔒、左下偏好角标错开。 */
+    if(id!=='pm'){
+      const _seen=knowsSecret(id);
       const _ix=p.x+17*NSCALE, _iy=YF(p.y)-17*NSCALE;
+      let _badgeFill, _badgeGlyph, _badgeSize, _badgeR;
+      if(!_seen){
+        _badgeFill='#d97706'; _badgeGlyph='?'; _badgeSize=11; _badgeR=8;
+      } else {
+        const _sc=Math.max(0,Math.min(100,Math.round(p.score)));
+        const _tier=p.status>=4?2:p.status===3?1:0;
+        _badgeFill=_tier===2?'#2a7d28':_tier===1?'#c97a24':'#4a6572';
+        _badgeGlyph=String(_sc); _badgeSize=_sc>=100?8.5:10; _badgeR=_sc>=100?11:10;
+      }
       const ivBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
       ivBadge.setAttribute('class','interview-badge');
       ivBadge.setAttribute('cx',_ix); ivBadge.setAttribute('cy',_iy);
-      ivBadge.setAttribute('r',(7.5*NSCALE).toFixed(1));
-      ivBadge.setAttribute('fill','#d97706');
+      ivBadge.setAttribute('r',(_badgeR*NSCALE).toFixed(1));
+      ivBadge.setAttribute('fill',_badgeFill);
       ivBadge.setAttribute('stroke','#fff'); ivBadge.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
       ivBadge.setAttribute('pointer-events','none');
       const ivGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
       ivGlyph.setAttribute('class','interview-glyph');
       ivGlyph.setAttribute('x',_ix); ivGlyph.setAttribute('y',_iy);
       ivGlyph.setAttribute('text-anchor','middle'); ivGlyph.setAttribute('dominant-baseline','central');
-      ivGlyph.setAttribute('font-size',(10*NSCALE).toFixed(1)); ivGlyph.setAttribute('font-weight','800');
+      ivGlyph.setAttribute('font-size',(_badgeSize*NSCALE).toFixed(1)); ivGlyph.setAttribute('font-weight','800');
       ivGlyph.setAttribute('fill','#fff'); ivGlyph.setAttribute('pointer-events','none');
-      ivGlyph.textContent='?';
+      ivGlyph.textContent=_badgeGlyph;
       nodeG.appendChild(ivBadge);
       nodeG.appendChild(ivGlyph);
-    }
-
-    /* v46(user)：打探过的人，头顶显示接受度数字（0-100）——谈过才知道他站在哪一格。
-       v51：数字本身就是「已访谈」的标记，右上不再画勾。胶囊放正中上方，避开左上固执🔒与左下偏好角标。 */
-    if(id!=='pm' && knowsSecret(id)){
-      const _sc=Math.max(0,Math.min(100,Math.round(p.score)));
-      const _scTier=p.status>=4?2:p.status===3?1:0;
-      const _scFill=_scTier===2?'#2a7d28':_scTier===1?'#c97a24':'#55707a';
-      const _cap=document.createElementNS('http://www.w3.org/2000/svg','rect');
-      _cap.setAttribute('class','score-badge');
-      _cap.setAttribute('x',p.x-13*NSCALE); _cap.setAttribute('y',YF(p.y)-42*NSCALE);
-      _cap.setAttribute('width',(26*NSCALE).toFixed(1)); _cap.setAttribute('height',(15*NSCALE).toFixed(1));
-      _cap.setAttribute('rx',(7.5*NSCALE).toFixed(1));
-      _cap.setAttribute('fill',_scFill);
-      _cap.setAttribute('stroke','#fff'); _cap.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
-      _cap.setAttribute('pointer-events','none');
-      const _capT=document.createElementNS('http://www.w3.org/2000/svg','text');
-      _capT.setAttribute('class','score-badge-text');
-      _capT.setAttribute('x',p.x); _capT.setAttribute('y',YF(p.y)-34.5*NSCALE);
-      _capT.setAttribute('text-anchor','middle'); _capT.setAttribute('dominant-baseline','central');
-      _capT.setAttribute('font-size',(10*NSCALE).toFixed(1)); _capT.setAttribute('font-weight','800');
-      _capT.setAttribute('fill','#fff'); _capT.setAttribute('pointer-events','none');
-      _capT.textContent=String(_sc);
-      nodeG.appendChild(_cap);
-      nodeG.appendChild(_capT);
     }
 
     /* v39(user)：选中动作后，打探过的人头像上标出对「这类动作」的偏好方向：
@@ -4505,9 +4490,9 @@ function drawNetwork(svgId, forceView){
         prefGlyph.setAttribute('text-anchor','middle'); prefGlyph.setAttribute('dominant-baseline','central');
         prefGlyph.setAttribute('font-size',(9.5*NSCALE).toFixed(1)); prefGlyph.setAttribute('font-weight','800');
         prefGlyph.setAttribute('fill','#fff'); prefGlyph.setAttribute('pointer-events','none');
-        /* 中文「喜/厌」最直观；英文模式下圆标放不下单词，用 + / − 配颜色 */
-        const _en=(window.I18N && I18N.lang==='en');
-        prefGlyph.textContent=_en?(_pos?'+':'−'):(_pos?'喜':'厌');
+        /* v52：统一写「喜/厌」，英文由 i18n 词典翻成 +/−。
+           切语言不重绘 SVG，所以不能靠 JS 判断——否则切回中文时 +/− 无法还原。 */
+        prefGlyph.textContent=_pos?'喜':'厌';
         nodeG.appendChild(prefBadge);
         nodeG.appendChild(prefGlyph);
       }
