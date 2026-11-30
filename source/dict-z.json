@@ -667,5 +667,12 @@
  "这次调整没成——新的上级不合规。": "This move did not happen — the new boss is not valid.",
  "⚠️ 新上级必须是另一个还在场、且不是他当前上级的人。": "⚠️ The new boss must be someone else still in play, and not their current boss.",
  "洋红圈=本次选择对象；头顶数字=打探后可见的接受度(0-100)；灰=初步理解，橙=有限认同，绿=完全配合。": "Magenta ring = current pick; number above head = acceptance revealed by interviews (0-100); grey = initial awareness, amber = qualified buy-in, green = full buy-in.",
- "打探过的人头顶会显示接受度数字；头像越绿，表示越接近完全配合。": "Interviewed people show an acceptance number above their head; the greener the avatar, the closer they are to full buy-in."
+ "打探过的人头顶会显示接受度数字；头像越绿，表示越接近完全配合。": "Interviewed people show an acceptance number above their head; the greener the avatar, the closer they are to full buy-in.",
+ "专项考核": "Targeted KPI",
+ "从 14 个动作中选一，指定目标人物，执行决策。": "Pick 1 of 14 actions, choose target people, and execute.",
+ "给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「调整奖惩」的分工是——奖惩改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。": "Set a separate KPI for a few people: spell out in black and white what counts as meeting the target and what happens if they don't. How it differs from 'Incentives': incentives change the rules for everyone, one document covering all; a targeted KPI applies only to these few — closer to the person, smaller the backlash. Rules don't look at which stage someone is in, only at whether they sign on; once they move, this can push them all the way.",
+ "考核口径不能朝令夕改。这个月考核碳排，下个月又改回产量，下面只会学会不把考核当真。": "KPI definitions can't change on a whim. Measure carbon this month, switch back to output next month, and people will only learn not to take targets seriously.",
+ "你给这几个人单独设了考核口径：做得到的算达标，做不到的有代价。": "You set a separate KPI for these few people: meeting it counts, missing it has a cost.",
+ "📋 专项考核：${a}。口径只压这几个人，不铺到全场。": "📋 Targeted KPI: ${a}. The bar applies only to these few, not the whole floor.",
+ "⚠️ 代价：压力 +1（现 ${a}）。范围小，反弹也小；但被单独拎出来考核的人会有感觉。": "⚠️ Cost: pressure +1 (now ${a}). Smaller scope, smaller backlash — but the people singled out will feel it."
 }

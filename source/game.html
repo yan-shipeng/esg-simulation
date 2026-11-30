@@ -1561,7 +1561,7 @@
             <div class="intro-card">
               <span class="intro-card-icon">🔄</span>
               <div class="intro-card-title">每回合 = 1 个动作</div>
-              <div class="intro-card-body">从 13 个动作中选一，指定目标人物，执行决策。</div>
+              <div class="intro-card-body">从 14 个动作中选一，指定目标人物，执行决策。</div>
             </div>
             <div class="intro-card">
               <span class="intro-card-icon">📊</span>
@@ -2308,7 +2308,7 @@
             <tr><td>💬 沟通</td><td>进展通报</td><td>ESG 访谈 · 小组聚会</td><td>私下劝说</td></tr>
             <tr><td>🧪 验证</td><td>亲身示范</td><td>绿色试点 · 成功案例分享</td><td>—</td></tr>
             <tr><td>🚀 赋能</td><td>公开课堂</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
-            <tr><td>🏛 制度</td><td>总部背书 · 调整奖惩</td><td>—</td><td>调整汇报关系 · 问责调整</td></tr>
+            <tr><td>🏛 制度</td><td>总部背书 · 调整奖惩</td><td>专项考核</td><td>调整汇报关系 · 问责调整</td></tr>
           </tbody>
         </table>
         <div class="small muted" style="margin-top:10px">「—」表示这一段还缺对应力度的动作，工具箱并不完整。</div>
@@ -3038,6 +3038,24 @@ const ACTIONS=[
     r2.details.push('🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。这套机制开始替你盯着——而不是靠你天天去谈。');
     return r2;
   }},
+  /* v47(user)：制度组的「小团体」动作——专项考核。
+     与「调整奖惩」的分工：奖惩改全体，一纸文件铺到每个人；专项考核只改少数几个人的考核口径，
+     口径贴身、反弹也小。type 为「规则」，v91 起规则类天然不吃 50 分锁——它推不动还没开始的人，
+     但一旦动起来能一路推到底。代价是压力 +1（disrupt 1，不触发早期高扰动反弹）。 */
+  {id:'kpi',label:'专项考核',weeks:2,cooldown:5,need:3,min:2,type:'规则',reqCred:5,disrupt:1,adkar:'RE',
+   desc:'给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「调整奖惩」的分工是——奖惩改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。',
+   cooldownReason:'考核口径不能朝令夕改。这个月考核碳排，下个月又改回产量，下面只会学会不把考核当真。',
+   run(ids){
+     const r=affectTargets(ids, Math.round(9*focusMul(ids.length)), '你给这几个人单独设了考核口径：做得到的算达标，做不到的有代价。', false, '规则');
+     state.pressure=Math.min(10,state.pressure+1);
+     state.ruleAnchor=4;
+     r.details.unshift(
+       `📋 专项考核：${ids.map(id=>state.people[id].name).join('、')}。口径只压这几个人，不铺到全场。`,
+       `⚠️ 代价：压力 +1（现 ${state.pressure}）。范围小，反弹也小；但被单独拎出来考核的人会有感觉。`,
+       '🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。'
+     );
+     return r;
+   }},
   {id:'reorg',label:'调整汇报关系',weeks:2,cooldown:6,need:2,min:2,type:'规则',reqCred:6,disrupt:2,adkar:'RE',roleMode:'transfer',
    desc:'先点要调整的人，再点他新的上级——换到谁名下，由你决定。组织结构本身就是杠杆：换了汇报对象，信息流向、资源分配和压力传导都会跟着改道。新上级越认同这件事，这条汇报线越值钱。',
    cooldownReason:'动组织结构是大事，一年内反复调整会让人觉得你在乱折腾，反而摧毁可信度。',
@@ -3197,7 +3215,8 @@ const ACTION_GROUPS = [
        不是关系。放在造势里，学生会把它当成"又一个拉人动作"；
        放在制度里，它和奖惩、汇报关系站在一起：都是"让这件事变成组织安排"的手段。 */
     hint:'第 7–8 步：把新做法变成正式安排——总部的公开表态、奖惩口径、汇报关系、人事安排。让它不再依赖你个人去推',
-    ids:['ceo-endorse','incentive','reorg','replace'] }
+    /* v47(user)：专项考核（小团体）补进制度组，放在全体奖惩之后、单人汇报关系之前 */
+    ids:['ceo-endorse','incentive','kpi','reorg','replace'] }
 ];
 
 /* v66：ADKAR 只作为内部数据留着（结局复盘要判断「是不是只在治意愿」），
@@ -5253,7 +5272,8 @@ function debrief(){
   }
 
   // 3. 是否用过制度杠杆
-  const usedInst = ['incentive','reorg'].filter(id=>H.some(h=>h.actionId===id));
+  /* v47(user)：专项考核也是制度杠杆，纳入复盘判定，否则只用了它会被误判为「没动制度」 */
+  const usedInst = ['incentive','kpi','reorg'].filter(id=>H.some(h=>h.actionId===id));
   const instLabels = usedInst.map(id=>((ACTIONS.find(a=>a.id===id)||{}).label)||id);
   const anchorUsed = H.some(h=>(h.details||[]).some(x=>x.indexOf('制度开始生效')>=0));
   if(!usedInst.length && conv<Math.ceil(total*0.5)){
