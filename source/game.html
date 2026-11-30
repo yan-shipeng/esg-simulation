@@ -135,6 +135,64 @@
     .np-close{position:absolute;right:4px;top:4px;background:none;border:none;color:#9db8c4;font-size:16px;cursor:pointer;padding:4px 10px}
     .np-close:hover{color:#fff}
 
+    /* ===== v39(user)：任务/人物全屏分页引导 deck =====
+       每页一条核心信息，自动播放 + 点击/按键/按钮/进度点快进。 */
+    #taskDeck{position:fixed;inset:0;z-index:13000;background:radial-gradient(120% 90% at 50% 0%,#0d2b1e 0%,#06111a 62%);
+      display:none;flex-direction:column;color:var(--text);overflow:hidden}
+    #taskDeck.open{display:flex}
+    .td-top{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0;flex-shrink:0}
+    .td-brand{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--primary);opacity:.85}
+    .td-skip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--muted);
+      border-radius:999px;padding:7px 16px;font-size:12.5px;cursor:pointer;transition:all .16s ease}
+    .td-skip:hover{color:var(--text);border-color:var(--primary);background:var(--primary-light)}
+    .td-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 24px;min-height:0}
+    .td-slide{display:none;width:min(880px,100%);text-align:center;animation:tdIn .5s cubic-bezier(.2,.8,.2,1)}
+    .td-slide.on{display:block}
+    @keyframes tdIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+    .td-eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--primary);margin-bottom:14px}
+    .td-icon{font-size:64px;line-height:1;margin-bottom:18px;filter:drop-shadow(0 6px 18px rgba(47,158,95,.35))}
+    .td-h{font-size:clamp(30px,5.2vw,52px);font-weight:800;line-height:1.18;margin:0 0 18px;letter-spacing:-.01em}
+    .td-h em{font-style:normal;color:var(--primary)}
+    .td-p{font-size:clamp(15px,2.1vw,20px);line-height:1.75;color:#b9d4dc;max-width:760px;margin:0 auto}
+    .td-p b{color:var(--text)}
+    .td-figure{font-size:clamp(44px,9vw,92px);font-weight:800;color:var(--primary);line-height:1;margin:6px 0 10px}
+    .td-figure small{display:block;font-size:clamp(13px,1.8vw,17px);font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:10px}
+    .td-3stats{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+    .td-stat{min-width:150px;padding:18px 20px;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.035)}
+    .td-stat .n{font-size:clamp(30px,5vw,46px);font-weight:800;color:var(--primary);line-height:1}
+    .td-stat .l{font-size:13px;color:var(--muted);margin-top:8px}
+    /* person page */
+    .td-person{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,44px);text-align:left;flex-wrap:wrap}
+    .td-avatar{width:clamp(120px,20vw,190px);height:clamp(120px,20vw,190px);border-radius:50%;object-fit:cover;
+      border:4px solid var(--primary);box-shadow:0 12px 40px rgba(0,0,0,.5);flex-shrink:0}
+    .td-person-info{max-width:520px}
+    .td-person-name{font-size:clamp(28px,4.6vw,44px);font-weight:800;margin:0 0 8px}
+    .td-person-role{font-size:clamp(15px,2vw,19px);color:var(--muted);margin-bottom:18px}
+    .td-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .td-chip{font-size:13px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid}
+    .td-desc{font-size:clamp(15px,2vw,19px);line-height:1.7;color:#b9d4dc}
+    .td-hint{font-size:12px;color:var(--muted);margin-top:16px}
+    /* controls */
+    .td-bottom{flex-shrink:0;padding:0 24px 22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .td-dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:min(880px,100%)}
+    .td-dot{width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,.2);cursor:pointer;padding:0;transition:all .18s ease}
+    .td-dot.on{background:var(--primary);transform:scale(1.45)}
+    .td-actions{display:flex;align-items:center;gap:14px}
+    .td-next{border:1px solid transparent;border-radius:999px;padding:12px 34px;background:linear-gradient(135deg,#2f9e5f,#1d6b40);
+      color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease;box-shadow:0 6px 18px rgba(47,158,95,.35)}
+    .td-next:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(47,158,95,.5)}
+    .td-count{font-size:12px;color:var(--muted);min-width:56px;text-align:center}
+    @media(max-width:640px){
+      .td-top{padding:12px 16px 0}
+      .td-stage{padding:6px 16px}
+      .td-icon{font-size:48px;margin-bottom:12px}
+      .td-3stats{gap:10px}
+      .td-stat{min-width:120px;padding:14px}
+      .td-person{gap:16px}
+      .td-avatar{width:104px;height:104px}
+      .td-bottom{padding:0 16px 16px}
+    }
+
     .cards{display:grid;gap:12px}
     .card{padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);transition:border-color .16s ease,background-color .16s ease}
     .card:hover{border-color:var(--primary);background:var(--primary-light)}
@@ -2179,7 +2237,7 @@
       <!-- v37：关键人物总览——开局先认识这 12 个人，再谈怎么推 -->
       <div class="panel section" style="margin-top:16px">
         <h2>关键人物 <button type="button" id="poReplay" class="bs-replay" title="重播介绍" aria-label="重播介绍" style="vertical-align:middle">↻</button></h2>
-        <div class="small muted">你即将打交道的 12 个人。名字、职位、阵营、当前立场都是公开信息；他吃哪一套、隐藏目标、台面下的关系，要做「ESG 访谈」才能摸清。点任何人的卡片看完整档案。</div>
+        <div class="small muted">你即将打交道的 12 个人。名字、职位、阵营、当前立场都是公开信息；他吃哪一套、隐藏目标、台面下的关系，要做「ESG 访谈」才能摸清。双击任何人的卡片看完整档案。</div>
         <!-- v38：级联播出时按阵营分组报幕 -->
         <div class="small" id="poSpot" style="min-height:18px;margin:8px 0 10px;color:var(--primary);font-weight:600"></div>
         <div id="peopleOverview" class="po-grid"></div>
@@ -2283,6 +2341,22 @@
         <button class="btn" id="endingRestartBtn" style="margin-top:10px;width:100%;background:#f3f4f6;color:var(--muted);border:1px dashed var(--border);font-size:13px;padding:8px">🔄 重新开始</button>
       </div>
     </section>
+  </div>
+
+  <!-- v39(user)：任务/人物全屏分页引导 -->
+  <div id="taskDeck" role="dialog" aria-label="任务简报">
+    <div class="td-top">
+      <div class="td-brand">PMBA6011 · CSRD / CBAM</div>
+      <button type="button" class="td-skip" id="tdSkip">跳过介绍 · 直接开始 ›</button>
+    </div>
+    <div class="td-stage" id="tdStage"></div>
+    <div class="td-bottom">
+      <div class="td-dots" id="tdDots"></div>
+      <div class="td-actions">
+        <span class="td-count" id="tdCount"></span>
+        <button type="button" class="td-next" id="tdNext">下一步 →</button>
+      </div>
+    </div>
   </div>
 
   <div class="swipe-hint" id="swipeHint">
@@ -4265,22 +4339,28 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(stubbornText);
     }
 
-    /* v35：选中动作后，已访谈过的人头像右上角标出对「这类动作」的偏好方向
-       （▲ 吃这套 / ▼ 反感这套）——只有谈出来的信息才标，没打探过的保持未知。
-       选人按钮列表（v35 已删）原来承担的提示，现在直接长在图上。 */
+    /* v39(user)：选中动作后，打探过的人头像上标出对「这类动作」的偏好方向：
+       ▲ 绿 = 吃这套（偏好），▼ 红 = 反感（不偏好）。左下角，和右下状态环、左上固执🔒完全错开，互不遮挡。
+       只要对这类动作有明确偏好（系数≠0）就标，不再卡 1.15/0.85 的门槛。 */
     if(state.selectedAction!=null && state.currentScreen==='decision' && id!=='pm' && knowsSecret(id)){
       const _act=ACTIONS[state.selectedAction];
+      /* 用 preferenceMultiplier 而非直接取 prefs[type]：它内置「沟通↔对话」同义回落，
+         这样两个类型都不会漏标，和实际推动效果用的口径完全一致。 */
       const _mul=_act?preferenceMultiplier(id,_act.type):1;
-      if(_mul>=1.15 || _mul<=0.85){
-        const _pos=_mul>=1.15;
+      const _pv=_mul-1;
+      if(Math.abs(_pv)>1e-9){
+        const _pos=_pv>0;
+        const _bx=p.x-17*NSCALE, _by=YF(p.y)+17*NSCALE;   // 左下角
         const prefBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        prefBadge.setAttribute('cx',p.x+17*NSCALE); prefBadge.setAttribute('cy',YF(p.y)-17*NSCALE);
+        prefBadge.setAttribute('class','pref-badge');
+        prefBadge.setAttribute('cx',_bx); prefBadge.setAttribute('cy',_by);
         prefBadge.setAttribute('r',(7.5*NSCALE).toFixed(1));
         prefBadge.setAttribute('fill',_pos?'#2f9e5f':'#c0392b');
         prefBadge.setAttribute('stroke','#fff'); prefBadge.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
         prefBadge.setAttribute('pointer-events','none');
         const prefGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
-        prefGlyph.setAttribute('x',p.x+17*NSCALE); prefGlyph.setAttribute('y',YF(p.y)-17*NSCALE);
+        prefGlyph.setAttribute('class','pref-glyph');
+        prefGlyph.setAttribute('x',_bx); prefGlyph.setAttribute('y',_by);
         prefGlyph.setAttribute('text-anchor','middle'); prefGlyph.setAttribute('dominant-baseline','central');
         prefGlyph.setAttribute('font-size',(8.5*NSCALE).toFixed(1)); prefGlyph.setAttribute('font-weight','800');
         prefGlyph.setAttribute('fill','#fff'); prefGlyph.setAttribute('pointer-events','none');
@@ -4324,7 +4404,7 @@ function drawNetwork(svgId, forceView){
       const act=(state.selectedAction!=null && state.currentScreen==='decision')?ACTIONS[state.selectedAction]:null;
       if(act && act.need>0 && id!=='pm'){ toggleTarget(id); }
       else { state.focusedNode=id; refreshAfterTargetChange(); }
-      showNodePop(id);
+      /* v39(user): 单击只选人/聚焦，不再弹人物介绍；介绍改为双击头像才出现。 */
     };
     nodeG.addEventListener('click',onNodeActivate);
     /* v35：双击头像 = 打开全屏人物介绍。
@@ -7063,7 +7143,8 @@ function renderPeopleOverview(){
   cards.forEach((card,i)=>{
     card.style.transitionDelay=(i*110)+'ms';
     const open=()=>openFullProfile(card.dataset.id);
-    card.addEventListener('click',open);
+    /* v39(user): 人物墙卡片改为双击才打开介绍；单击不弹。键盘 Enter/Space 保留可访问性。 */
+    card.addEventListener('dblclick',open);
     card.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
   });
   if(!animated){
@@ -7240,6 +7321,178 @@ function reset(){
   closeModal();
 }
 
+/* =========================================================
+   v39(user)：任务/人物全屏分页引导 deck
+   每页一条核心信息，自动播放 + 点击/按键/按钮/进度点快进。
+   ========================================================= */
+const TaskDeck=(function(){
+  let pages=[], idx=0, timer=null, open=false, autoTimer=null;
+  const DUR=4200; // 每页停留
+  const st=()=>el('tdStage'), dots=()=>el('tdDots'), cnt=()=>el('tdCount');
+  const fc={'总部':['#2f9e5f','rgba(47,158,95,.14)'],'当地':['#5ab84a','rgba(90,184,74,.14)'],'外部':['#e08a3a','rgba(224,138,58,.14)']};
+
+  function build(){
+    const role=ROLES[currentRoleId]||ROLES.integrator;
+    const ps=[];
+    // 1) 任务：一句话定位
+    ps.push({kind:'cover', icon:'🎯', eyebrow:'你的任务',
+      h:'让 ESG 新战略<em>真正落地。</em>',
+      p:`在 <b>${TOTAL_RESOURCES} 个资源</b>内，让当地 <b>12 位关键人物</b>从"知道"走到"完全配合"。资源省、回合少、人心稳，才算做到。`});
+    // 2) 背景
+    ps.push({kind:'text', icon:'🌍', eyebrow:'监管大考',
+      h:'不行动，<em>就要付出代价。</em>',
+      p:role.briefBg||role.briefing||''});
+    // 3) 角色
+    ps.push({kind:'text', icon:'🧭', eyebrow:'战略拍板 · 你到场',
+      h:'你是<em>ESG 转型负责人。</em>',
+      p:role.briefRole||role.briefing||''});
+    // 4) 目标：三数字
+    ps.push({kind:'stats', icon:'🏁', eyebrow:'你的目标',
+      h:'看懂这<em>三个数字。</em>',
+      stats:[
+        {n:`${TOTAL_RESOURCES}`, l:'可用资源'},
+        {n:'12', l:'关键人物'},
+        {n:'≥50%', l:'转化目标'}
+      ]});
+    // 5) 12 位关键人物，一人一页
+    const people=Object.entries(state.people).filter(([id,p])=>id!=='pm'&&p&&!p.removed);
+    ps.push({kind:'section', icon:'👥', eyebrow:'认识他们',
+      h:'你要打交道的<em>12 个人。</em>',
+      p:'名字、职位、阵营、立场都摆在明面上；他吃哪一套、心里怎么想，要谈过才知道。'});
+    people.forEach(([id,p])=>{
+      const c=fc[p.faction]||['#888','rgba(255,255,255,.06)'];
+      ps.push({kind:'person', id, eyebrow:'关键人物',
+        name:p.name, role:p.role||'', faction:p.faction||'',
+        desc:p.desc||'', status:p.status, score:p.score, color:c});
+    });
+    // 6) 机制：一页一条
+    const mech=[
+      {icon:'📊',t:'说服度是分档的',x:'每个人 0-100 分，分三档。<b>50 分是分水岭</b>：以下每回合会冷掉，以上不再掉。同一个动作，推谁很关键。'},
+      {icon:'🕸',t:'网络会替你干活',x:'一个人真被转化，会去说服他的邻居。<b>先打穿一个人，比在十个人身上各加一点更划算。</b>'},
+      {icon:'🤝',t:'一起做事会长出私交',x:'同一个动作里被你<b>点名</b>的人，信任会累积，越合作越好推。全体动作不产生私交。'},
+      {icon:'🔥',t:'临界点之后会自加速',x:'"有限认同"以上超过 1/3，观望的人心理成本陡增。<b>之前你推石头，之后石头自己滚。</b>'},
+      {icon:'🏛',t:'结构本身就是杠杆',x:'改汇报关系、动制度能打穿人际说服打不穿的最后一跳，代价是组织压力。<b>压力到顶，就会反弹。</b>'}
+    ];
+    ps.push({kind:'section', icon:'🧩', eyebrow:'记住五件事',
+      h:'这个模拟器<em>在教什么。</em>',
+      p:'五个机制互相咬合。不用背，玩两轮自然会感觉到。'});
+    mech.forEach(m=>ps.push({kind:'text', icon:m.icon, eyebrow:'机制', h:`<em>${m.t}</em>`, p:m.x}));
+    // 7) 结尾
+    ps.push({kind:'end', icon:'🚀', eyebrow:'准备好了吗',
+      h:'轮到你了，<em>去推动他们。</em>',
+      p:'记住：先访谈摸清底牌，找桥梁人物打穿，管好压力。没把握就双击头像看完整档案。'});
+    return ps;
+  }
+
+  function pageHTML(p){
+    if(p.kind==='person'){
+      const c=p.color;
+      const stLabel=(typeof statusLabelFor==='function')?statusLabelFor(p.id,p.status):'';
+      const glyph=(typeof GLYPHS!=='undefined')?GLYPHS[p.status]:'◯';
+      return `<div class="td-slide on" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-person">
+          ${AVATARS[p.id]?`<img class="td-avatar" src="${AVATARS[p.id]}" alt="" data-id="${p.id}" title="双击看档案">`:'<div class="td-avatar"></div>'}
+          <div class="td-person-info">
+            <div class="td-person-name">${p.name}</div>
+            <div class="td-person-role">${p.role}</div>
+            <div class="td-chips">
+              <span class="td-chip" style="color:${c[0]};background:${c[1]};border-color:${c[0]}60">${p.faction}</span>
+              <span class="td-chip" style="color:${c[0]};background:${c[1]};border-color:${c[0]}60">${glyph} ${stLabel}</span>
+              <span class="td-chip" style="color:var(--muted);background:rgba(255,255,255,.04);border-color:var(--border)">${p.score} 分</span>
+            </div>
+            <div class="td-desc">${p.desc}</div>
+            <div class="td-hint">双击头像看完整档案</div>
+          </div>
+        </div>
+      </div>`;
+    }
+    if(p.kind==='stats'){
+      return `<div class="td-slide on" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-icon">${p.icon}</div>
+        <h2 class="td-h">${p.h}</h2>
+        <div class="td-3stats">${p.stats.map(s=>`<div class="td-stat"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join('')}</div>
+      </div>`;
+    }
+    if(p.kind==='end'){
+      return `<div class="td-slide on" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-icon">${p.icon}</div>
+        <h2 class="td-h">${p.h}</h2>
+        <div class="td-p">${p.p}</div>
+        <div style="margin-top:30px"><button type="button" class="td-next" id="tdEnter">进入模拟 →</button></div>
+      </div>`;
+    }
+    // text / cover / section
+    return `<div class="td-slide on" data-i="${idx}">
+      <div class="td-eyebrow">${p.eyebrow}</div>
+      <div class="td-icon">${p.icon}</div>
+      <h2 class="td-h">${p.h}</h2>
+      <div class="td-p">${p.p||''}</div>
+    </div>`;
+  }
+
+  function render(){
+    const S=st(); if(!S) return;
+    S.innerHTML=pageHTML(pages[idx]);
+    // dots
+    const D=dots();
+    if(D && D.children.length!==pages.length){
+      D.innerHTML=pages.map((_,i)=>`<button type="button" class="td-dot" data-i="${i}" aria-label="第 ${i+1} 页"></button>`).join('');
+      D.querySelectorAll('.td-dot').forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();go(+d.dataset.i);}));
+    }
+    D&&D.querySelectorAll('.td-dot').forEach((d,i)=>d.classList.toggle('on',i===idx));
+    cnt()&&(cnt().textContent=(idx+1)+' / '+pages.length);
+    const enter=el('tdEnter'); if(enter) enter.addEventListener('click',e=>{e.stopPropagation();close(true);});
+    // person avatar dblclick -> full profile (consistent with problem 1)
+    S.querySelectorAll('.td-avatar[data-id]').forEach(a=>{
+      a.addEventListener('dblclick',e=>{e.stopPropagation(); if(typeof openFullProfile==='function') openFullProfile(a.dataset.id);});
+    });
+    restartAuto();
+  }
+  function restartAuto(){
+    clearTimeout(timer);
+    if(!open) return;
+    timer=setTimeout(()=>{ if(idx<pages.length-1) go(idx+1); }, DUR);
+  }
+  function go(i){ idx=Math.max(0,Math.min(i,pages.length-1)); render(); }
+  function next(){ if(idx<pages.length-1) go(idx+1); else close(true); }
+  function pauseAuto(){ clearTimeout(timer); }
+
+  function onKey(e){
+    if(!open) return;
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'||e.key==='PageDown'){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(idx-1); }
+    else if(e.key==='Escape'){ e.preventDefault(); close(true); }
+  }
+
+  function show(){
+    pages=build(); idx=0; open=true;
+    const deck=el('taskDeck'); if(!deck) return;
+    deck.classList.add('open');
+    document.body.style.overflow='hidden';
+    render();
+    document.addEventListener('keydown',onKey);
+  }
+  function close(toDecision){
+    open=false; pauseAuto();
+    const deck=el('taskDeck'); if(deck) deck.classList.remove('open');
+    document.body.style.overflow='';
+    document.removeEventListener('keydown',onKey);
+    if(toDecision){ try{ showScreen('decision'); render(); }catch(_){} }
+  }
+  function boot(){
+    const deck=el('taskDeck'); if(!deck) return;
+    deck.addEventListener('click',e=>{ if(e.target.id==='taskDeck'||e.target.closest('.td-slide')) next(); });
+    const nx=el('tdNext'); if(nx) nx.addEventListener('click',e=>{e.stopPropagation();next();});
+    const sk=el('tdSkip'); if(sk) sk.addEventListener('click',e=>{e.stopPropagation();close(true);});
+    deck.addEventListener('mouseenter',pauseAuto,{passive:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  return {show,close};
+})();
+
 /* v65：底栏要贴着标签栏，中间不能有缝。
    标签栏高度会随字号、安全区变化，写死 56px 会多出十几像素的空隙，
    所以量一次真实高度（扣掉安全区）再写回 --tabbar-h。 */
@@ -7401,6 +7654,7 @@ document.querySelectorAll('#tabsBar [data-screen]').forEach(btn=>btn.addEventLis
     revealSimulationChrome();
     showScreen('task');
     render();
+    try{ TaskDeck.show(); }catch(_){}
   });
 
   el('toIntroBtn').addEventListener('click', ()=>{
@@ -7434,6 +7688,7 @@ el('startBtn').addEventListener('click',()=>{
   revealSimulationChrome();
   showScreen('task');
   render();
+  try{ TaskDeck.show(); }catch(_){}
 });
 
 /* v17：startBtn2 = 从「任务回顾」进入社会网络 */
