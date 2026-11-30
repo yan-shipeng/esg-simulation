@@ -1544,7 +1544,11 @@
       /* v63：底栏与模拟内同一条语言——上行报「第几页 + 这页讲什么」，下行报「下一步是什么」 */
       function paintBar(){
         const chip = document.getElementById('introChip');
-        if(chip) chip.textContent = '第 ' + cur + ' / ' + TOTAL + ' 页';
+        /* v31：页码整串按语言构建（「第 2 / 5 页」各词太短，词典模式被
+           buildPattern 的 litMax<2 守卫拒绝，逐词替换又拼不成人话） */
+        if(chip) chip.textContent = (window.I18N && I18N.lang==='en')
+          ? 'Page ' + cur + ' / ' + TOTAL
+          : '第 ' + cur + ' / ' + TOTAL + ' 页';
         const hint = document.getElementById('introHint');
         if(hint) hint.textContent = TITLES[cur-1] || '';
         const nb = document.getElementById('introNextBtn');
@@ -5128,7 +5132,11 @@ function renderEndingScreen(){
   wrap.appendChild(teach);
 
   const rw=document.createElement('div'); rw.className='log-item';
-  rw.innerHTML=`<strong>🏛️ 真实案例对照</strong><div class="small" style="margin-top:8px;line-height:1.75;color:var(--text)">${(e.realWorld||'').split('\n').join('<br>')}</div>`;
+  /* v31：英文模式下整段翻译 realWorld（含 <strong> 标签），再插 DOM——
+     若靠 MutationObserver 逐文本节点翻译，标签会把长句切段，整串匹配失败，
+     只剩碎片替换，结局页就会出现中英夹杂。 */
+  const _rwHtml=(window.I18N && I18N.lang==='en') ? (I18N.t(e.realWorld||'')||e.realWorld||'') : (e.realWorld||'');
+  rw.innerHTML=`<strong>🏛️ 真实案例对照</strong><div class="small" style="margin-top:8px;line-height:1.75;color:var(--text)">${_rwHtml.split('\n').join('<br>')}</div>`;
   wrap.appendChild(rw);
 
   const dash = document.createElement('div'); dash.className='log-item';
@@ -6543,7 +6551,7 @@ function exportGamePdf(){
         <h3>💡 讨论要点</h3>
         <div class="prose">${(e.teach||'').split('\n').map(x=>`<p>${x}</p>`).join('')}</div>
         <h3>🏛️ 真实案例对照</h3>
-        <div class="prose">${(e.realWorld||'').split('\n').map(x=>`<p>${x}</p>`).join('')}</div>
+        <div class="prose">${((window.I18N && I18N.lang==='en') ? (I18N.t(e.realWorld||'')||e.realWorld||'') : (e.realWorld||'')).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>
       </section>`;
   } else {
     endingBlock = `
