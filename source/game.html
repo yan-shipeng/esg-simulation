@@ -248,14 +248,14 @@
     .node.selected image{filter:none}
     .node.influenced circle.bg{filter:drop-shadow(0 0 6px rgba(61,138,58,.6))}
 
-    /* v40(user)：取消选中时的头像淡化；没选中的人保持正常显示，
-       选中目标的人周边出现流动光圈，不遮状态/偏好角标。 */
+    /* v42(user)：取消选中时的头像淡化；没选中的人保持正常显示，
+       选中目标的人周边用琥珀色流动光圈，和节点本身绿色的选中/扩散光圈明确区分。 */
     .node .selection-halo{
-      fill:none;stroke:var(--primary);stroke-width:2.6;opacity:0;pointer-events:none;
+      fill:none;stroke:#f2b45c;stroke-width:2.6;opacity:0;pointer-events:none;
       transform-box:fill-box;transform-origin:center;stroke-dasharray:5 9;
     }
     .node.targeted .selection-halo{opacity:.95;animation:haloFlow 1.9s linear infinite}
-    .node.targeted .selection-halo.halo-2{stroke:var(--success);stroke-width:1.8;animation-delay:.95s}
+    .node.targeted .selection-halo.halo-2{stroke:#ffd08a;stroke-width:1.8;animation-delay:.95s}
     @keyframes haloFlow{0%{stroke-dashoffset:0;opacity:.95}100%{stroke-dashoffset:-28;opacity:.25}}
 
     /* 派系颜色：为节点边框添加派系颜色指示 */
@@ -4255,7 +4255,7 @@ function drawNetwork(svgId, forceView){
     nodeG.setAttribute('role','button');
     nodeG.setAttribute('aria-label',`${p.name}：${statusLabelFor(id,p.status)}${isBridge(id)?'，桥梁节点':''}${isInfluenced?'，处于扩散圈':''}${id==='pm'?'':(knowsSecret(id)?'，已访谈':'，尚未访谈')}`);
 
-    /* v40(user)：选中目标才画流动光圈；两圈虚线反向流动，不遮状态/偏好角标。 */
+    /* v42(user)：选中目标才画流动光圈；两圈琥珀虚线反向流动，不遮状态/偏好角标。 */
     if(isTargeted){
       [30,34].forEach((rr,i)=>{
         const halo=document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -5819,7 +5819,12 @@ function focusSelectedCard(){
    按钮 on 类 / 已选计数 / 💰价格行 / targetHint / 地图节点圈与连线 hot / 推进按钮。 */
 function refreshAfterTargetChange(){
   const a=(state.selectedAction!=null)?ACTIONS[state.selectedAction]:null;
-  const tsEl=document.querySelector('.target-selector');
+  /* v42(user)：只更新当前选中动作卡里的 target-selector。
+     旧版 document.querySelector('.target-selector') 会命中 DOM 里第一张动作卡
+     （通常是 ESG 访谈），于是小组聚会的「已选人数 / 💰消耗」永远不刷新，
+     隐藏的访谈卡反而被写成聚会的数据。 */
+  const card=(state.selectedAction!=null)?document.querySelector(`.action[data-i="${state.selectedAction}"]`):null;
+  const tsEl=card?card.querySelector('.target-selector'):null;
   if(tsEl && a){
     const cnt=tsEl.querySelector('.target-selector-count');
     if(cnt){
@@ -5838,6 +5843,16 @@ function refreshAfterTargetChange(){
         el.style.color=(short?'#e05a5a':(c===0&&n>0?'#2f9e5f':'#e0a03a'));
       }
     });
+    /* v42(user)：卡片头部的 ⏱ 资源 chip 也要跟着已选人数刷新，
+       否则选了 3 人，chip 还停在「2–4 资源」，和下面的 💰 行对不上。 */
+    const costChip=card?Array.from(card.querySelectorAll('.chips .chip')).find(e=>e.textContent.includes('⏱')):null;
+    if(costChip && a.need){
+      const multi=tMax(a)>tMin(a);
+      const n=state.selectedTargets.length;
+      costChip.textContent = multi
+        ? `⏱ ${n?actionCost(a,n):`${actionCostMin(a)}–${actionCost(a,tMax(a))}`} 资源`
+        : `⏱ ${a.weeks} 资源`;
+    }
     /* targetHint：有就更新/创建，没有就删掉 */
     let hintEl=[...tsEl.querySelectorAll('.sit-line.warn')].find(x=>!x.textContent.includes('批量'));
     if(state.targetHint){
@@ -5870,7 +5885,7 @@ function refreshAfterTargetChange(){
         img.setAttribute('opacity','1');
         img.setAttribute('filter','grayscale(0)');
       }
-      /* v40(user)：增量刷新时同步流动光圈，不重绘整张图。 */
+      /* v42(user)：增量刷新时同步流动光圈，不重绘整张图。 */
       const halos=g.querySelectorAll('.selection-halo');
       if(isTargeted && halos.length===0){
         const bg=g.querySelector('circle.bg');
