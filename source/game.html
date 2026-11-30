@@ -2424,8 +2424,8 @@ function actionCost(a, n){
   /* v93：perHead——按人头计费。小组聚会 2/3/4 人 = 2/3/4 份资源。
      其它定向动作仍然是「起步价 + 多带一人 +1」。 */
   if(a.perHead) return a.weeks + Math.max(0, k - lo);
-  /* v101：costFn——自定义非线性价格。ESG 访谈 1/2/3 人 = 1/3/6 资源，
-     批量打探省回合但总花费远超逐人深谈，逼玩家在时间和资源之间做取舍。 */
+  /* v101：costFn——自定义非线性价格。v34 对齐战略版访谈定价：2/3/4 人 = 1/2/4 资源，
+     批量打探省回合但总花费非线性上涨，逼玩家在时间和资源之间做取舍。 */
   if(a.costFn) return a.costFn(k);
   return a.weeks + Math.min(1, Math.max(0, k - lo));
 }
@@ -2575,13 +2575,13 @@ const ACTIONS=[
      不是因为学生聪明，是因为设计上有一张卡把「调研」和「说服」混成了同一次谈话。
      拆开之后：打探只给信息（1 分），劝说只给推力（不吃偏好）。
      打探的价值不再是「解锁劝说」，而是「让你发现这个人该用哪把工具」。 */
-  {id:'recon',label:'ESG 访谈',weeks:1,cooldown:1,need:3,min:1,costFn:k=>k*(k+1)/2,type:'对话',reqCred:3,disrupt:0,adkar:'AW',
-   desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。一次可以谈 1–3 个人：谈得越多越省回合，但资源按 1 / 3 / 6 非线性上涨——三个人凑一场，和三个人分开深谈，花的时间一样多。无论谈几个，每个人的动作偏好、当前档位、隐藏目标和台面下的关系都一次看清。它几乎不推人：一次只值 1 分。选多个人的时候注意看价格——多人打探是批量摸底，不是折扣团购。被同一场约谈卷进来的人，彼此也会熟络一分。',
+  {id:'recon',label:'ESG 访谈',weeks:1,cooldown:1,need:4,min:2,costFn:k=>(k<=2?1:(k===3?2:4)),type:'对话',reqCred:3,disrupt:0,adkar:'AW',
+   desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。一次至少谈 2 个人、最多 4 个：2 人耗 1 份资源，3 人耗 2 份，4 人耗 4 份——人越多越省回合，但总花费非线性上涨。无论谈几个，每个人的动作偏好、当前档位、隐藏目标和台面下的关系都一次看清。它几乎不推人：一次只值 1 分。被同一场约谈卷进来的人，彼此也会熟络一分。',
    cooldownReason:'摸底可以频繁做，但连着找同一个人问，他会觉得你只调研不表态。',
    run(ids){
      const n=ids.length;
      /* v105：无论谈几个人，每个人的偏好、档位、隐藏目标、台面下关系都一次解锁——
-        取舍只在资源价格（1/3/6 非线性）和回合数，不在信息多少。 */
+        取舍只在资源价格（2/3/4 人 = 1/2/4 非线性，对齐战略版）和回合数，不在信息多少。 */
      ids.forEach(id=>{
        state.revealed[id]=true;
        state.deepReveal[id]=true;
@@ -5675,9 +5675,10 @@ function refreshAfterTargetChange(){
         ? (state.selectedTargets.length? `讲师 ${state.people[state.selectedTargets[0]].name} · 学员 ${Math.max(0,state.selectedTargets.length-1)}/3` : '还没选讲师')
         : `已选 ${state.selectedTargets.length} 人 · 需 ${tRangeText(a)}`;
     }
-    /* 💰 价格行 */
+    /* 💰 价格行——用 💰 图标定位而不是「执行消耗」字样：英文模式下整串已被
+       翻译成 "Selected … costs …"，按中文字样找不到，价格就不刷新了（v34 修复） */
     tsEl.querySelectorAll('.small').forEach(el=>{
-      if(el.textContent.includes('执行消耗') && a.need){
+      if(el.textContent.includes('💰') && a.need){
         const n=state.selectedTargets.length;
         const c=actionCost(a, Math.max(n, tMin(a)||1));
         const short=c>state.resources;
