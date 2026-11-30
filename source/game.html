@@ -2431,8 +2431,8 @@ function actionCost(a, n){
   /* v93：perHead——按人头计费。小组聚会 2/3/4 人 = 2/3/4 份资源。
      其它定向动作仍然是「起步价 + 多带一人 +1」。 */
   if(a.perHead) return a.weeks + Math.max(0, k - lo);
-  /* v101：costFn——自定义非线性价格。v34 对齐战略版访谈定价：2/3/4 人 = 1/2/4 资源，
-     批量打探省回合但总花费非线性上涨，逼玩家在时间和资源之间做取舍。 */
+  /* v101：costFn——自定义非线性价格。v36：访谈每轮首访免费、2/3/4 人 = 1/2/4 资源，
+     多谈省回合但总花费非线性上涨，逼玩家在「每轮白嫖一个」和「一次问完」之间做取舍。 */
   if(a.costFn) return a.costFn(k);
   return a.weeks + Math.min(1, Math.max(0, k - lo));
 }
@@ -2582,13 +2582,13 @@ const ACTIONS=[
      不是因为学生聪明，是因为设计上有一张卡把「调研」和「说服」混成了同一次谈话。
      拆开之后：打探只给信息（1 分），劝说只给推力（不吃偏好）。
      打探的价值不再是「解锁劝说」，而是「让你发现这个人该用哪把工具」。 */
-  {id:'recon',label:'ESG 访谈',weeks:1,cooldown:1,need:4,min:2,costFn:k=>(k<=2?1:(k===3?2:4)),type:'对话',reqCred:3,disrupt:0,adkar:'AW',
-   desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。一次至少谈 2 个人、最多 4 个：2 人耗 1 份资源，3 人耗 2 份，4 人耗 4 份——人越多越省回合，但总花费非线性上涨。无论谈几个，每个人的动作偏好、当前档位、隐藏目标和台面下的关系都一次看清。它几乎不推人：一次只值 1 分。被同一场约谈卷进来的人，彼此也会熟络一分。',
+  {id:'recon',label:'ESG 访谈',weeks:1,cooldown:1,need:4,min:1,costFn:k=>(k<=1?0:(k===2?1:(k===3?2:4))),type:'对话',reqCred:3,disrupt:0,adkar:'AW',
+   desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。每轮第一个访谈对象免费，一次最多谈 4 个：2 人耗 1 份资源，3 人耗 2 份，4 人耗 4 份——多谈省回合，但总花费非线性上涨。无论谈几个，每个人的动作偏好、当前档位、隐藏目标和台面下的关系都一次看清。它几乎不推人：一次只值 1 分。被同一场约谈卷进来的人，彼此也会熟络一分。',
    cooldownReason:'摸底可以频繁做，但连着找同一个人问，他会觉得你只调研不表态。',
    run(ids){
      const n=ids.length;
      /* v105：无论谈几个人，每个人的偏好、档位、隐藏目标、台面下关系都一次解锁——
-        取舍只在资源价格（2/3/4 人 = 1/2/4 非线性，对齐战略版）和回合数，不在信息多少。 */
+        取舍只在资源价格（v36：每轮首访免费，2/3/4 人 = 1/2/4 非线性）和回合数，不在信息多少。 */
      ids.forEach(id=>{
        state.revealed[id]=true;
        state.deepReveal[id]=true;
@@ -4472,7 +4472,7 @@ function buildActionCard(a, idx){
         const n=(state.selectedTargets||[]).length;
         const c=actionCost(a, Math.max(n, tMin(a)||1));
         const short=c>state.resources;
-        return `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:${short?'#e05a5a':'#e0a03a'}">💰 已选 ${n} 人 · 执行消耗 ${c} 资源（当前剩 ${state.resources}）${short?' —— 资源不够':''}</div>`;
+        return `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:${short?'#e05a5a':(c===0?'#2f9e5f':'#e0a03a')}">💰 ${c===0&&n>0?`已选 ${n} 人 · 本轮首访免费（当前剩 ${state.resources}）`:`已选 ${n} 人 · 执行消耗 ${c} 资源（当前剩 ${state.resources}）${short?' —— 资源不够':''}`}</div>`;
       })()}
       ${(()=>{ // v47：把 ❄ 的含义就地解释，别让学生猜
         const cold=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status<2);
@@ -5668,8 +5668,8 @@ function refreshAfterTargetChange(){
         const n=state.selectedTargets.length;
         const c=actionCost(a, Math.max(n, tMin(a)||1));
         const short=c>state.resources;
-        el.textContent=`💰 已选 ${n} 人 · 执行消耗 ${c} 资源（当前剩 ${state.resources}）${short?' —— 资源不够':''}`;
-        el.style.color=short?'#e05a5a':'#e0a03a';
+        el.textContent=`💰 ${c===0&&n>0?`已选 ${n} 人 · 本轮首访免费（当前剩 ${state.resources}）`:`已选 ${n} 人 · 执行消耗 ${c} 资源（当前剩 ${state.resources}）${short?' —— 资源不够':''}`}`;
+        el.style.color=(short?'#e05a5a':(c===0&&n>0?'#2f9e5f':'#e0a03a'));
       }
     });
     /* targetHint：有就更新/创建，没有就删掉 */
@@ -6499,7 +6499,9 @@ function runTurn(){
   if(dPress > 0) sideEffects.push({ kind:'neg', text:`压力 +${dPress}（现 ${after.pressure}）` });
   else if(dPress < 0) gains.push(`压力 -${Math.abs(dPress)}`);
   if(deltaConverted > 0) gains.push(`新增完全配合 +${deltaConverted} 人（累计 ${Object.entries(after.people).filter(([id,x])=>id!=='pm' && x.status===4).length}）`);
-  sideEffects.push({ kind:'neutral', text:`消耗 ${turnCost} 资源${(a.need && tMax(a)>tMin(a))?`（${touched} 人，起步价 ${actionCostMin(a)}）`:''}，剩余 ${state.resources} / ${TOTAL_RESOURCES} 资源` });
+  sideEffects.push({ kind:'neutral', text: turnCost===0
+    ? `消耗 0 资源（本轮首访免费），剩余 ${state.resources} / ${TOTAL_RESOURCES} 资源`
+    : `消耗 ${turnCost} 资源${(a.need && tMax(a)>tMin(a))?`（${touched} 人，起步价 ${actionCostMin(a)}）`:''}，剩余 ${state.resources} / ${TOTAL_RESOURCES} 资源` });
   if(_postMul < 1) sideEffects.push({ kind:'neg', text:`过线疲劳：本回合每个动作效果 ${postPassMulText(_postMul)}（第 ${state.passFatigue} 个深推回合，最低 ${postPassMulText(SCORE_RULES.postFloor)}）` });
   sideEffects.push({ kind:'neutral', text:`本动作覆盖 ${touched} 人，冷却 ${a.cooldown} 回合` });
 
