@@ -2693,6 +2693,44 @@ const ACTIONS=[
      details.push('⏳ 占用生产时间，压力 +1。');
      return {story:`你让 ${t.name} 给 ${students.map(i=>state.people[i].name).join('、')} 讲了一堂课。`, details};
    }},
+  /* v32：赋能组新增「公开课堂」——面向全员的现场大课。
+     它和「进展通报」的分工：通报是把进展写给所有人看（异步、便宜、不点名），
+     课堂是把人请进一个房间、现场讲、现场问（同步、贵、有气场）。
+     效果同样看手里有没有真东西，但课堂的现场感让「有人作证」这件事放大：
+     台上站着一个真做成的人，比邮件里一段文字有力得多。
+     分数线（对全员广播基数，经 broad 折减后实际到手更少）：
+       有人做成 ≥2：10 —— 满堂作证，全场峰值
+       有人做成 =1：7  —— 一位证人上台，分量明显不同
+       只有人动心：4  —— 讲的是方法，没人能作证
+       完全没人动：2，且可信度 -1 —— 空课堂，台下在回邮件 */
+  {id:'public-lecture',label:'公开课堂',weeks:3,cooldown:5,need:0,type:'培训',reqCred:5,disrupt:1,adkar:'KN',
+   desc:'把全员请进一间教室，讲清楚这件事到底怎么做，现场问答。它和进展通报的分工：通报是把进展写给所有人看，课堂是把人聚到一个房间、现场讲、现场问——同步、更贵、但气场完全不同。效果看手里有没有真东西：让已经做成的人上台讲十分钟，比你在台上讲一百分钟都管用。一个完全没人动的组织里，这堂课就是一次漂亮的空转。',
+   cooldownReason:'公开课要备课，人气也要攒。连着办，第二堂课就开始有人「刚好有事」。',
+   run(ids){
+    const convIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status===4);
+    const awareIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status>=2);
+    const conv=convIds.length, aware=awareIds.length;
+    if(conv>=2){
+      const r=affectAll(10,'课堂讲到了实处：两位做成的人被请上台，台下开始认真记笔记。','培训');
+      r.details.unshift(`🎤 满堂作证：${convIds.slice(0,3).map(i=>state.people[i].name).join('、')}${conv>3?' 等':''} ${conv} 位已经跑通的人轮番上台讲做法——听众问的都是「那我们车间怎么落地」，不是「为什么要变」。`);
+      return r;
+    }
+    if(conv===1){
+      const r=affectAll(7,'课堂有了一个证人：他讲自己怎么做到的，比你的讲义有力。','培训');
+      r.details.unshift(`🎤 一位证人：${state.people[convIds[0]].name} 上台讲了十分钟自己的做法。只有一位，但现场感让这段话的分量远超通报。`);
+      return r;
+    }
+    if(aware>=1){
+      const r=affectAll(4,'课堂讲的是方法，但台下没有人能上台作证——有人在点头，没人被点燃。','培训');
+      r.details.unshift('⚠️ 没有证人：你讲的是「该怎么做」，但一个跑通的人都没有。听众客气地记了笔记，心里想的是「成没成过」。');
+      return r;
+    }
+    state.credibility=Math.max(0,state.credibility-2);
+    const r=affectAll(2,'课堂办完了，但台下大部分人都在回邮件。','培训');
+    r.details.unshift('⚠️ 空课堂：完全没人动过的组织里，大课就是一次漂亮的空转。可信度 -2（结算 +1 后净 -1）——他们记住了你「讲得多、做得少」。');
+    return r;
+   }},
+
   {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,type:'试点',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ return affectTargets(ids,16,'试点成功了，示范效应开始显现。',true,'试点'); }},
   /* v83：新增「成功案例分享」。
      验证段原来只有两件事：自己先做（示范）、小范围跑通（试点）——都是「造」证据，
@@ -2980,7 +3018,7 @@ const ACTION_GROUPS = [
     ids:['exemplify','pilot','showcase'] },
   { key:'enable',   label:'🚀 赋能', en:'Empower & Quick Wins',
     hint:'第 5–6 步：拆掉「不会做」和「做不成」的障碍，把已经跑通的成果变成能复制的东西',
-    ids:['training','internal-training','honor'] },
+    ids:['training','internal-training','public-lecture','honor'] },
   { key:'anchor',   label:'🏛 制度', en:'Consolidate & Anchor',
     /* v86：总部背书从「造势」挪到「制度」——它借的是正式权力（position power），
        不是关系。放在造势里，学生会把它当成"又一个拉人动作"；
