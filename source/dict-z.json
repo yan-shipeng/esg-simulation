@@ -687,7 +687,6 @@
  "第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次；外部专家的认可也是一种证据": "Steps 3–4: run it through once on yourself and in a small circle — a hundred speeches are worth less than one visible success; an outside expert's endorsement is also evidence",
  "第 7–8 步：把新做法变成正式安排——奖惩口径、汇报关系、人事安排。让它不再依赖你个人去推": "Steps 7–8: make the new way official — incentive rules, reporting lines, personnel. Free it from depending on you personally",
  "亲身示范 · 专家背书": "Lead by Example · Expert Endorsement",
- "调整奖惩": "Incentives",
  "定点示范": "Targeted Demo",
  "你亲自做给一个人看：不是讲道理，是让他看见你真的这么做。对还没动心的人最有效——他缺的正是一个能看见的样本。对同一个人连着示范会变成作秀，可信度反被扣。": "You do it in front of one person: not explaining, but letting him see you actually do it. It works best on someone not yet convinced — what he lacks is a visible example. Demonstrating to the same person twice turns into a show, and costs you credibility.",
  "示范建立的是信任，信任需要时间沉淀。连着给同一个人看，他会觉得你在表演，而不是真做事。": "A demo builds trust, and trust takes time to settle. Show the same person twice and he'll think you're performing rather than doing.",
@@ -702,5 +701,13 @@
  "💡 这不是「不许做」，是「做得更贵」。想让它便宜，先用「定点示范」「小范围试点」把信誉垫到 ${a}。": "💡 This isn't \"not allowed\" — it's \"more expensive\". To make it cheaper, first build credibility up to ${a} with \"Targeted Demo\" and \"Small-Scale Pilot\".",
  "洋红圈=本次选择对象；右上圆：?=还没访谈，数字=接受度(0-100)，底色=当前档位（绿/橙/蓝灰）；名字下方三格也标档位；绿「喜」=吃这套动作，红「厌」=反感这套动作。": "Magenta ring = current pick; top-right circle: ? = not interviewed, number = acceptance (0-100), its colour = current tier (green/amber/blue-grey); three bars under the name show the tier too; green 喜 = likes this action, red 厌 = dislikes it.",
  "喜": "+",
- "厌": "−"
+ "厌": "−",
+ "一封全员邮件加一次站会，把方向、进展和下一步一次说清。它是一台放大器：组织里已经往前走的人越多，通报能引用的真东西越多，推力越大。早期一个人都还没动也能发，不会倒扣可信度，只是推力有限。它和公开表彰的分工是，表彰给具体的人一个名分（点名），通报把整体走到哪了讲给所有人听（不点名）。": "One all-hands email plus one stand-up: direction, progress and next steps in one go. This is an amplifier: the more people who have already moved, the more real material the bulletin can cite, and the harder it pushes. You can send it early, before anyone moves — it will not cost you credibility, the push is just small. Unlike public recognition, which gives one named person credit, the bulletin tells everyone how far the whole group has come.",
+ "通报把已经发生的变化讲给还在观望的人听。": "The bulletin carries the change already under way to those still on the fence.",
+ "通报把方向和承诺讲清楚了，只是暂时还没有人真正往前走。": "The bulletin spells out the direction and the commitment, but for now nobody has really moved.",
+ "🌱 早期通报：还没有人真正往前走，通报只能把方向讲清，推力有限，但不会倒扣可信度。先推动一两个人动起来，同一封通报下次会更值。": "🌱 Early bulletin: nobody has really moved yet, so this can only clarify the direction. The push is small, but it costs no credibility. Get one or two people moving first, and the same bulletin will be worth more next time.",
+ "📈 进展分 ${pr.score}（完全配合 ${pr.conv}×3、有限认同 ${pr.agree}×2、有点动心 ${pr.warm}×1）：通报把已经发生的变化讲给观望的人听，推力 ${pr.amount}，进展越足越有分量。": "📈 Progress score ${p0} (${p1} fully committed ×3, ${p2} limited agreement ×2, ${p3} warming up ×1): the bulletin carries real change to the fence-sitters. Push ${p4} — more progress, more weight.",
+ "进展分 ${pr.score}（完全配合 ${pr.conv}×3、有限认同 ${pr.agree}×2、有点动心 ${pr.warm}×1）：进展越足，同一封通报推力越大，当前 ${pr.amount}。": "Progress score ${p0} (${p1} fully committed ×3, ${p2} limited agreement ×2, ${p3} warming up ×1): more progress means a stronger bulletin. Currently ${p4}.",
+ "现在还没有人真正往前走，通报推力 ${pr.amount}（最低档），不扣可信度。先推动一两个人动起来，通报会越来越值。": "Nobody has really moved yet, so the bulletin is at its weakest (${p0}). No credibility cost. Get one or two people moving first and it will grow stronger.",
+ "📈 进展 ${pr.score} · 推力 ${pr.amount}": "📈 Progress ${p0} · Push ${p1}"
 }

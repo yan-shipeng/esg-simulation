@@ -2795,38 +2795,27 @@ const ACTIONS=[
      r.details.unshift(`🕯 一对一劝说：${p.name}${delta}。整场谈话只围着他一个人转，所以推得动。`);
      return r;
    }},
-  {id:'broadcast',label:'进展通报',weeks:2,cooldown:3,need:0,type:'沟通',reqCred:5,disrupt:0,adkar:'AW',desc:'一封全员邮件加一次站会，把方向、进展和下一步一次说清。分水岭是有没有真东西可讲：一个转化案例都没有时，通报就是噪音，还会倒扣可信度；有了本土案例，同一封通报的分量完全不同。它和公开表彰的分工——表彰是给具体的人一个名分（点名），通报是把整体走到哪了讲给所有人听（不点名）。',cooldownReason:'通报成本低，但注意力是稀缺的。发得太密，大家就开始跳过你的消息。',run(ids){
-    const convCount = Object.entries(state.people).filter(([id,p])=>id!=='pm' && p.status===4).length;
-    /* v85：通报改成看「进展」的成色，而不是只看转化人数。
-       有人开始理解（status>=2）也是进展，只是很薄——能说「大家在讨论」，
-       说不了「谁做成了」，所以只值很小的分。真的一点进展都没有，就是空通报，
-       代价更重：组织会觉得你只会发邮件。 */
-    const awareCount = Object.entries(state.people).filter(([id,p])=>id!=='pm' && p.status>=2).length;
-    if(convCount === 0 && awareCount === 0){
-      state.credibility = Math.max(0, state.credibility - 2);
-      const r = affectNonAdopters(1,'通报发出去了，但里面没有一件能拿出来说的事。','沟通');
-      r.details.unshift('⚠️ 空通报：没有一个做成的人，也没有一个人在认真讨论——收件人读完只觉得「又在喂PPT」。可信度 -2。');
+  {id:'broadcast',label:'进展通报',weeks:2,cooldown:3,need:0,type:'沟通',reqCred:5,disrupt:0,adkar:'AW',
+    /* v53(user)：从「惩罚驱动」改成「进展放大器」。
+       旧版靠倒扣可信度逼人晚发：0 案例扣 2、1 案例扣 1、攒够 2 个才给 7 分——早期用了纯亏，
+       学生学到的是「别碰这张卡」，而不是「沟通该什么时候用」。
+       新版：任何时机都能发，不扣分；推力从 3 起，随进展分平滑升到 9。
+       进展分把「有限认同 / 有点动心」也算进去，所以早期有人开始理解就能看到通报变强。 */
+    desc:'一封全员邮件加一次站会，把方向、进展和下一步一次说清。它是一台放大器：组织里已经往前走的人越多，通报能引用的真东西越多，推力越大。早期一个人都还没动也能发，不会倒扣可信度，只是推力有限。它和公开表彰的分工是，表彰给具体的人一个名分（点名），通报把整体走到哪了讲给所有人听（不点名）。',
+    cooldownReason:'通报成本低，但注意力是稀缺的。发得太密，大家就开始跳过你的消息。',
+    run(ids){
+      const pr = broadcastProgress();
+      const story = pr.score>0
+        ? '通报把已经发生的变化讲给还在观望的人听。'
+        : '通报把方向和承诺讲清楚了，只是暂时还没有人真正往前走。';
+      const r = affectNonAdopters(pr.amount, story, '沟通');
+      if(pr.score===0){
+        r.details.unshift('🌱 早期通报：还没有人真正往前走，通报只能把方向讲清，推力有限，但不会倒扣可信度。先推动一两个人动起来，同一封通报下次会更值。');
+      } else {
+        r.details.unshift(`📈 进展分 ${pr.score}（完全配合 ${pr.conv}×3、有限认同 ${pr.agree}×2、有点动心 ${pr.warm}×1）：通报把已经发生的变化讲给观望的人听，推力 ${pr.amount}，进展越足越有分量。`);
+      }
       return r;
-    }
-    if(convCount === 0){
-      state.credibility = Math.max(0, state.credibility - 1);
-      const r = affectNonAdopters(2,'通报里能说的是「大家在讨论」，还说不了「谁做成了」。','沟通');
-      r.details.unshift(`⚠️ 只有理解、没有成果：${awareCount} 个人到了「有点动心」，但还没有一个真正做成的案例。可信度 -1，效果很小。`);
-      return r;
-    }
-    /* v68：门槛从 3 个案例降到 2 个。
-       原来是死结——要 3 个转化才不掉信用，可等到有 3 个时，它面对的已经是 50 分以上的人，
-       广覆盖在那里只剩三成。条件满足了，效果没了。 */
-    if(convCount < 2){
-      state.credibility = Math.max(0, state.credibility - 1);
-      const r = affectNonAdopters(4,'通报里能引用的例子还太少，读的人半信半疑。','沟通');
-      r.details.unshift('⚠️ 素材有限：可信度 -1（观察者认为「拿不出手」）。');
-      return r;
-    }
-    const r = affectNonAdopters(7,'通报里有了真实的转化案例，观望的人开始整队。','沟通');
-    r.details.unshift(`✅ 有料可讲：通报引用了 ${convCount} 个真实转化的例子，可信度没有掉。`);
-    return r;
-  }},
+    }},
   {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'培训',reqCred:5,disrupt:1,adkar:'KN',desc:'请外面的人来教，帮想做但不会做的人掌握实际技能：把人从「不想」推到「不会」，再推到「会」。小班效果最好——只带一个人时能贴身教，人一多就变成走过场的公开课（一次最多带三个）。',cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',run(ids){ return affectTargets(ids, Math.round(12*focusMul(ids.length)), ids.length===1?'一对一带着做，对方真的学会了。':'培训让他们获得了实际能力。', false, '培训'); }},
   {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:4,type:'培训',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
    desc:'让一个已经转化的人去带三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。先点讲师（必须完全配合），再点三位学员。',
@@ -3370,6 +3359,21 @@ function updateStatus(p){
 /* v90：被换掉的人不在场，不算转化；但分母（total）仍是全体 12 人——
    这就是「换人不降门槛」的实现方式：人还是那么多人，只是有一个不在场了。 */
 function convertedCount(){ return Object.entries(state.people).filter(([id,p])=>id!=='pm' && !p.removed && p.status===4).length; }
+/* v53(user)：进展通报的「进展分」——不只看转化人数，而是整条推进线上攒下的势头。
+   完全配合 +3、有限认同 +2、有点动心 +1，还停在初步理解（0/1）的不计分。
+   这样早期只要有人开始理解，通报就能随进展变强，不用非等两个转化才有戏。 */
+function broadcastProgress(){
+  let score=0, conv=0, agree=0, warm=0;
+  Object.entries(state.people).forEach(([id,p])=>{
+    if(id==='pm' || p.removed) return;
+    if(p.status===4){ conv++; score+=3; }
+    else if(p.status===3){ agree++; score+=2; }
+    else if(p.status===2){ warm++; score+=1; }
+  });
+  /* 推力 3 起步（早期也有用、不罚），随进展分每分约 +0.6，封顶 +6 → 9。 */
+  const amount = 3 + Math.min(6, Math.round(score*0.6));
+  return {score, conv, agree, warm, amount};
+}
 /* v73：取消「底子」硬门槛（原 v68 的 unlockGate）。
    动作不再因为「还没攒够人」而点不动——代价改成执行时结算：可信度掉、压力涨、效果打折。
    理由：门槛把学生挡在动作外面，他学不到"用早了会怎样"；代价能让他学到。
@@ -4829,6 +4833,13 @@ function buildActionCard(a, idx){
             const tip = n>0 ? `手里有 ${n} 个真正做成的案例`
               : (aw>0 ? `还没有做成的案例，只有 ${aw} 个人到了「有点动心」——讲得出想法，讲不出做法` : '一个人都还没动，讲了也是愿景');
             return `<span class="chip ${n>0?'good':'warn'}" title="${tip}">🎤 案例 ${n}${n===0&&aw>0?' · 半成品 '+aw:''}</span>`;
+          })() : ''}
+          ${a.id==='broadcast' ? (()=>{
+            const pr=broadcastProgress();
+            const tip = pr.score>0
+              ? `进展分 ${pr.score}（完全配合 ${pr.conv}×3、有限认同 ${pr.agree}×2、有点动心 ${pr.warm}×1）：进展越足，同一封通报推力越大，当前 ${pr.amount}。`
+              : `现在还没有人真正往前走，通报推力 ${pr.amount}（最低档），不扣可信度。先推动一两个人动起来，通报会越来越值。`;
+            return `<span class="chip ${pr.score>0?'good':'warn'}" title="${tip}">📈 进展 ${pr.score} · 推力 ${pr.amount}</span>`;
           })() : ''}
           ${credBad ? `<span class="chip warn" title="当前信誉 ${state.credibility}，建议 ${a.reqCred}：不足也能做，代价是压力 +${Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))}、这次换不来认可">💳 信誉 ${state.credibility}/${a.reqCred}</span>` : ''}
           ${wait>0 ? `<span class="chip bad" title="冷却中">⏳ 冷却${wait}轮</span>` : ''}
