@@ -94,6 +94,13 @@
       box-shadow:0 -14px 50px rgba(0,0,0,.5);color:var(--text);font-size:12.5px;
       transition:transform .22s ease}
     .node-pop.open{transform:translate(-50%,0)}
+    /* v35：双击节点的全屏人物介绍 */
+    .full-profile{position:fixed;inset:0;z-index:12050;background:rgba(4,10,16,.72);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s ease}
+    .full-profile.open{opacity:1;pointer-events:auto}
+    .fp-card{position:relative;width:min(640px,100%);max-height:86vh;overflow:auto;background:#0e2230;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.55);color:var(--text);font-size:13px;transform:translateY(12px);transition:transform .2s ease}
+    .full-profile.open .fp-card{transform:translateY(0)}
+    .fp-close{position:sticky;top:0;float:right;margin:-4px -4px 0 0;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:var(--text);font-size:15px;line-height:1;cursor:pointer;z-index:3}
+    .fp-close:hover{background:rgba(255,255,255,.14)}
     .np-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;
       padding:2px 0 6px;background:#0e2230;cursor:grab;touch-action:none}
     .np-grip{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
@@ -4212,6 +4219,31 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(stubbornText);
     }
 
+    /* v35：选中动作后，已访谈过的人头像右上角标出对「这类动作」的偏好方向
+       （▲ 吃这套 / ▼ 反感这套）——只有谈出来的信息才标，没打探过的保持未知。
+       选人按钮列表（v35 已删）原来承担的提示，现在直接长在图上。 */
+    if(state.selectedAction!=null && state.currentScreen==='decision' && id!=='pm' && knowsSecret(id)){
+      const _act=ACTIONS[state.selectedAction];
+      const _mul=_act?preferenceMultiplier(id,_act.type):1;
+      if(_mul>=1.15 || _mul<=0.85){
+        const _pos=_mul>=1.15;
+        const prefBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        prefBadge.setAttribute('cx',p.x+17*NSCALE); prefBadge.setAttribute('cy',YF(p.y)-17*NSCALE);
+        prefBadge.setAttribute('r',(7.5*NSCALE).toFixed(1));
+        prefBadge.setAttribute('fill',_pos?'#2f9e5f':'#c0392b');
+        prefBadge.setAttribute('stroke','#fff'); prefBadge.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
+        prefBadge.setAttribute('pointer-events','none');
+        const prefGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
+        prefGlyph.setAttribute('x',p.x+17*NSCALE); prefGlyph.setAttribute('y',YF(p.y)-17*NSCALE);
+        prefGlyph.setAttribute('text-anchor','middle'); prefGlyph.setAttribute('dominant-baseline','central');
+        prefGlyph.setAttribute('font-size',(8.5*NSCALE).toFixed(1)); prefGlyph.setAttribute('font-weight','800');
+        prefGlyph.setAttribute('fill','#fff'); prefGlyph.setAttribute('pointer-events','none');
+        prefGlyph.textContent=_pos?'▲':'▼';
+        nodeG.appendChild(prefBadge);
+        nodeG.appendChild(prefGlyph);
+      }
+    }
+
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     text.setAttribute('class','label');
     text.setAttribute('x',p.x);
@@ -4249,6 +4281,16 @@ function drawNetwork(svgId, forceView){
       showNodePop(id);
     };
     nodeG.addEventListener('click',onNodeActivate);
+    /* v35：双击头像 = 打开全屏人物介绍。
+       双击前浏览器会先派两次 click（已各自触发过选人/聚焦）：
+       选人动作下两次单击等于「选上→取消」，这里检查一次——
+       若此人最终没被选上，补切回选中；聚焦类点击幂等，不用管。 */
+    nodeG.addEventListener('dblclick',(e)=>{
+      e.preventDefault();
+      const act2=(state.selectedAction!=null && state.currentScreen==='decision')?ACTIONS[state.selectedAction]:null;
+      if(act2 && act2.need>0 && id!=='pm' && !state.selectedTargets.includes(id)) toggleTarget(id);
+      openFullProfile(id);
+    });
     nodeG.addEventListener('keydown',(e)=>{
       if(e.key==='Enter' || e.key===' '){
         e.preventDefault();
@@ -4414,7 +4456,7 @@ function buildActionCard(a, idx){
     const toggleIcon=state.selectedAction===idx?'▼':'▶';
 
     const targetsHtml = a.need ? `<div class="target-selector ${state.selectedAction===idx?'show':''}">
-      ${state.selectedAction===idx?'<div class="map-slot" id="decisionMapSlot"><div class="map-slot-hint">🖱 点图上的节点就能选人，名字按钮和图是同一个名单。</div></div>':''}
+      ${state.selectedAction===idx?'<div class="map-slot" id="decisionMapSlot"><div class="map-slot-hint">🖱 点图上的节点选人；双击头像看完整人物介绍。</div></div>':''}
       <div class="target-selector-header">
         <div class="target-selector-title">${a.roleMode==='teacher'?'选择讲师与学员':'选择目标人物'}</div>
         <div class="target-selector-count">${a.roleMode==='teacher'
@@ -4437,59 +4479,7 @@ function buildActionCard(a, idx){
         return cold.length ? `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:#8fb9d4">❄ 标记的人还停在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。</div>` : '';
       })()}
       ${a.id==='reorg'?`<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:var(--muted)">🏛 调整范围：总部 CEO / CFO 的汇报线不在你的权限内；区域总经理已经直接向你汇报，无需调整。</div>`:''}
-      <div class="targets">${(()=>{ 
-        /* v62：不再预演"这一下能推多少"。选人时只给观察得到的东西：
-           他现在的状态、分数、你访谈出来的偏好方向（▲/▼，不给倍数）。 */
-        return Object.entries(state.people).filter(([id])=>id!=='pm' && !(a.id==='reorg'&&['ceo','cfo','region'].includes(id))).map(([id,p])=>{
-        const soft = state.softened[id] ? '<span title="扩散圈" style="color:var(--success);font-weight:700">⚡</span>' : '';
-        const bridge = isBridge(id) ? '<span title="桥梁节点" style="color:var(--primary)">🌉</span>' : '';
-        /* v62：访谈解锁的是"他吃哪一套"这个判断，不是倍数。
-           只标方向（▲ 吃这套 / ▼ 反感这套），具体折扣留给执行后的结果页。 */
-        let prefMark='';
-        if(knowsSecret(id)){
-          const mul=preferenceMultiplier(id, a.type);
-          if(mul>=1.15) prefMark=`<span style="color:var(--success);font-weight:700" title="他吃「${a.type}」这一套：同类动作对他更有效">▲${a.type}</span>`;
-          else if(mul<=0.85) prefMark=`<span style="color:var(--danger);font-weight:700" title="他反感「${a.type}」这一套：同类动作对他效果打折">▼${a.type}</span>`;
-        }
-        /* v72：连「⚠️ 这个人现在不能表彰」也撤掉了——它是同一个判断的另一半。
-           误用表彰仍然有代价，但代价由执行后的结果页来教，不在点之前先告诉你答案。 */
-        // v39：内部培训——讲师位/学员位
-        let roleMark='';
-        let roleDim=false;
-        if(a.roleMode==='teacher'){
-          const sel=state.selectedTargets.indexOf(id);
-          if(sel===0) roleMark='<span title="讲师">🎓</span>';
-          else if(sel>0) roleMark='<span title="学员">👤</span>';
-          if(state.selectedTargets.length===0) roleDim = (p.status!==4);
-          else roleDim = (p.status===4);
-        }
-        /* v72：选人区不再预判「这个动作对他合不合适」。
-           v48 起每个人名后面挂着「正当时 / 时机偏早 / 时机偏晚」，等于把这一局最该练的判断
-           直接印在按钮上——学生照着标签点，练不到「先看他在哪一步，再挑工具」。
-           现在选人时只给观察得到的东西：他现在哪一档、多少分、你谈出来的偏好方向。
-           对路与否、能推多少，执行后在结果页逐人交代。 */
-        const riskStyle = roleDim ? `style="opacity:${roleDim?0.45:1}"` : '';
-        // Progress bar: score vs next threshold
-        const stubborn = ['union','ops','engineer'];
-        // v48：三档——初步理解(0-64) / 有限认同(65-84) / 完全配合(85+)
-        const thresholds = stubborn.includes(id) ? [55,90,100] : [50,85,100];
-        const nextThresh = thresholds.find(t => p.score < t) || 100;
-        const prevThresh = thresholds[thresholds.indexOf(nextThresh)-1] || 0;
-        const barPct = nextThresh > prevThresh ? Math.round((p.score - prevThresh) / (nextThresh - prevThresh) * 100) : 100;
-        const barColor = p.status===4 ? 'var(--success)' : p.score >= nextThresh*0.8 ? '#f59e0b' : 'var(--primary)';
-        const scoreLabel = `${p.score}分`;
-        const blocks = Math.round(barPct/20); // 0-5 filled blocks out of 5
-        const barBlocks = '█'.repeat(blocks) + '░'.repeat(5-blocks);
-        return `<button class="target ${state.selectedTargets.includes(id)?'on':''}" data-id="${id}" ${riskStyle} onclick="event.stopPropagation();toggleTarget('${id}')">
-          <span>${state.selectedTargets.includes(id)?'✓':''} ${GLYPHS[p.status]} ${p.name} ${roleMark}${soft}${bridge}${prefMark}${p.status<2?'<span class="cold-mark" title="还在「初步理解」：这一轮不管他，每回合会自己往回掉">❄</span>':''}</span>
-          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:400;letter-spacing:0">
-            <span style="color:${barColor};letter-spacing:-1px;font-size:10px">${barBlocks}</span>
-            <span style="color:var(--text);font-weight:600">${scoreLabel}</span>
-            ${(state.selectedAction===idx && a.need && !a.roleMode && !knowsSecret(id))?`<span style="color:var(--muted);font-weight:700" title="没打探过：你不知道他会怎么反应">?</span>`:''}
-          </span>
-        </button>`;
-        }).join('');
-      })()}</div></div>` : '';
+      </div>` : '';
 
     const reasonChips = [];
     if(credBad) reasonChips.push('<span class="chip warn reason-chip">信誉 '+state.credibility+'/'+a.reqCred+' · 压力 +'+Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))+'</span>');
@@ -5664,10 +5654,6 @@ function focusSelectedCard(){
 function refreshAfterTargetChange(){
   const a=(state.selectedAction!=null)?ACTIONS[state.selectedAction]:null;
   const tsEl=document.querySelector('.target-selector');
-  const tsRoot=document.querySelector('.target-selector');
-  (tsRoot?tsRoot.querySelectorAll('.target'):[]).forEach(b=>{
-    b.classList.toggle('on', state.selectedTargets.includes(b.dataset.id));
-  });
   if(tsEl && a){
     const cnt=tsEl.querySelector('.target-selector-count');
     if(cnt){
@@ -6965,6 +6951,31 @@ window.addEventListener('resize', ()=>{ try{ mountDecisionMap(); }catch(_){} });
 /* v24：底部抽屉资料窗——单击节点从屏幕底边滑出完整档案（桌面手机同一形态）。
    三种关闭：点遮罩、点 ✕、抓着顶部横条向下滑。抽屉 fixed 在底部，滚动页面不用重定位。 */
 let _nodePopEl=null,_nodePopBk=null;
+
+/* v35：双击节点的全屏人物介绍——复用 renderDetail，不换数据源 */
+let _fullPfEl=null;
+function openFullProfile(id){
+  if(!state.people[id]) return;
+  if(!_fullPfEl){
+    _fullPfEl=document.createElement('div');
+    _fullPfEl.id='fullProfile';
+    _fullPfEl.className='full-profile';
+    _fullPfEl.setAttribute('role','dialog');
+    _fullPfEl.innerHTML='<div class="fp-card"><button type="button" class="fp-close" aria-label="关闭">✕</button><div id="fpBody"></div></div>';
+    document.body.appendChild(_fullPfEl);
+    _fullPfEl.querySelector('.fp-close').addEventListener('click',closeFullProfile);
+    _fullPfEl.addEventListener('click',(e)=>{ if(!e.target.closest('.fp-card')) closeFullProfile(); });
+    document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeFullProfile(); });
+  }
+  renderDetail(id,'fpBody');
+  _fullPfEl.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeFullProfile(){
+  if(_fullPfEl) _fullPfEl.classList.remove('open');
+  document.body.style.overflow='';
+}
+
 function showNodePop(id){
   if(!state.people[id]) return;
   if(!_nodePopEl){
