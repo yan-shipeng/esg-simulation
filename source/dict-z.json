@@ -620,5 +620,10 @@
  "之前你推石头，之后石头自己滚。": "Before, you push the rock; after, the rock rolls itself.",
  "改汇报关系、动制度能打穿人际说服打不穿的最后一跳，代价是组织压力。": "Changing reporting lines and rules can break through the last barrier that persuasion cannot — at the cost of organizational pressure. ",
  "压力到顶，就会反弹。": "When pressure maxes out, it rebounds.",
- "从\"知道\"走到\"完全配合\"。资源省、回合少、人心稳，才算做到。": "from \"aware\" to \"Full Commitment\". Save resources, save rounds, keep buy-in steady — that is how it is done."
+ "从\"知道\"走到\"完全配合\"。资源省、回合少、人心稳，才算做到。": "from \"aware\" to \"Full Commitment\". Save resources, save rounds, keep buy-in steady — that is how it is done.",
+ "这个动作最多选 ${a} 人，先点掉一个已选的人再换。": "This action allows up to ${a} people. Deselect one first to swap in someone else.",
+ "，已访谈": ", interviewed",
+ "，尚未访谈": ", not interviewed yet",
+ "已访谈": "Interviewed",
+ "尚未访谈": "Not interviewed"
 }

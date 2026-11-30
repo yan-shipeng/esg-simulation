@@ -217,8 +217,6 @@
     .node circle.bg{transition:stroke-width .16s ease,stroke .16s ease,opacity .16s ease}
     .node:hover circle.bg{stroke-width:4}
     .node image{transition:opacity 0.2s}
-    .node.faded image{opacity:0.25}
-    .node.faded circle{opacity:0.25}
     .node.grabbing{cursor:grabbing}
     .node circle.bg{stroke:rgba(255,255,255,.2);stroke-width:2}
     /* 标签描边：避免深色背景节点上人名让不清 */
@@ -239,11 +237,17 @@
 
     .node.selected circle.bg{stroke:var(--primary);stroke-width:4;filter:drop-shadow(0 6px 14px rgba(47,158,95,.35))}
     .node.selected image{filter:none}
-    .node:not(.faded) image{filter:none}
-    .node.faded circle.bg{opacity:0.2}
-    .node.faded image{opacity:0.2}
-    .node.faded text{opacity:0.35}
     .node.influenced circle.bg{filter:drop-shadow(0 0 6px rgba(61,138,58,.6))}
+
+    /* v40(user)：取消选中时的头像淡化；没选中的人保持正常显示，
+       选中目标的人周边出现流动光圈，不遮状态/偏好角标。 */
+    .node .selection-halo{
+      fill:none;stroke:var(--primary);stroke-width:2.6;opacity:0;pointer-events:none;
+      transform-box:fill-box;transform-origin:center;stroke-dasharray:5 9;
+    }
+    .node.targeted .selection-halo{opacity:.95;animation:haloFlow 1.9s linear infinite}
+    .node.targeted .selection-halo.halo-2{stroke:var(--success);stroke-width:1.8;animation-delay:.95s}
+    @keyframes haloFlow{0%{stroke-dashoffset:0;opacity:.95}100%{stroke-dashoffset:-28;opacity:.25}}
 
     /* 派系颜色：为节点边框添加派系颜色指示 */
     .node.faction-hq circle.bg{stroke-width:2.5;stroke:#2f9e5f}
@@ -4231,16 +4235,27 @@ function drawNetwork(svgId, forceView){
     /* v90：已经离场的人不再画在图上——位置空着，人没了 */
     if(p.removed) return;
     const nodeG=document.createElementNS('http://www.w3.org/2000/svg','g');
-    const isFocused=state.focusedNode===id||state.selectedTargets.includes(id);
-    const isFaded=state.selectedAction!==null && state.selectedTargets.length===0 && !isFocused;
+    const isTargeted=state.selectedTargets.includes(id);
+    const isFocused=state.focusedNode===id||isTargeted;
     const isDim = view==='informal' && id!=='pm' && !informalNodes.has(id);
     const isInfluenced=!!state.softened[id];
     const factionClass = p.faction==='总部'?'faction-hq':p.faction==='当地'?'faction-local':p.faction==='外部'?'faction-external':'';
-    nodeG.setAttribute('class',`node s${p.status} ${factionClass} ${isFocused?'selected':''} ${isFaded?'faded':''} ${isInfluenced?'influenced':''} ${isDim?'dim':''}`);
+    nodeG.setAttribute('class',`node s${p.status} ${factionClass} ${isFocused?'selected':''} ${isTargeted?'targeted':''} ${isInfluenced?'influenced':''} ${isDim?'dim':''}`);
     nodeG.setAttribute('data-id',id);
     nodeG.setAttribute('tabindex','0');
     nodeG.setAttribute('role','button');
-    nodeG.setAttribute('aria-label',`${p.name}：${statusLabelFor(id,p.status)}${isBridge(id)?'，桥梁节点':''}${isInfluenced?'，处于扩散圈':''}`);
+    nodeG.setAttribute('aria-label',`${p.name}：${statusLabelFor(id,p.status)}${isBridge(id)?'，桥梁节点':''}${isInfluenced?'，处于扩散圈':''}${id==='pm'?'':(knowsSecret(id)?'，已访谈':'，尚未访谈')}`);
+
+    /* v40(user)：选中目标才画流动光圈；两圈虚线反向流动，不遮状态/偏好角标。 */
+    if(isTargeted){
+      [30,34].forEach((rr,i)=>{
+        const halo=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        halo.setAttribute('class','selection-halo'+(i?' halo-2':''));
+        halo.setAttribute('cx',p.x); halo.setAttribute('cy',YF(p.y));
+        halo.setAttribute('r',(rr*NSCALE).toFixed(1));
+        nodeG.appendChild(halo);
+      });
+    }
 
     const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
     circle.setAttribute('class','bg');
@@ -4279,16 +4294,9 @@ function drawNetwork(svgId, forceView){
       img.setAttribute('clip-path','url(#clip-'+svgId+'-'+id+')');
       img.setAttribute('preserveAspectRatio','xMidYMid slice');
       img.setAttribute('pointer-events','none');
-      // Always apply grayscale to avatars, but make unselected ones very faint
-      if(isFocused){
-        // Selected: full color and opacity
-        img.setAttribute('opacity','1');
-        img.setAttribute('filter','grayscale(0)');
-      } else {
-        // Unselected: very faint and grayscale
-        img.setAttribute('opacity','0.15');
-        img.setAttribute('filter','grayscale(1)');
-      }
+      /* v40(user)：头像一律正常显示，不再按是否选中淡化或灰度化。 */
+      img.setAttribute('opacity','1');
+      img.setAttribute('filter','grayscale(0)');
       nodeG.appendChild(img);
       }
     } else {
@@ -4337,6 +4345,29 @@ function drawNetwork(svgId, forceView){
       stubbornText.textContent='🔒';
       nodeG.appendChild(stubbornBadge);
       nodeG.appendChild(stubbornText);
+    }
+
+    /* v40(user)：访谈状态明确标识——右上角 ? = 还没访谈，✓ = 已经访谈。
+       位置与右下状态环、左下偏好角标、左上固执🔒完全错开。 */
+    if(id!=='pm'){
+      const _seen=knowsSecret(id);
+      const _ix=p.x+17*NSCALE, _iy=YF(p.y)-17*NSCALE;
+      const ivBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ivBadge.setAttribute('class','interview-badge');
+      ivBadge.setAttribute('cx',_ix); ivBadge.setAttribute('cy',_iy);
+      ivBadge.setAttribute('r',(7.5*NSCALE).toFixed(1));
+      ivBadge.setAttribute('fill',_seen?'#2f9e5f':'#d97706');
+      ivBadge.setAttribute('stroke','#fff'); ivBadge.setAttribute('stroke-width',(1.5*NSCALE).toFixed(1));
+      ivBadge.setAttribute('pointer-events','none');
+      const ivGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
+      ivGlyph.setAttribute('class','interview-glyph');
+      ivGlyph.setAttribute('x',_ix); ivGlyph.setAttribute('y',_iy);
+      ivGlyph.setAttribute('text-anchor','middle'); ivGlyph.setAttribute('dominant-baseline','central');
+      ivGlyph.setAttribute('font-size',(9*NSCALE).toFixed(1)); ivGlyph.setAttribute('font-weight','800');
+      ivGlyph.setAttribute('fill','#fff'); ivGlyph.setAttribute('pointer-events','none');
+      ivGlyph.textContent=_seen?'✓':'?';
+      nodeG.appendChild(ivBadge);
+      nodeG.appendChild(ivGlyph);
     }
 
     /* v39(user)：选中动作后，打探过的人头像上标出对「这类动作」的偏好方向：
@@ -5818,17 +5849,34 @@ function refreshAfterTargetChange(){
       const p=state.people[id];
       const g=svg.querySelector(`g.node[data-id="${id}"]`);
       if(!g||!p||p.removed) return;
-      const isFocused=state.focusedNode===id||state.selectedTargets.includes(id);
-      const isFaded=state.selectedAction!==null && state.selectedTargets.length===0 && !isFocused;
+      const isTargeted=state.selectedTargets.includes(id);
+      const isFocused=state.focusedNode===id||isTargeted;
       const isInfluenced=!!state.softened[id];
       const old=g.getAttribute('class')||'';
-      const cls=old.replace(/\s*(selected|faded|influenced)\s*/g,' ').trim()
-        +(isFocused?' selected':'')+(isFaded?' faded':'')+(isInfluenced?' influenced':'');
+      const cls=old.replace(/\s*(selected|faded|targeted|influenced)\s*/g,' ').trim()
+        +(isFocused?' selected':'')+(isTargeted?' targeted':'')+(isInfluenced?' influenced':'');
       g.setAttribute('class',cls);
       const img=g.querySelector('image');
       if(img){
-        img.setAttribute('opacity', isFocused?'1':'0.15');
-        img.setAttribute('filter', isFocused?'grayscale(0)':'grayscale(1)');
+        img.setAttribute('opacity','1');
+        img.setAttribute('filter','grayscale(0)');
+      }
+      /* v40(user)：增量刷新时同步流动光圈，不重绘整张图。 */
+      const halos=g.querySelectorAll('.selection-halo');
+      if(isTargeted && halos.length===0){
+        const bg=g.querySelector('circle.bg');
+        const cx=bg?bg.getAttribute('cx'):String(p.x);
+        const cy=bg?bg.getAttribute('cy'):String(p.y);
+        const scale=bg?(Number(bg.getAttribute('r'))/26):1;
+        [30,34].forEach((rr,i)=>{
+          const h=document.createElementNS('http://www.w3.org/2000/svg','circle');
+          h.setAttribute('class','selection-halo'+(i?' halo-2':''));
+          h.setAttribute('cx',cx); h.setAttribute('cy',cy);
+          h.setAttribute('r',(rr*scale).toFixed(1));
+          if(bg) g.insertBefore(h,bg); else g.appendChild(h);
+        });
+      } else if(!isTargeted && halos.length){
+        halos.forEach(h=>h.remove());
       }
     });
     svg.querySelectorAll('line[data-edge]').forEach(l=>{
@@ -5883,7 +5931,13 @@ function toggleTarget(id){
   if(a.id==='honor' && p.status===0){
     if(!confirm(`⚠️ ${p.name} 尚未形成任何实际进展，公开表彰不仅会失当，还可能激起反感。确定仍然选择？`)) return;
   }
-  if(arr.length<tMax(a)) arr.push(id);
+  /* v40(user)：选满之后禁止再点新人，也不把焦点挪过去（否则图上会像又多亮了一个）。
+     想换人必须先点掉一个已选目标。 */
+  if(arr.length>=tMax(a)){
+    state.targetHint=`这个动作最多选 ${tMax(a)} 人，先点掉一个已选的人再换。`;
+    refreshAfterTargetChange(); return;
+  }
+  arr.push(id);
   /* v64：右侧「人物介绍」跟着你点的人走——选谁就看谁，不用再回网络图上找 */
   state.focusedNode = id;
   refreshAfterTargetChange();
