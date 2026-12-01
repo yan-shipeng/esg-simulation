@@ -2539,7 +2539,7 @@ const PEOPLE={
     hidden_goal:'兑现对董事会和投资者的 ESG 承诺，避免漂绿丑闻',
     /* v55(user)：CEO 不再提供背书（背书已改外部专家），去掉「政治」偏好；
        他关心试点成效和董事会承诺，对沟通话术兴趣不大。 */
-    prefs:{'试点':0.25,'政治':0.00,'对话':-0.15,'沟通':-0.10}},
+    prefs:{'验证':0.25,'沟通':-0.15}},
   pm:{name:'你',ladder:0.5,role:'ESG 转型负责人',desc:'受董事会委托，在当地组织推动 ESG 新战略落地，是整个转型的执行者。',score:100,status:4,x:140,y:75,ties:['ceo','region'],hidden_ties:[],
     hidden_goal:'在总部要求与当地合法性之间找到平衡',
     prefs:{}},
@@ -2547,37 +2547,37 @@ const PEOPLE={
     hidden_goal:'控制合规改造成本，确保 ESG 投入有可量化的回报',
     /* v55(user)：CFO 不受你的制度管辖，去掉「规则」偏好；
        他只认算得清的试点回报，对沟通话术和劝说都抵触。 */
-    prefs:{'规则':0.00,'试点':0.20,'沟通':-0.20,'对话':-0.10}},
+    prefs:{'验证':0.20,'沟通':-0.15}},
   region:{name:'当地区域总经理',ladder:1,role:'区域桥梁人物',desc:'连接总部与当地组织，直接管辖厂长和运营主管。',faction:'当地',score:16,status:0,x:240,y:30,ties:['pm','plant','ops'],hidden_ties:[],
     hidden_goal:'维持当地团队稳定，避免合规改造冲击交付与客户关系',
-    prefs:{'对话':0.25,'培训':0.15,'规则':-0.15}},
+    prefs:{'沟通':0.25,'赋能':0.15,'制度':-0.15}},
   plant:{name:'当地厂长',ladder:2,role:'生产运营部主管',desc:'生产运营部主管，管现场排产、能耗与执行节奏。',faction:'当地',score:10,status:0,x:140,y:165,ties:['region','engineer','union'],hidden_ties:[],
     hidden_goal:'担心减排改造影响产线稳定，保护现场工艺和工人信任',
-    prefs:{'培训':0.25,'试点':0.20,'规则':-0.20}},
+    prefs:{'赋能':0.25,'验证':0.20,'制度':-0.20}},
   hr:{name:'当地HR总监',ladder:3,role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',score:14,status:0,x:340,y:120,ties:['ops'],hidden_ties:['engineer','union'],
     hidden_goal:'防止关键人才流失，避免 ESG 指标变成员工的额外负担',
-    prefs:{'对话':0.20,'培训':0.20,'沟通':0.15}},
+    prefs:{'沟通':0.20,'赋能':0.20}},
   sales:{name:'当地销售主管',ladder:3,role:'销售客户部主管',desc:'销售客户部主管，管客户关系——欧洲客户开始索要 ESG 数据，向运营主管汇报。',faction:'当地',score:11,status:0,x:240,y:210,ties:['ops','customer'],hidden_ties:[],
     hidden_goal:'满足客户尽调与碳数据要求，避免订单流失',
-    prefs:{'沟通':0.20,'对话':0.15,'规则':-0.20}},
+    prefs:{'沟通':0.20,'制度':-0.20}},
   ops:{name:'当地运营主管',ladder:2,role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',score:8,status:0,x:240,y:120,ties:['region','hr','sales'],hidden_ties:[],
     hidden_goal:'保护现有流程权力，不愿为数据收集打乱运营节奏',
-    prefs:{'试点':0.25,'培训':0.15,'规则':-0.15,'沟通':-0.10}},
+    prefs:{'验证':0.25,'赋能':0.15,'制度':-0.15,'沟通':-0.10}},
   engineer:{name:'当地生产工程师',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺、能耗与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ties:['plant','union'],hidden_ties:[],
     hidden_goal:'担心环保改造削弱自己的技术话语权，维持老团队利益',
-    prefs:{'规则':-0.25,'对话':0.20,'培训':0.20}},
+    prefs:{'制度':-0.25,'沟通':0.20,'赋能':0.20}},
   union:{name:'当地工会主席',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ties:['plant','engineer'],hidden_ties:['gov','hr'],
     hidden_goal:'防止「减排」变成裁员借口，保护薪酬和工作条件',
-    prefs:{'规则':-0.25,'培训':0.25,'沟通':0.15}},
+    prefs:{'制度':-0.25,'赋能':0.25,'沟通':0.15}},
   gov:{name:'当地骨干工人',ladder:4,role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['engineer'],hidden_ties:['union'],
     hidden_goal:'担心绿色改造带来岗位调整，确保工资福利不下降',
-    prefs:{'培训':0.25,'对话':0.20,'规则':-0.25}},
+    prefs:{'赋能':0.25,'沟通':0.20,'制度':-0.25}},
   customer:{name:'大客户销售',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，对接欧洲大客户——对方要求供应链碳足迹披露。',faction:'当地',score:12,status:0,x:340,y:210,ties:['sales','finance'],hidden_ties:['ceo'],
     hidden_goal:'确保通过客户 ESG 尽调，维持订单稳定',
-    prefs:{'试点':0.25,'规则':0.15,'沟通':0.10}},
+    prefs:{'验证':0.25,'制度':0.15,'沟通':0.10}},
   finance:{name:'当地数据分析师',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，负责碳数据、CSRD 披露口径与合规风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ties:['sales','customer'],hidden_ties:['cfo'],
     hidden_goal:'确保披露数据真实可审计，避免漂绿法律责任',
-    prefs:{'规则':0.20,'政治':0.15,'沟通':-0.10}}
+    prefs:{'制度':0.20,'验证':0.15,'沟通':-0.10}}
 };
 
 /* 状态字形（双编码核心，v47 四档）：初步理解◯ → 有限认同◕ → 完全配合● */
@@ -2806,7 +2806,7 @@ const ACTIONS=[
      原来 2 资源推全场 12 人，是全场最划算的一键推人——不用挑人，把「挑对人、用对工具」抹掉了。
      改成锁定一人后，它回到本位：你亲自做给一个人看，用行动给他建立可信度。
      「定向」在游戏里已是 direct 动作的技术叫法，为避免混淆，取名「定点」。 */
-  {id:'exemplify',label:'定点示范',weeks:2,cooldown:4,need:1,min:1,type:'示范',reqCred:2,disrupt:0,adkar:'DE',
+  {id:'exemplify',label:'定点示范',weeks:2,cooldown:4,need:1,min:1,type:'验证',reqCred:2,disrupt:0,adkar:'DE',
     /* v54(user)：① 连着对同一人示范不再扣可信度——原来第 2 次从 10 分掉到 3 分还扣 1 信誉，
        惩罚太重，学生宁可不用这张卡。改成软递减（每次 ×0.75，有下限），想再用还能用，只是边际变薄。
        ② 定位「两头强」：0-2 档做启动器，50+ 档靠过线专精把人推过线。 */
@@ -2819,7 +2819,7 @@ const ACTIONS=[
       state.demoCount[id] = (state.demoCount[id]||0) + 1;
       const n = state.demoCount[id];
       const soft = n>=2 ? Math.max(0.45, 0.75-(n-2)*0.15) : 1;
-      const r = affectTargets(ids, Math.round(10*soft), `你做给${p.name}看：说到做到的样子，他自己看得见。`, true, '示范');
+      const r = affectTargets(ids, Math.round(10*soft), `你做给${p.name}看：说到做到的样子，他自己看得见。`, true, '验证');
       if(n>=2){
         r.details.unshift(`📉 对${p.name}已是第 ${n} 次示范：他还记得上一次，这次的分量薄了（×${soft.toFixed(2)}），但不会倒扣可信度。换个还没看过的人，或等他过了 50 分再来补最后一跳，更划算。`);
       } else {
@@ -2827,13 +2827,13 @@ const ACTIONS=[
       }
       return r;
     }},
-  {id:'ceo-endorse',label:'专家背书',weeks:2,cooldown:5,need:0,type:'政治',reqCred:2,disrupt:1,adkar:'DE',desc:'请一位外部专家公开认可这次变革。首次背书信号清晰，等于给了一条独立第三方证据——连懂行的人都这么说。反复请同一个人站台会耗尽信用，组织会议论「是不是自己没主意，总要外人来说话」。',cooldownReason:'同一个专家反复背书会失效。第二次大家还在听，第三次就变成「又是他」，信号反而被稀释。',run(ids){
+  {id:'ceo-endorse',label:'专家背书',weeks:2,cooldown:5,need:0,type:'验证',reqCred:2,disrupt:1,adkar:'DE',desc:'请一位外部专家公开认可这次变革。首次背书信号清晰，等于给了一条独立第三方证据——连懂行的人都这么说。反复请同一个人站台会耗尽信用，组织会议论「是不是自己没主意，总要外人来说话」。',cooldownReason:'同一个专家反复背书会失效。第二次大家还在听，第三次就变成「又是他」，信号反而被稀释。',run(ids){
     const useN = state.actionUseCount[this.id] || 1; // 本次包含在内
     // 第二次及以后使用——专家信用耗尽
     if(useN >= 2){
       state.credibility = Math.max(0, state.credibility - 2);
       state.pressure = Math.min(10, state.pressure + 1);
-      const r = affectAll(2, '你再次请专家站台，但这一次信号强度明显衰减。', '政治');
+      const r = affectAll(2, '你再次请专家站台，但这一次信号强度明显衰减。', '验证');
       r.details.unshift(
         `⚠️ 信用透支：这已是你第 ${useN} 次请同一位专家背书，组织开始议论「是不是自己没主意，总要外人来说话」。`,
         '可信度 -2，压力 +1。'
@@ -2844,7 +2844,7 @@ const ACTIONS=[
        v58：背书是全体动作，按原则不溢出；但专家的话是私下的谈资，
        所以给还没动的人补一层「听说过这件事有第三方认可」的被动信号（不影响推力计算，
        只在结果页说明，免得学生以为背书白搭）。 */
-    const r = affectAll(7,'外部专家公开认可了这次变革，信号清晰。','政治');
+    const r = affectAll(7,'外部专家公开认可了这次变革，信号清晰。','验证');
     r.details.push('📣 背书是全体动作，不沿关系网扩散；但它改变了大家私下聊天时的口气——后面再找人谈，开场没那么难。');
     return r;
   }},
@@ -2854,7 +2854,7 @@ const ACTIONS=[
      不是因为学生聪明，是因为设计上有一张卡把「调研」和「说服」混成了同一次谈话。
      拆开之后：打探只给信息（1 分），劝说只给推力（不吃偏好）。
      打探的价值不再是「解锁劝说」，而是「让你发现这个人该用哪把工具」。 */
-  {id:'recon',label:'ESG 访谈',weeks:1,cooldown:1,need:4,min:1,costFn:k=>(k<=1?0:(k===2?1:(k===3?2:4))),type:'对话',reqCred:3,disrupt:0,adkar:'AW',
+  {id:'recon',label:'ESG 访谈',weeks:1,cooldown:1,need:4,min:1,costFn:k=>(k<=1?0:(k===2?1:(k===3?2:4))),type:'沟通',reqCred:3,disrupt:0,adkar:'AW',
    desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。每轮第一个访谈对象免费，一次最多谈 4 个：2 人耗 1 份资源，3 人耗 2 份，4 人耗 4 份——多谈省回合，但总花费非线性上涨。无论谈几个，每个人的动作偏好、当前档位、隐藏目标和台面下的关系都一次看清。它几乎不推人：一次只值 1 分。被同一场约谈卷进来的人，彼此也会熟络一分。',
    cooldownReason:'摸底可以频繁做，但连着找同一个人问，他会觉得你只调研不表态。',
    run(ids){
@@ -2895,7 +2895,7 @@ const ACTIONS=[
      }
      return r;
    }},
-  {id:'persuade',label:'私下劝说',weeks:2,cooldown:3,need:1,min:1,type:'对话',reqCred:3,disrupt:0,adkar:'AW',
+  {id:'persuade',label:'私下劝说',weeks:2,cooldown:3,need:1,min:1,type:'沟通',reqCred:3,disrupt:0,adkar:'AW',
     /* v54(user)：① 连劝第 3 次不再扣可信度、不再先倒扣 4 分——原来净收益是 0 还倒赔信誉，
        学生学到的是「别碰」。改成软递减，能劝但边际变薄。
        ② 文案说清它其实是「广撒网」：代码里 spill=true，一次劝说会顺着关系网带动身边人。
@@ -2943,7 +2943,7 @@ const ACTIONS=[
     }},
   /* v56(user)：外部培训＝小班专属。人越少越贴身教，收益越陡；人一多就摊薄成走过场。
      1 人 16 分 ×focus1.55 ≈ 25，2 人 ×1.15、3 人 ×1.00，明显递减。 */
-  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'培训',reqCred:5,disrupt:1,adkar:'KN',
+  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'赋能',reqCred:5,disrupt:1,adkar:'KN',
    desc:'请外面的人来教，帮想做但不会做的人掌握实际技能。人越少，教得越贴身——只带一个人能手把手带着做，人一多就变成走过场的公开课。最多带三个，但带满三个时每个人都只学到个大概。',
    cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',
    run(ids){
@@ -2968,7 +2968,7 @@ const ACTIONS=[
        : `📚 外部培训：只带 ${n} 人，人均推力 ${per}。${_tail}`);
      return r;
    }},
-  {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:2,type:'培训',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
+  {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:2,type:'赋能',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
    desc:'让一个已经走通的人去带一到三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。到了中后期，已经有一批人走通，这堂课就成了把「有限认同」推成「完全配合」的主力工具。先点讲师（必须完全配合），再点一到三位学员。',
    cooldownReason:'内部讲师也要上自己的班，连续开课会拖垮他的本职。',
    run(ids){
@@ -3001,7 +3001,7 @@ const ACTIONS=[
           这里只登记，由动作末尾统一按人合并、取最强一份，
           免得同一个人被三位学员各带一次。 */
        const gained=seedTrust(tId,sid,14);
-       spreadSources.push({id:sid, amount:Math.round(15*mulUsed), conc:spillConcentration(students.length), type:'培训'});
+       spreadSources.push({id:sid, amount:Math.round(15*mulUsed), conc:spillConcentration(students.length), type:'赋能'});
        if(gained>0) details.push(`🤝 ${t.name} ↔ ${q.name} 信任 +${gained}——一起备课、答疑，比任何动作都长得快。`);
      });
      /* v56：讲师本人也受益 +4（讲过的话自己更得做到），占用生产时间压力 +1 */
@@ -3021,7 +3021,7 @@ const ACTIONS=[
      一旦场上有 2+ 完全配合的人，大课就变成泛泛而谈——听众听过太多遍，收益反而下滑，
      并明确提示改用小班（外部/内部培训）。 */
 
-  {id:'public-lecture',label:'公开课堂',weeks:2,cooldown:5,need:0,type:'培训',reqCred:5,disrupt:0,adkar:'KN',
+  {id:'public-lecture',label:'公开课堂',weeks:2,cooldown:5,need:0,type:'赋能',reqCred:5,disrupt:0,adkar:'KN',
    desc:'把全员请进一间教室，把方向和方法一次讲清，现场问答。它是早期工具：组织还没人走通时，一堂课能把方向讲透、给所有人垫一脚。但它有天花板——一旦场上有两三个人真做成，再开大课就成了泛泛而谈，听众心里想的是「我要听他怎么做的，不是再听一遍为什么」。那时候该换成小班和外部/内部培训。',
    cooldownReason:'公开课要备课，人气也要攒。连着办，第二堂课就开始有人「刚好有事」。',
    run(ids){
@@ -3043,7 +3043,7 @@ const ACTIONS=[
     r.details.unshift(`⚠️ 大课贬值：已经有 ${conv} 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。`);
     return r;
    }},
-  {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,min:1,type:'试点',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。试点是小组动作里最会传的一件事——做成的东西摆在那儿，看见的人自己就会说。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ /* v44(user)：base 16→12，保留 spill——削的是推力，不是社会网络的教学效应 */
+  {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,min:1,type:'验证',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。试点是小组动作里最会传的一件事——做成的东西摆在那儿，看见的人自己就会说。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ /* v44(user)：base 16→12，保留 spill——削的是推力，不是社会网络的教学效应 */
    return affectTargets(ids,Math.round(12*focusMul(ids.length)),'试点成功了，示范效应开始显现。',true,'试点'); }},
   /* v83：新增「成功案例分享」。
      验证段原来只有两件事：自己先做（示范）、小范围跑通（试点）——都是「造」证据，
@@ -3051,7 +3051,7 @@ const ACTIONS=[
      不用请人、不用停活，把已经跑通的那个人怎么做成的讲清楚，讲给情况相似的人听。
      它与通报、表彰的分工：通报是把整体讲给全场（不点名），表彰是给一个人名分，
      案例分享是"谁做成了、怎么做的"讲给 2-3 个还没动的人（点名听众）。 */
-  {id:'showcase',label:'成功案例分享',weeks:2,cooldown:4,need:3,min:2,type:'示范',reqCred:4,disrupt:0,adkar:'AW',
+  {id:'showcase',label:'成功案例分享',weeks:2,cooldown:4,need:3,min:2,type:'验证',reqCred:4,disrupt:0,adkar:'AW',
    desc:'把一个已经跑通的人的做法整理出来，讲给 2-3 个情况相似、还没动的人听。不用请专家、不用停下手上的活——就是把「他是怎么做到的」讲清楚。成色看手里有什么：有人做成，讲的是做法；只有人动心，讲的是想法；一个人都没动，讲的只能是愿景——后两种照样能点，但听众不傻。',
    cooldownReason:'同一个案例讲第三遍就没人信了。要等新的案例，或者换一批听众。',
    run(ids){
@@ -3083,7 +3083,7 @@ const ACTIONS=[
      }
      /* v58(user)：案例分享是小组动作，讲完听众会传出去。
         溢出按人合并（不再让每个听众各带一次），浓度折扣已经在 applySpill 里乘好。 */
-     const r=affectTargets(ids, Math.round(amount*focusMul(ids.length)), story, true, '示范');
+     const r=affectTargets(ids, Math.round(amount*focusMul(ids.length)), story, true, '验证');
      // 听众和某个已经转化的人有私交：熟人讲的案例更可信
      let warm=0;
      ids.forEach(id=>{
@@ -3093,7 +3093,7 @@ const ACTIONS=[
        const bonus=warm*2;
        ids.forEach(id=>{
          const src=convIds.find(c=>isInformalPair(c,id));
-         if(src) applyGain(id, bonus, '示范', 'spread', src);
+         if(src) applyGain(id, bonus, '验证', 'spread', src);
        });
        details.push(`🤝 其中 ${warm} 个人跟案例主角本来就有私交，熟人讲的事更可信（每人再 +${bonus}）。`);
      }
@@ -3104,7 +3104,7 @@ const ACTIONS=[
      r.details=details.concat(r.details||[]);
      return r;
    }},
-  {id:'honor',label:'公开表彰',weeks:2,cooldown:3,need:1,type:'政治',reqCred:7,disrupt:1,adkar:'RE',desc:'公开表彰一个有实际成果的人，同时把他的故事讲给他身边两个还没动的人听。表彰必须有火候：对象还没到「有限认同」就上台，会被当成捧杀，全组织都会质疑你的判断。',cooldownReason:'表彰是稀缺资源，给多了就不值钱。每次都要有分量。',run(ids){
+  {id:'honor',label:'公开表彰',weeks:2,cooldown:3,need:1,type:'赋能',reqCred:7,disrupt:1,adkar:'RE',desc:'公开表彰一个有实际成果的人，同时把他的故事讲给他身边两个还没动的人听。表彰必须有火候：对象还没到「有限认同」就上台，会被当成捧杀，全组织都会质疑你的判断。',cooldownReason:'表彰是稀缺资源，给多了就不值钱。每次都要有分量。',run(ids){
     const p=state.people[ids[0]];
     if(!p) return {story:'没有可表彰的对象。', details:[], noEffect:true};
 
@@ -3145,7 +3145,7 @@ const ACTIONS=[
     }
 
     // 成功：表彰本人 + 故事顺着他的关系网传给两个还没动的人
-    const r = affectTargets(ids, 12, `你公开表彰了${p.name}，他的故事开始在组织里传。`, true, '政治');
+    const r = affectTargets(ids, 12, `你公开表彰了${p.name}，他的故事开始在组织里传。`, true, '赋能');
     const heard=[];
     (p.ties||[]).forEach(t=>{
       if(heard.length>=2) return;
@@ -3166,7 +3166,7 @@ const ACTIONS=[
     }
     return r;
   }},
-  {id:'incentive',label:'重塑激励机制',weeks:3,cooldown:6,need:0,type:'规则',reqCred:8,disrupt:3,adkar:'RE',desc:'把奖惩口径改掉：做了的人拿到好处，不做的人开始有成本。这是后期的重手段——一纸文件推动全体，代价是组织压力明显上升。还没有真实成果垫底时改奖惩，照样推得动，只是会被读成"又要考核我们了"。',cooldownReason:'奖惩口径的改变涉及复杂的人事和财务流程。频繁改变会导致员工困惑，也难以评估每次改变的真实效果。',run(ids){
+  {id:'incentive',label:'重塑激励机制',weeks:3,cooldown:6,need:0,type:'制度',reqCred:8,disrupt:3,adkar:'RE',desc:'把奖惩口径改掉：做了的人拿到好处，不做的人开始有成本。这是后期的重手段——一纸文件推动全体，代价是组织压力明显上升。还没有真实成果垫底时改奖惩，照样推得动，只是会被读成"又要考核我们了"。',cooldownReason:'奖惩口径的改变涉及复杂的人事和财务流程。频繁改变会导致员工困惑，也难以评估每次改变的真实效果。',run(ids){
     const convCount = Object.entries(state.people).filter(([id,p])=>id!=='pm' && p.status===4).length;
     /* v73：撤掉「至少 5 人完全配合」的硬门槛。
        底子不再表现为"点不动"，而是"点了更贵"：没有成果垫底，同一纸文件会被读成又一次考核，
@@ -3192,7 +3192,7 @@ const ACTIONS=[
      与「重塑激励机制」的分工：激励改全体，一纸文件铺到每个人；专项考核只改少数几个人的考核口径，
      口径贴身、反弹也小。type 为「规则」，v91 起规则类天然不吃 50 分锁——它推不动还没开始的人，
      但一旦动起来能一路推到底。代价是压力 +1（disrupt 1，不触发早期高扰动反弹）。 */
-  {id:'kpi',label:'专项考核',weeks:2,cooldown:5,need:3,min:2,type:'规则',reqCred:5,disrupt:1,adkar:'RE',
+  {id:'kpi',label:'专项考核',weeks:2,cooldown:5,need:3,min:2,type:'制度',reqCred:5,disrupt:1,adkar:'RE',
    desc:'给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「重塑激励机制」的分工是——激励改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。',
    cooldownReason:'考核口径不能朝令夕改。这个月考核碳排，下个月又改回产量，下面只会学会不把考核当真。',
    run(ids){
@@ -3208,7 +3208,7 @@ const ACTIONS=[
      );
      return r;
    }},
-  {id:'reorg',label:'调整汇报线',weeks:2,cooldown:6,need:2,min:2,type:'规则',reqCred:6,disrupt:2,adkar:'RE',roleMode:'transfer',
+  {id:'reorg',label:'调整汇报线',weeks:2,cooldown:6,need:2,min:2,type:'制度',reqCred:6,disrupt:2,adkar:'RE',roleMode:'transfer',
    desc:'先点要调整的人，再点他新的上级——换到谁名下，由你决定。组织结构本身就是杠杆：换了汇报对象，信息流向、资源分配和压力传导都会跟着改道。新上级越认同这件事，这条汇报线越值钱。',
    cooldownReason:'动组织结构是大事，一年内反复调整会让人觉得你在乱折腾，反而摧毁可信度。',
    run(ids){
@@ -3273,7 +3273,7 @@ const ACTIONS=[
    }},
   /* v90：制度组的第四张卡——人事权。
      前三张都是「加法」（合法性、激励、结构），这张是唯一的「减法」。 */
-  {id:'replace',label:'撤换人员',weeks:2,cooldown:4,need:1,min:1,max:1,type:'规则',reqCred:5,disrupt:2,adkar:'RE',
+  {id:'replace',label:'撤换人员',weeks:2,cooldown:4,need:1,min:1,max:1,type:'制度',reqCred:5,disrupt:2,adkar:'RE',
    desc:'把人从关键岗位上拿掉。前三张制度卡都是往人身上加东西——加合法性、加激励、加结构；这张是减法：不劝、不压，直接换人。它不会让过线变容易，因为分母永远是 12：你只是少了一个可以转化的人。它唯一的价值，是拆掉一个正在拖累邻居的人。',
    cooldownReason:'人事变动不能连着做。刚换完又换，剩下的人先想的是「什么时候轮到我」，不是「我该做什么」。',
    run(ids){
@@ -3566,20 +3566,12 @@ function isBridge(id){ const p=state.people[id]; return p && p.ties && p.ties.le
 /* v17 修复：
    - 「沟通」和「对话」容易被混淆，视为同义词相互回落
    - 「扩散」作为二度扩散的占位符，不应存在于 prefs——二度扩散调用时应传入原动作类型 */
-const ACTION_TYPE_ALIASES = {
-  '沟通': '对话',  // 沟通类动作使用对话偏好
-  '对话': '沟通'
-};
+/* v108：偏好严格按动作大类别（沟通/验证/赋能/制度）——不再按细类，也没有同义回落。 */
 function preferenceMultiplier(personId, actionType){
   if(!actionType) return 1.0;
   const p=state.people[personId];
   if(!p || !p.prefs) return 1.0;
-  // 优先精确匹配
-  let modifier = p.prefs[actionType];
-  // 再回落到同义词
-  if(typeof modifier !== 'number' && ACTION_TYPE_ALIASES[actionType]){
-    modifier = p.prefs[ACTION_TYPE_ALIASES[actionType]];
-  }
+  const modifier = p.prefs[actionType];
   if(typeof modifier !== 'number') return 1.0;
   return 1.0 + modifier;  // 例如 -0.25 → 0.75
 }
@@ -4138,7 +4130,7 @@ function handleConversions(newlyConverted, details, originActionType){
       const amt=contagionStrength(id,t,1);
       if(amt<=0) return;
       const before=q.status;
-      applyGain(t, amt, originActionType||'示范', 'spread', id);
+      applyGain(t, amt, originActionType, 'spread', id);
       if(q.status>before){
         pushed.push(`${q.name}（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）`);
       }
@@ -4151,7 +4143,7 @@ function handleConversions(newlyConverted, details, originActionType){
     if(partners.length){
       const hit=[];
       partners.forEach(x=>{
-        const r2=applyGain(x,5,originActionType||'示范','spread', id);
+        const r2=applyGain(x,5,originActionType,'spread', id);
         if(r2.newlyConverted && !alreadySpread.has(x)) secondWave.push(x);
         hit.push(state.people[x].name);
       });
@@ -4167,7 +4159,7 @@ function handleConversions(newlyConverted, details, originActionType){
         const q=state.people[t]; if(!q) return;
         if(q.status<3 && !alreadySpread.has(t)){
           // v17：用原动作类型，使偏好系数生效
-          const r = applyGain(t, 4, originActionType || '示范', 'spread', id);
+          const r = applyGain(t, 4, originActionType, 'spread', id);
           if(r.newlyConverted) secondWave.push(t);
         }
       });
@@ -7872,6 +7864,21 @@ function unpackState(o){
   SAVE_SET_FIELDS.forEach(f=>{ const v=o[f]; o[f]=new Set(Array.isArray(v)?v:[]); });
   /* v55：旧存档没有 resistantIds，补一份随机值，避免 isResistant 全失效 */
   if(!Array.isArray(o.resistantIds) || !o.resistantIds.length) o.resistantIds=rollResistantIds();
+  /* v108：偏好严格按大类别——旧存档的细类偏好按映射折算进大类（同类多条取均值） */
+  const FINE2GROUP={'对话':'沟通','沟通':'沟通','试点':'验证','示范':'验证','政治':'验证','培训':'赋能','规则':'制度'};
+  if(o.people) Object.keys(o.people).forEach(pid=>{
+    const p=o.people[pid];
+    if(!p || !p.prefs) return;
+    const keys=Object.keys(p.prefs);
+    if(!keys.some(k=>FINE2GROUP[k])) return;
+    const np={};
+    keys.forEach(k=>{
+      const g=FINE2GROUP[k]||k, v=p.prefs[k];
+      if(typeof v!=='number') return;
+      np[g]=(typeof np[g]==='number')?Math.round((np[g]+v)/2*100)/100:v;
+    });
+    p.prefs=np;
+  });
   return o;
 }
 function saveGame(){
@@ -10652,93 +10659,7 @@ function setupAurora(){
 }
 
 /* ═══ 结局页：环形仪表 + 雷达图 ══════════════════════════════ */
-function drawGauge(cv, total, grade){
-  const ctx = cv.getContext('2d');
-  const w = cv.width, h = cv.height;
-  const cx = w/2, cy = h/2, R = Math.min(w,h)/2 - 10 * DPR;
-  const t0 = performance.now(), dur = REDUCE ? 1 : 1300;
-  function frame(now){
-    const t = Math.min(1, (now - t0)/dur), e = easeOut(t);
-    ctx.clearRect(0,0,w,h);
-    /* 轨道 */
-    ctx.lineWidth = 9 * DPR; ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(255,255,255,.07)';
-    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI*.75, Math.PI*.25); ctx.stroke();
-    /* 分值弧（绿→金） */
-    const frac = Math.max(0, Math.min(1, total/100)) * e;
-    const grad = ctx.createLinearGradient(cx-R, cy, cx+R, cy);
-    grad.addColorStop(0, '#2f9e5f'); grad.addColorStop(1, '#ffd966');
-    ctx.strokeStyle = grad;
-    ctx.shadowColor = 'rgba(111,216,160,.55)'; ctx.shadowBlur = 14 * DPR;
-    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI*.75, -Math.PI*.75 + Math.PI*1.5*frac); ctx.stroke();
-    ctx.shadowBlur = 0;
-    /* 中央数字 + 评级 */
-    ctx.fillStyle = '#eaf6ef';
-    ctx.font = `700 ${Math.round(30*DPR)}px 'Noto Sans SC',sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(Math.round(total * e)), cx, cy - 6*DPR);
-    ctx.fillStyle = grade && 'S' === grade.k ? '#ffd966' : 'rgba(159,232,192,.9)';
-    ctx.font = `600 ${Math.round(13*DPR)}px 'Noto Sans SC',sans-serif`;
-    ctx.fillText(grade ? grade.k : '', cx, cy + 20*DPR);
-    if(t < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
-function drawRadar(cv, dims){
-  const ctx = cv.getContext('2d');
-  const w = cv.width, h = cv.height;
-  const cx = w/2, cy = h/2 + 10*DPR, R = Math.min(w,h)/2 - 26*DPR;
-  const n = dims.length;
-  /* v130：维度名直接标在对应顶点外沿（canvas 不走 DOM 翻译，自带双语） */
-  const EN = (typeof I18N !== 'undefined' && I18N && I18N.lang === 'en');
-  const LABELS = EN
-    ? ['Outcome','Efficiency','Pace','Organization','Milestones']
-    : ['成果','效率','节奏','组织','里程碑'];
-  const t0 = performance.now(), dur = REDUCE ? 1 : 1100;
-  const shape = pts => { ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); };
-  function frame(now){
-    const t = Math.min(1, (now - t0)/dur), e = easeOut(t);
-    ctx.clearRect(0,0,w,h);
-    /* 网格 */
-    for(let ring = 1; ring <= 3; ring++){
-      const rr = R * ring / 3;
-      shape(dims.map((d,i) => {
-        const a = -Math.PI/2 + i * TAU / n;
-        return [cx + Math.cos(a)*rr, cy + Math.sin(a)*rr];
-      }));
-      ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = DPR; ctx.stroke();
-    }
-    /* 轴 + 顶点标签（维度名 + 分值/满分） */
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    dims.forEach((d,i) => {
-      const a = -Math.PI/2 + i * TAU / n;
-      ctx.strokeStyle = 'rgba(255,255,255,.09)';
-      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*R, cy+Math.sin(a)*R); ctx.stroke();
-      /* 维度点 */
-      const px = cx + Math.cos(a)*R*d.frac*e, py = cy + Math.sin(a)*R*d.frac*e;
-      ctx.fillStyle = rgba(CLR.bright, .95);
-      ctx.beginPath(); ctx.arc(px, py, 3*DPR, 0, TAU); ctx.fill();
-      /* 标签贴在外沿 */
-      const lx = cx + Math.cos(a)*(R + 17*DPR), ly = cy + Math.sin(a)*(R + 17*DPR);
-      ctx.font = `600 ${Math.round(10.5*DPR)}px 'Noto Sans SC',sans-serif`;
-      ctx.fillStyle = 'rgba(196,226,238,.92)';
-      ctx.fillText(LABELS[i], lx, ly - 5.5*DPR);
-      ctx.font = `${Math.round(9*DPR)}px 'Noto Sans SC',sans-serif`;
-      ctx.fillStyle = 'rgba(143,178,194,.78)';
-      ctx.fillText(Math.round((d.val||0) * e) + '/' + (d.max || ''), lx, ly + 7.5*DPR);
-    });
-    /* 数据面 */
-    const pts = dims.map((d,i) => {
-      const a = -Math.PI/2 + i * TAU / n;
-      return [cx + Math.cos(a)*R*d.frac*e, cy + Math.sin(a)*R*d.frac*e];
-    });
-    shape(pts);
-    ctx.fillStyle = 'rgba(47,158,95,.22)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(111,216,160,.85)'; ctx.lineWidth = 1.6*DPR; ctx.stroke();
-    if(t < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
+/* v108：drawGauge / drawRadar 已随结局页图表一并移除 */
 function setupEndingFx(){
   if(typeof renderEndingScreen !== 'function') return;
   const _re = renderEndingScreen;
@@ -10748,29 +10669,9 @@ function setupEndingFx(){
       const body = elx('endingBody');
       if(!body || !body.innerHTML) return;
       try{ buildReplay(body); }catch(_){ }
-      if(body.querySelector('.fx-end-charts')) return;
-      const sc = scoreBreakdown();
-      const box = document.createElement('div');
-      box.className = 'log-item fx-end-charts';
-      box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center">' +
-        '<div style="text-align:center"><canvas class="fx-gauge" width="' + Math.round(210*DPR) + '" height="' + Math.round(180*DPR) + '" style="width:210px;height:180px"></canvas>' +
-        '<div class="small muted" style="margin-top:4px">本局总积分 · 满分 100</div></div>' +
-        '<div style="text-align:center"><canvas class="fx-radar" width="' + Math.round(250*DPR) + '" height="' + Math.round(210*DPR) + '" style="width:250px;height:210px"></canvas></div>' +
-      '</div>';
-      const anchor = body.querySelector('.panel.section') || body;
-      anchor.appendChild(box);
-      const dims = [
-        { frac: sc.parts.outcome / 66, val: sc.parts.outcome, max: 66 },
-        { frac: sc.parts.efficiency / 8, val: sc.parts.efficiency, max: 8 },
-        { frac: sc.parts.pacing / 7, val: sc.parts.pacing, max: 7 },
-        { frac: sc.parts.org / 15, val: sc.parts.org, max: 15 },
-        { frac: sc.parts.milestone / 4, val: sc.parts.milestone, max: 4 }
-      ].map(d => ({ frac: Math.max(0, Math.min(1, isFinite(d.frac) ? d.frac : 0)), val: d.val, max: d.max }));
-      requestAnimationFrame(() => {
-        drawRadar(box.querySelector('.fx-radar'), dims);
-        drawGauge(box.querySelector('.fx-gauge'), sc.total, sc.grade);
-        spawnConfetti();
-      });
+      /* v108：结局页末尾的蛛网图和总积分仪表盘已按需求移除，
+         只保留战局回放与结算彩带。 */
+      requestAnimationFrame(() => { try{ spawnConfetti(); }catch(_){ } });
     }catch(_){ }
   };
 }
