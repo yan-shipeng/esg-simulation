@@ -2536,6 +2536,7 @@ const safeStorage = (function(){
 const PEOPLE={
   ceo:{name:'总部CEO',ladder:0,role:'总部最高决策者',desc:'总部最高决策者，决定这个项目的预算与时间表，也决定总部把 ESG 摆在多高的位置。他认不认这件事，会影响资源的松紧。',faction:'总部',score:18,status:0,x:40,y:30,ties:['pm','cfo'],hidden_ties:[],
     hidden_goal:'兑现对董事会和投资者的 ESG 承诺，避免漂绿丑闻',
+    goals:[{t:'兑现对董事会和投资者的 ESG 承诺，避免漂绿丑闻',cat:'验证'},{t:'借 ESG 项目向董事会证明自己有全球视野，争取进入集团核心决策层',cat:'沟通'},{t:'用最小的总部投入撬动当地资源完成改造，把省下的预算留给其他业务',cat:'制度'}],
     /* v55(user)：CEO 不再提供背书（背书已改外部专家），去掉「政治」偏好；
        他关心试点成效和董事会承诺，对沟通话术兴趣不大。 */
     prefs:{'验证':0.25,'沟通':-0.15}},
@@ -2544,38 +2545,49 @@ const PEOPLE={
     prefs:{}},
   cfo:{name:'总部CFO',ladder:1,role:'总部资源把关人',desc:'总部资源把关人，掌管预算、碳关税成本测算与财务口径。',faction:'总部',score:12,status:0,x:40,y:120,ties:['ceo'],hidden_ties:['region'],
     hidden_goal:'控制合规改造成本，确保 ESG 投入有可量化的回报',
+    goals:[{t:'控制合规改造成本，确保 ESG 投入有可量化的回报',cat:'验证'},{t:'借 CBAM 成本测算把碳口径收进财务体系，把控制权延伸到运营端',cat:'制度'},{t:'推动绿色溢价进产品报价，让欧洲客户为合规成本买单',cat:'沟通'}],
     /* v55(user)：CFO 不受你的制度管辖，去掉「规则」偏好；
        他只认算得清的试点回报，对沟通话术和劝说都抵触。 */
     prefs:{'验证':0.20,'沟通':-0.15}},
   region:{name:'当地区域总经理',ladder:1,role:'区域桥梁人物',desc:'连接总部与当地组织，直接管辖厂长和运营主管。',faction:'当地',score:16,status:0,x:240,y:30,ties:['pm','plant','ops'],hidden_ties:[],
     hidden_goal:'维持当地团队稳定，避免合规改造冲击交付与客户关系',
+    goals:[{t:'维持当地团队稳定，避免合规改造冲击交付与客户关系',cat:'制度'},{t:'让总部看到当地团队能漂亮落地 ESG，为区域争取更大授权',cat:'沟通'},{t:'把当地团队打造成集团 ESG 标杆，未来承接更多资源和项目',cat:'赋能'}],
     prefs:{'沟通':0.25,'赋能':0.15,'制度':-0.15}},
   plant:{name:'当地厂长',ladder:2,role:'生产运营部主管',desc:'生产运营部主管，管现场排产、能耗与执行节奏。',faction:'当地',score:10,status:0,x:140,y:165,ties:['region','engineer','union'],hidden_ties:[],
     hidden_goal:'担心减排改造影响产线稳定，保护现场工艺和工人信任',
+    goals:[{t:'担心减排改造影响产线稳定，保护现场工艺和工人信任',cat:'赋能'},{t:'确保欧洲客户验厂一次通过，别在交付节骨眼上出岔子',cat:'验证'},{t:'把 ESG 指标拆进班组考核，让车间自己管起来，别事事找他',cat:'制度'}],
     prefs:{'赋能':0.25,'验证':0.20,'制度':-0.20}},
   hr:{name:'当地HR总监',ladder:3,role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',score:14,status:0,x:340,y:120,ties:['ops'],hidden_ties:['engineer','union'],
     hidden_goal:'防止关键人才流失，避免 ESG 指标变成员工的额外负担',
+    goals:[{t:'防止关键人才流失，避免 ESG 指标变成员工的额外负担',cat:'制度'},{t:'借转型建立可持续人才梯队，让 HR 从管杂事升级为战略伙伴',cat:'赋能'},{t:'确保变革消息都从正式渠道走，别让员工从流言里听说',cat:'沟通'}],
     prefs:{'沟通':0.20,'赋能':0.20}},
   sales:{name:'当地销售主管',ladder:3,role:'销售客户部主管',desc:'销售客户部主管，管客户关系——欧洲客户开始索要 ESG 数据，向运营主管汇报。',faction:'当地',score:11,status:0,x:240,y:210,ties:['ops','customer'],hidden_ties:[],
     hidden_goal:'满足客户尽调与碳数据要求，避免订单流失',
+    goals:[{t:'满足客户尽调与碳数据要求，避免订单流失',cat:'验证'},{t:'把 ESG 做成卖点，从竞争对手手里抢绿色订单',cat:'沟通'},{t:'借尽调压力倒逼总部升级当地产线，提高交付质量',cat:'制度'}],
     prefs:{'沟通':0.20,'制度':-0.20}},
   ops:{name:'当地运营主管',ladder:2,role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',score:8,status:0,x:240,y:120,ties:['region','hr','sales'],hidden_ties:[],
     hidden_goal:'保护现有流程权力，不愿为数据收集打乱运营节奏',
+    goals:[{t:'保护现有流程权力，不愿为数据收集打乱运营节奏',cat:'沟通'},{t:'把碳数据收集嵌进现有报表流程，别给他新增一套系统',cat:'制度'},{t:'把运营数据能力变成新的权力来源，让各部门离不开他',cat:'赋能'}],
     prefs:{'验证':0.25,'赋能':0.15,'制度':-0.15,'沟通':-0.10}},
   engineer:{name:'当地生产工程师',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺、能耗与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ties:['plant','union'],hidden_ties:[],
     hidden_goal:'担心环保改造削弱自己的技术话语权，维持老团队利益',
+    goals:[{t:'担心环保改造削弱自己的技术话语权，维持老团队利益',cat:'赋能'},{t:'主导绿色工艺改造的技术路线，让新方案按他的图纸来',cat:'验证'},{t:'保住跟他多年的老师傅们，别让重组把老团队拆散',cat:'制度'}],
     prefs:{'制度':-0.25,'沟通':0.20,'赋能':0.20}},
   union:{name:'当地工会主席',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ties:['plant','engineer'],hidden_ties:['gov','hr'],
     hidden_goal:'防止「减排」变成裁员借口，保护薪酬和工作条件',
+    goals:[{t:'防止「减排」变成裁员借口，保护薪酬和工作条件',cat:'制度'},{t:'借 ESG 培训为工人争取带薪学习时间和技能证书',cat:'赋能'},{t:'让管理层动指标前必须同工会协商，提高工会在厂里的地位',cat:'沟通'}],
     prefs:{'制度':-0.25,'赋能':0.25,'沟通':0.15}},
   gov:{name:'当地骨干工人',ladder:4,role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['engineer'],hidden_ties:['union'],
     hidden_goal:'担心绿色改造带来岗位调整，确保工资福利不下降',
+    goals:[{t:'担心绿色改造带来岗位调整，确保工资福利不下降',cat:'制度'},{t:'学到新技能，从普工升级为绿色产线的技术骨干',cat:'赋能'},{t:'让班组里的老师傅们服气，别在背后被说「出风头」',cat:'沟通'}],
     prefs:{'赋能':0.25,'沟通':0.20,'制度':-0.25}},
   customer:{name:'大客户销售',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，对接欧洲大客户——对方要求供应链碳足迹披露。',faction:'当地',score:12,status:0,x:340,y:210,ties:['sales','finance'],hidden_ties:['ceo'],
     hidden_goal:'确保通过客户 ESG 尽调，维持订单稳定',
+    goals:[{t:'确保通过客户 ESG 尽调，维持订单稳定',cat:'验证'},{t:'借尽调压力从总部争取更好的价格和交期支持',cat:'沟通'},{t:'把披露工作做成固定模板，别每单都从头折腾',cat:'制度'}],
     prefs:{'验证':0.25,'制度':0.15,'沟通':0.10}},
   finance:{name:'当地数据分析师',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，负责碳数据、CSRD 披露口径与合规风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ties:['sales','customer'],hidden_ties:['cfo'],
     hidden_goal:'确保披露数据真实可审计，避免漂绿法律责任',
+    goals:[{t:'确保披露数据真实可审计，避免漂绿法律责任',cat:'验证'},{t:'借 CSRD 建立数据话语权，让运营部门不敢再随手报数',cat:'制度'},{t:'把碳核算能力升级为集团级碳资产管理，打开晋升通道',cat:'赋能'}],
     prefs:{'制度':0.20,'验证':0.15,'沟通':-0.10}}
 };
 
@@ -2667,6 +2679,18 @@ function randomizePrefs(people){
       if(core.indexOf(g)>=0) return;
       p.prefs[g]=PREF_RANDOM_SET[(Math.random()*PREF_RANDOM_SET.length)|0];
     });
+  });
+}
+/* v111：隐藏目标随机化——每人 3 条目标池，每局开局抽 1 条写入 hidden_goal。
+   抽中的目标带「对症下药」类别（goalCat）：直接推动命中该类时 ×1.15。
+   只写本局克隆的人物，不污染 PEOPLE 底稿；旧存档没有 goalCat，自然无加成。 */
+function assignGoals(people){
+  Object.keys(people).forEach(id=>{
+    const p=people[id];
+    if(!p || id==='pm' || !p.goals || !p.goals.length) return;
+    const g=p.goals[(Math.random()*p.goals.length)|0];
+    p.hidden_goal=g.t;
+    p.goalCat=g.cat;
   });
 }
 function rollResistantIds(){
@@ -3507,6 +3531,7 @@ function initState(){
   st.seedHidden = rollSeedHidden(st.people);
   st.seedHiddenReveal = {};
   randomizePrefs(st.people);
+  assignGoals(st.people);
   return st;
 }
 
@@ -3811,6 +3836,10 @@ function applyGain(personId, rawAmount, actionType, mode, via){
   // 偏好
   const prefMul = preferenceMultiplier(personId, actionType);
   amount = amount * prefMul;
+  /* v111：隐藏目标「对症下药」——直接推动命中本局抽中的目标类别时 ×1.15。
+     只作用于 direct：扩散 / 广覆盖不吃，打探信息换的是「精准」而非全面加成。 */
+  let goalMul = 1;
+  if(mode==='direct' && p.goalCat && actionType && actionType===p.goalCat){ goalMul=1.15; amount=amount*goalMul; }
   // 广覆盖阻力
   if(mode==='broad') amount = amount * broadResistanceFactor(personId);
   // v48：定向动作看档位匹配——同一把锤子，砸在不同阶段的人身上效果不同
@@ -4048,7 +4077,8 @@ function affectTargets(ids, amount, story, spill=false, actionType, spillMul=1){
       if(tag.k==='bad')  return '——'+tag.tip.replace(/。$/,'');
       return '';
     })();
-    details.push(`${p.name}获得直接推动${prefHint}${fitNote}，当前状态为${statusText(p.status)}（${gainText(id, r.amount)}）。`);
+    const goalNote=(p.goalCat && actionType===p.goalCat)?'——这正对他最在意的事（×1.15）':'';
+    details.push(`${p.name}获得直接推动${prefHint}${fitNote}${goalNote}，当前状态为${statusText(p.status)}（${gainText(id, r.amount)}）。`);
     if(r.newlyConverted) newlyConverted.push(id);
   });
   if(spill){
@@ -4470,7 +4500,7 @@ function renderDetail(id, boxId){
     const _deep = (id==='pm') || !!(state.deepReveal && state.deepReveal[id]);
     const goalHtml = p.hidden_goal
       ? (_deep
-          ? `<strong style="color:var(--s3)">💭 隐藏目标：</strong>${p.hidden_goal}`
+          ? `<strong style="color:var(--s3)">💭 隐藏目标：</strong>${p.hidden_goal}${p.goalCat?`<div class="small" style="color:var(--s3);margin-top:2px">🎯 对症下药：「${p.goalCat}」类动作直接推动 +15%</div>`:''}`
           : `<div style="color:var(--muted);margin-bottom:6px">🔒 隐藏目标：还没摸清——做一次「ESG 访谈」就能问出来，谈几个人都行。</div>`)
       : '';
     // pm 没有偏好表，也没有隐藏目标——跳过
