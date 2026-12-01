@@ -322,7 +322,7 @@ function netEntry(svgId){
     panning:false, moved:0, px:0, py:0,
     ptr:{x:-999, y:-999, inside:false},
     vb:null,
-    offsets:{},                        /* 斥力视觉偏移 */
+    offsets:{},                        /* v112：指针斥力已移除，保留字段兼容 */
     pulses:[], waves:[], seeds:{}, floats:[],
     hover:null, lastStatus:{}, lastHist:0, lastSoft:{},
     hasPulse:false, hasWave:false
@@ -772,12 +772,8 @@ function netFrame(now){
 
     netObserve(entry);
 
-    /* 斥力偏移（指针靠近推开节点） */
-    const offs = entry.offsets;
-    Object.keys(offs).forEach(id => {
-      offs[id][0] *= .86; offs[id][1] *= .86;
-      if(Math.abs(offs[id][0]) + Math.abs(offs[id][1]) < .3) delete offs[id];
-    });
+    /* v112：节点是选人目标，指针斥力会让头像「躲鼠标」、点不中——整段移除。
+       只保留 hover 判定（邻域高亮用），不再有位移。 */
     let hoverNode = null;
     if(entry.ptr.inside && !COARSE){
       let best = 42;
@@ -787,23 +783,8 @@ function netFrame(now){
         const d = Math.hypot(s[0] - entry.ptr.x, s[1] - entry.ptr.y);
         if(d < best){ best = d; hoverNode = id; }
       });
-      if(hoverNode){
-        const p = P[hoverNode];
-        const s = netMap(entry, p.x, p.y);
-        const dx = s[0] - entry.ptr.x, dy = s[1] - entry.ptr.y;
-        const d = Math.max(6, Math.hypot(dx, dy));
-        const f = Math.min(10, 90 / d) * .6;
-        offs[hoverNode] = [offs[hoverNode] ? offs[hoverNode][0] : 0, offs[hoverNode] ? offs[hoverNode][1] : 0];
-        offs[hoverNode][0] += (dx / d) * f; offs[hoverNode][1] += (dy / d) * f;
-      }
     }
     entry.hover = hoverNode;
-    /* 斥力视觉同步到 SVG 节点 */
-    $all('.node', entry.svg).forEach(g => {
-      const id = g.getAttribute('data-id');
-      const o = offs[id];
-      g.style.transform = o ? `translate(${o[0].toFixed(1)}px,${o[1].toFixed(1)}px)` : '';
-    });
 
     /* 邻域高亮数据 */
     const nbr = {};
