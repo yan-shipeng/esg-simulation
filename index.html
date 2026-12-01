@@ -5019,6 +5019,14 @@ function buildActionCard(a, idx){
     const toggleIcon=state.selectedAction===idx?'▼':'▶';
 
     const targetsHtml = a.need ? `<div class="target-selector ${state.selectedAction===idx?'show':''}">
+      ${(()=>{ /* v27：多人动作统一价格提醒——固定一行，随已选人数动态更新（v102 红字废除）。
+         v105：移到社会网络图上方，选人的时候一眼看到要花多少资源。 */
+        if(!a.need) return '';
+        const n=(state.selectedTargets||[]).length;
+        const c=actionCost(a, Math.max(n, tMin(a)||1));
+        const short=c>state.resources;
+        return `<div class="small map-cost-line" style="margin:0 0 6px;font-size:11.5px;font-weight:700;color:${short?'#e05a5a':(c===0?'#2f9e5f':'#e0a03a')}">💰 ${c===0&&n>0?`已选 ${n} 人 · 本轮首访免费（当前剩 ${state.resources}）`:`已选 ${n} 人 · 执行消耗 ${c} 资源（当前剩 ${state.resources}）${short?' —— 资源不够':''}`}</div>`;
+      })()}
       ${state.selectedAction===idx?'<div class="map-slot" id="decisionMapSlot"><div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div><div class="map-slot-hint">🖱 点图上的节点选人；双击头像看完整人物介绍。</div></div>':''}
       <div class="target-selector-header">
         <div class="target-selector-title">${a.roleMode==='teacher'?'选择讲师与学员':a.roleMode==='transfer'?'先点要调整的人，再点新上级':'选择目标人物'}</div>
@@ -5035,13 +5043,6 @@ function buildActionCard(a, idx){
           ? '先点要调整汇报线的人（总部 CEO / CFO、区域总经理除外），再点他新的上级。新上级越认同这件事，这条线越值钱——换到谁名下，由你决定。'
           : '谈过的人会标出他吃哪一套（▲ 偏好 / ▼ 抵触）。这个动作对他现在这一步对不对路、能推多少，执行后在结果页逐人告诉你。'}</div>
       ${state.targetHint?`<div class="sit-line warn" style="margin:-4px 0 10px;font-size:11.5px">${state.targetHint}</div>`:''}
-      ${(()=>{ /* v27：多人动作统一价格提醒——固定一行，随已选人数动态更新（v102 红字废除） */
-        if(!a.need) return '';
-        const n=(state.selectedTargets||[]).length;
-        const c=actionCost(a, Math.max(n, tMin(a)||1));
-        const short=c>state.resources;
-        return `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:${short?'#e05a5a':(c===0?'#2f9e5f':'#e0a03a')}">💰 ${c===0&&n>0?`已选 ${n} 人 · 本轮首访免费（当前剩 ${state.resources}）`:`已选 ${n} 人 · 执行消耗 ${c} 资源（当前剩 ${state.resources}）${short?' —— 资源不够':''}`}</div>`;
-      })()}
       ${(()=>{ // v47：把 ❄ 的含义就地解释，别让学生猜
         const cold=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status<2);
         return cold.length ? `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:#8fb9d4">❄ 标记的人还停在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。</div>` : '';
