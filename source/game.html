@@ -5665,7 +5665,7 @@ function updateFlowBar(){
       sheetBtn.classList.toggle('open', open);
       sheetBtn.setAttribute('aria-expanded', open?'true':'false');
       sheetBtn.textContent = open ? '✕ 收起'
-        : (state.selectedAction===null ? '🎯 选动作' : `已选：${ACTIONS[state.selectedAction].label}`);
+        : (state.selectedAction===null ? '🎯 选动作' : `✓ ${ACTIONS[state.selectedAction].label}`);
     }
   }
   /* ① 结算卡片开着：按钮变成"进入下一回合"（卡片里不再放按钮） */
