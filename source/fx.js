@@ -142,17 +142,24 @@ css.textContent = [
   '.fx-netcine-action{font-size:20px;font-weight:800;color:#eaf6ef}',
   /* v128：相位提示改到屏幕中央大字弹出——遮住图是有意的：这一刻要的是强调 */
   '.fx-netcine-notes{position:absolute;top:calc(50% - 96px);left:0;right:0;display:flex;gap:14px;justify-content:center;align-items:center;pointer-events:none}',
-  '.fx-netcine-legend{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:12.5px;letter-spacing:1.5px;color:rgba(196,222,232,.78);pointer-events:none}',
+  '.fx-netcine-legend{position:absolute;bottom:22px;left:0;right:0;display:flex;gap:22px;justify-content:center;align-items:center;font-size:12px;letter-spacing:.5px;color:rgba(196,222,232,.8);pointer-events:none}',
+  '.fx-netcine-legend span{display:inline-flex;align-items:center;gap:7px}',
+  '.fx-netcine-legend i{display:inline-block;width:22px;height:3px;border-radius:2px}',
+  '.fx-netcine-legend .lg-up i{background:#6ee2a5;height:3px}',
+  '.fx-netcine-legend .lg-down i{background:#e86060;height:3px}',
+  '.fx-netcine-legend .lg-tier{color:rgba(196,222,232,.62)}',
+  '.fx-netcine-legend .lg-tier b{display:inline-block;width:22px;height:6px;border-radius:3px;background:#6ee2a5;margin-right:2px}',
   '.fx-netcine-notes span{font-size:14px;font-weight:800;letter-spacing:4px;opacity:0;animation:fxNoteIn .45s forwards}',
-  '.fx-n-direct{color:#ffe9a8}',
+  /* v59：相位标签不再借用金/绿表示档位——直接推动用暖白，间接用绿，冷却用灰 */
+  '.fx-n-direct{color:#eaf6ef}',
   '.fx-n-spread{color:#8ef0a8}',
   '.fx-n-decay{color:#9ab4c2}',
   '.fx-netcine-line{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;text-align:center;'+'font-size:clamp(26px,4.6vw,44px);font-weight:900;letter-spacing:5px;line-height:1.3;color:#ffffff;white-space:normal;pointer-events:none;'+'text-shadow:0 0 24px rgba(120,235,175,.8),0 0 52px rgba(120,235,175,.4),0 3px 4px rgba(0,0,0,.85);opacity:0}',
   '.fx-netcine-line.on{animation:fxBigIn .5s cubic-bezier(.2,1.4,.4,1) forwards}',
-  '.fx-netcine-line.fx-n-direct{color:#ffe9a8;text-shadow:0 0 26px rgba(255,217,102,.85),0 0 56px rgba(255,217,102,.45),0 3px 4px rgba(0,0,0,.85)}',
+  '.fx-netcine-line.fx-n-direct{color:#ffffff;text-shadow:0 0 26px rgba(120,235,175,.85),0 0 56px rgba(120,235,175,.45),0 3px 4px rgba(0,0,0,.85)}',
   '.fx-netcine-line.fx-n-spread{color:#a9f2cf;text-shadow:0 0 24px rgba(111,216,160,.8),0 0 52px rgba(111,216,160,.4),0 3px 4px rgba(0,0,0,.85)}',
   '.fx-netcine-line.fx-n-decay{color:#b9cdd8;text-shadow:0 0 20px rgba(143,178,194,.65),0 3px 4px rgba(0,0,0,.85)}',
-  '.fx-n-direct{color:#ffd966;font-weight:800}',
+  '.fx-n-direct{color:#eaf6ef;font-weight:800}',
   '.fx-n-spread{color:#6fd8a0}',
   '.fx-n-decay{color:#8fb2c2}',
   '.fx-netcine-skip{position:absolute;top:14px;right:14px;z-index:2600;padding:6px 13px;border-radius:999px;pointer-events:auto;'+'border:1px solid rgba(143,178,194,.35);background:rgba(10,24,33,.55);color:#cfe3ec;font:600 12px inherit;'+'cursor:pointer;letter-spacing:1px;opacity:.55;transition:all .2s ease}',
@@ -416,10 +423,11 @@ function netWave(entry, id, color, power){
 
 /* ═══ 回合触发动画：结算弹窗关闭后，立刻从网络角度回放这一回合 ═══
    能量从「你」错峰流向每个被触及的人，到达时冲击波 + 节点头顶浮出 ±N；
-   升档金环 / 降档红环。每个 lastImpact 只播一次；结局页有完整战局回放，不重复播。 */
+   v59：颜色只分绿（加分）/红（减分）/灰（没动），是否跨档改由线条粗细表达（跨档最粗）。
+   每个 lastImpact 只播一次；结局页有完整战局回放，不重复播。 */
 /* 网络推进过场：全屏播放本回合动作如何沿网络扩散（替代原全屏过场）。
    点击「执行决策」后铺满屏幕的大网络图上：能量从「你」错峰流向每个被触及的人，
-   到达时冲击波 + 头顶浮出 ±N，升档金环/降档红环。 */
+   到达时冲击波 + 头顶浮出 ±N。v59：绿＝加分、红＝减分；线越粗＝跨了档。 */
 const NETCINE_MS = 6400;
 function playNetCinematic(a){
   if(REDUCE || typeof state === 'undefined' || !state) return;
@@ -434,7 +442,11 @@ function playNetCinematic(a){
     '<canvas></canvas>' +
     '<div class="fx-netcine-notes"></div>' +
     '<div class="fx-netcine-line"></div>' +
-    '<div class="fx-netcine-legend">金＝升档 · 绿＝涨分未升档 · 橙＝掉分 · 红＝掉档 · 灰＝不动</div>';
+    '<div class="fx-netcine-legend">' +
+      '<span class="lg-up"><i></i>加分</span>' +
+      '<span class="lg-down"><i></i>减分</span>' +
+      '<span class="lg-tier"><b></b>线条越粗＝跨档（升档实心／降档虚线）</span>' +
+    '</div>';
   document.body.appendChild(d);
   /* v124：快进按钮——课堂节奏自主掌握；点了就立刻收尾并放结果进来 */
   const skip = document.createElement('button');
@@ -456,14 +468,23 @@ function playNetCinematic(a){
   const bw = Math.min(W / VB.w, H / VB.h);
   const ox = (W - VB.w * bw) / 2, oy = (H - VB.h * bw) / 2;
   const pos = id => { const p = P[id]; return [ox + (p.x - VB.x) * bw, oy + (p.y - VB.y) * bw]; };
-  /* v58(user)：配色统一成一套能自己看懂的语言——
-     金＝升档（跨过 50/85 那条线），绿＝涨分但没升档，橙＝掉分但没掉档，红＝掉档，灰青＝不变。
-     原来「掉分」用的是橙色 warn，和「升档」的金色在深色背景上糊成一片，
-     学生看到的就是「一片黄绿」，分不清哪个是自己真拿到的东西。 */
-  const rowCol = row => row.to > row.from ? CLR.gold
-    : row.to < row.from ? CLR.danger
-    : row.delta > 0 ? CLR.bright
-    : row.delta < 0 ? CLR.warn : CLR.teal;
+  /* v59(user)：颜色只讲一件事——绿＝加分，红＝减分，灰＝没动。
+     「有没有升/降档」不再占用颜色，改成线条粗细：升档最粗（4 档厚）、降档最粗的另一种表达，
+     普通得分细。颜色是"好坏方向"，粗细是"这一步有多重"，两个维度互不抢戏。
+     原来五种颜色（金/绿/橙/红/灰）在深色背景上糊成一片，学生分不清哪个才是重点。 */
+  const GAIN = [110, 226, 165];      // 绿：加分
+  const LOSS = [232, 96, 96];        // 红：减分
+  const FLAT = [130, 156, 170];      // 灰：没动
+  const rowCol = row => row.delta > 0 ? GAIN : row.delta < 0 ? LOSS : FLAT;
+  /* 粗细三档：跨档 3.0 ／ 普通 ≈1.7 ／ 微量 1.2。档位变化一律加粗。 */
+  const tierMoved = row => row.to > row.from || row.to < row.from;
+  const rowW = row => {
+    const mag = Math.abs(row.delta || 0);
+    const base = mag >= 12 ? 2.0 : mag >= 6 ? 1.7 : 1.2;
+    return tierMoved(row) ? 3.0 : base;
+  };
+  /* 跨档节点再套一圈更粗的环（形状上也认得出，不只靠颜色） */
+  const rowRing = row => tierMoved(row) ? (row.to > row.from ? 3.4 : 3.0) : 1.6;
   const stCol = st => st === 4 ? CLR.green : st === 3 ? CLR.bright : st === 2 ? CLR.teal : [96, 116, 128];
   const pulses = [], waves = [], floats = [], cooling = [];
   const notes = d.querySelector('.fx-netcine-notes');
@@ -475,8 +496,8 @@ function playNetCinematic(a){
       notes.innerHTML = '';
       const el = document.createElement('span');
       el.className = 'fx-n-' + kind;
-      /* v58(user)：标签直接写出颜色含义——金＝升档，绿＝涨分，避免学生盯着两种亮色猜。
-         （真正的配色仍按这一回合有没有升档/掉档来定，标签只解释最典型的那个含义） */
+      /* v59：相位标签只说「这是哪一段」，不再暗示颜色含义——
+         颜色已经收敛成绿/红两义，标签再掺一脚只会互相打脸。 */
       el.textContent = { direct:'直接推动', spread:'间接推动', decay:'自然冷却' }[kind];
       notes.appendChild(el);
     }
@@ -526,12 +547,12 @@ function playNetCinematic(a){
   setTimeout(() => { if(d.parentNode) note('direct'); }, D0);
   direct.forEach((row, i) => {
     const delay = D0 + i * D_STEP;
-    setTimeout(() => { if(d.parentNode) pulses.push({ a:'pm', b:row.id, t:0, col:rowCol(row), power:Math.min(1.9, .95 + Math.abs(row.delta) / 7), kind:'direct' }); }, delay);
+    setTimeout(() => { if(d.parentNode) pulses.push({ a:'pm', b:row.id, t:0, col:rowCol(row), w:rowW(row), power:Math.min(1.9, .95 + Math.abs(row.delta) / 7), kind:'direct' }); }, delay);
     setTimeout(() => {
       if(!d.parentNode) return;
       const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:rowCol(row), kind:'direct' });
-      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.9, col:rowCol(row), kind:'direct' });
+      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:rowCol(row), w:rowW(row), ring:rowRing(row), tier:tierMoved(row) ? (row.to > row.from ? 'up' : 'down') : '', kind:'direct' });
+      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.9, col:rowCol(row), lw:rowRing(row), kind:'direct' });
     }, delay + 1050);
   });
   /* 第二波：间接推动——沿网络边从邻居流过来 */
@@ -539,14 +560,15 @@ function playNetCinematic(a){
   spread.forEach((row, i) => {
     const delay = iBase + i * 200;
     const src = srcOf(row);
-    const col = row.to > row.from ? CLR.gold : row.to < row.from ? CLR.danger
-      : row.delta > 0 ? CLR.mint : row.delta < 0 ? CLR.warn : CLR.teal;
-    setTimeout(() => { if(d.parentNode && P[src]) pulses.push({ a:src, b:row.id, t:0, col:col, power:Math.min(1.05, .4 + Math.abs(row.delta) / 12), kind:'spread' }); }, delay);
+    /* v59：间接推动统一降一档粗细——能量是"借来的"，比亲自出手轻 */
+    const col = rowCol(row);
+    const w = Math.max(1.1, rowW(row) * .68);
+    setTimeout(() => { if(d.parentNode && P[src]) pulses.push({ a:src, b:row.id, t:0, col:col, w:w, power:Math.min(1.05, .4 + Math.abs(row.delta) / 12), kind:'spread' }); }, delay);
     setTimeout(() => {
       if(!d.parentNode) return;
       const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:col, kind:'spread' });
-      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.75, col:col, kind:'spread' });
+      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:col, w:w, ring:Math.max(1.2, rowRing(row)*.75), tier:tierMoved(row) ? (row.to > row.from ? 'up' : 'down') : '', kind:'spread' });
+      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.75, col:col, lw:Math.max(1.2, rowRing(row)*.75), kind:'spread' });
     }, delay + 1000);
   });
   /* 第三波：自然冷却——不发射脉冲、不点亮连线，只在节点上做向内收缩的降温环 */
@@ -556,7 +578,7 @@ function playNetCinematic(a){
     setTimeout(() => {
       if(!d.parentNode) return;
       const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:STEEL });
+      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:FLAT, w:1.2, ring:1.4, tier:'', kind:'decay' });
       cooling.push({ x:s2[0], y:s2[1], t:0 });
     }, delay + 200);
   });
@@ -609,14 +631,15 @@ function playNetCinematic(a){
         const hx = (1-tt)*(1-tt)*A[0] + 2*(1-tt)*tt*nx + tt*tt*B[0];
         const hy = (1-tt)*(1-tt)*A[1] + 2*(1-tt)*tt*ny + tt*tt*B[1];
         ctx.strokeStyle = rgba(pu.col, .3);
-        ctx.lineWidth = 2.6 * pu.power;
+        /* v59：线宽直接读这条记录自己的粗细——跨档的束最粗，看得见「这一步重」 */
+        ctx.lineWidth = (pu.w || 1.7) * pu.power * 1.35;
         ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.quadraticCurveTo(nx, ny, hx, hy); ctx.stroke();
       }
       for(let k = 3; k >= 0; k--){
         const tk = Math.max(0, tt - k * .05);
         const xk = (1-tk)*(1-tk)*A[0] + 2*(1-tk)*tk*nx + tk*tk*B[0];
         const yk = (1-tk)*(1-tk)*A[1] + 2*(1-tk)*tk*ny + tk*tk*B[1];
-        const rr = (4.5 - k) * pu.power * (dir ? 1.25 : .8);
+        const rr = (4.5 - k) * pu.power * (dir ? 1.25 : .8) * ((pu.w || 1.7) / 1.7);
         const g = ctx.createRadialGradient(xk, yk, 0, xk, yk, rr * 2.4);
         g.addColorStop(0, rgba(pu.col, (dir ? .66 : .42) - k * .11));
         g.addColorStop(1, rgba(pu.col, 0));
@@ -625,16 +648,18 @@ function playNetCinematic(a){
       }
       ctx.globalCompositeOperation = 'source-over';
     }
-    /* 冲击波 */
+    /* 冲击波 —— v59：粗细读记录里的 lw，跨档的环明显更厚 */
     for(let i = waves.length - 1; i >= 0; i--){
       const wv = waves[i];
       wv.r += (wv.kind === 'direct' ? 84 : 70) * dt; wv.alpha -= 1.2 * dt;
       if(wv.alpha <= .02){ waves.splice(i, 1); continue; }
+      const lw = wv.lw || (wv.kind === 'direct' ? 3 : (wv.kind === 'spread' ? 1.6 : 2));
       ctx.strokeStyle = rgba(wv.col, wv.alpha);
-      ctx.lineWidth = wv.kind === 'direct' ? 3 : (wv.kind === 'spread' ? 1.6 : 2);
+      ctx.lineWidth = lw;
       ctx.beginPath(); ctx.arc(wv.x, wv.y, wv.r, 0, TAU); ctx.stroke();
       if(wv.kind === 'direct'){
         ctx.strokeStyle = rgba(wv.col, wv.alpha * .4);
+        ctx.lineWidth = Math.max(1, lw * .5);
         ctx.beginPath(); ctx.arc(wv.x, wv.y, wv.r * .72, 0, TAU); ctx.stroke();
       }
     }
@@ -681,10 +706,22 @@ function playNetCinematic(a){
       if(f.t > life){ floats.splice(i, 1); continue; }
       const a = f.t < .12 ? f.t / .12 : 1 - (f.t - .12) / (life - .12);
       const fy = f.y - 16 - f.t * 30;
-      /* v124：直接推动的浮字最大最亮，间接细小，冷却居中 */
-      ctx.font = f.kind === 'direct' ? '800 18px sans-serif'
-        : f.kind === 'spread' ? '600 13.5px sans-serif' : '700 15px sans-serif';
+      /* v59：颜色只分绿/红/灰；「跨档」靠字号 + 描边厚度表示——
+         跨档的字最大、带着一圈同色粗描边；普通得分只是发光数字。 */
+      const tier = f.tier || '';
+      const base = f.kind === 'direct' ? 18 : f.kind === 'spread' ? 13.5 : 15;
+      const size = tier ? base * 1.22 : base;
+      const weight = tier ? 900 : (f.kind === 'direct' ? 800 : f.kind === 'spread' ? 600 : 700);
+      ctx.font = weight + ' ' + size.toFixed(1) + 'px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if(tier){
+        /* 跨档：同色描边当"加粗的条"，一眼看出这一步把人推进了下一档 */
+        ctx.lineWidth = tier === 'up' ? size * .30 : size * .22;
+        ctx.setLineDash(tier === 'down' ? [size * .26, size * .18] : []);
+        ctx.strokeStyle = rgba(f.col, .95 * a);
+        ctx.strokeText(f.txt, f.x, fy);
+        ctx.setLineDash([]);
+      }
       ctx.shadowColor = rgba(f.col, .85 * a); ctx.shadowBlur = f.kind === 'direct' ? 13 : 9;
       ctx.fillStyle = 'rgba(4,12,18,' + (.9 * a).toFixed(2) + ')';
       ctx.fillText(f.txt, f.x, fy);

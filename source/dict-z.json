@@ -761,5 +761,7 @@
  "↗ 顺带带动身边人：": "↗ Carried along through the network: ",
  "私交": "informal tie",
  "正式线": "formal line",
- "金＝升档 · 绿＝涨分未升档 · 橙＝掉分 · 红＝掉档 · 灰＝不动": "Gold = tier up · Green = gained, no tier change · Orange = lost points · Red = tier down · Grey = unchanged"
+ "加分": "Gain",
+ "减分": "Loss",
+ "线条越粗＝跨档（升档实心／降档虚线）": "Thicker line = tier crossed (solid = up, dashed = down)"
 }
