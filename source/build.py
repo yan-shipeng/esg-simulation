@@ -179,9 +179,14 @@ data_js += 'Object.assign(window.__ZH_EN_SRC__||{}, window.__I18N_DICT__);\n'
 # engine references __ZH_EN_SRC__ created inside its own scope; simplest: load dict first, engine reads it
 inject = '<style>' + css + '</style>\n'
 inject += '<script>\n/* i18n dictionary */\n'
+# v57：这些词只做「整串匹配」，不能当片段去替换长句里的字眼。
+# 它们是结果页「过程细节」「教练提示」里反复出现的常用短语，一旦当片段处理，
+# 长中文句会被翻成半中半英（例：'先把几个人谈下来，再谈规矩。' → '…谈下来谈规矩。'；
+# '近 3 回合你碰了 7 个人' → '近 3你碰了 7 个人'）。
 inject += 'window.__I18N_EXACT_ONLY__ = ' + json.dumps([
   '姓名','角色','版本','导出时间','回合数','完全配合人数','达标线','之后的选择','本局总积分','还没决定',
-  '非常成功','超额渗透','阶段达标','部分转化','未能达标'
+  '非常成功','超额渗透','阶段达标','部分转化','未能达标',
+  '回合','私交','谈下来','谈规矩','把话','火力','说服度','扩散','阈值','偏好','背书','阻力'
 ]) + ';\n'
 inject += data_js + '</script>\n'
 # patch engine: make it use the preloaded dict

@@ -738,5 +738,11 @@
  " 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。": " people have made it work. The audience wants 'how did you do it', not the direction again. Everyone gets only 3 push — switch to outside training (small-group coaching) or internal training (one of their own).",
  "🎓 内部培训：": "🎓 Internal training: ",
  " 带 ": " teaching ",
- " 位学员。中后期自己人讲，比外部专家更能推到底。": " students. In the middle and late game, one of their own lands farther than any outside expert."
+ " 位学员。中后期自己人讲，比外部专家更能推到底。": " students. In the middle and late game, one of their own lands farther than any outside expert.",
+ "先把几个人谈下来，再谈规矩。": "Win a few people over first, then talk about rules.",
+ "你还没拿出任何东西，别人凭什么支持你。": "You haven't put anything on the table yet — why should anyone back you.",
+ "今天先走一圈，把他们现在想什么摸清楚。": "Do a round today and get a read on where everyone actually stands.",
+ "📚 外部培训：只带 ${n} 人，人均推力 ${amt}。${tail}": "📚 Outside training: ${n} people, ${amt} push each. ${tail}",
+ "他对这个动作的反应有点特别（说不上是偏好还是抵触）": "He reacts oddly to this move (can't tell preference from resistance)",
+ "扩散加成": "Diffusion bonus"
 }
