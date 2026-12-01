@@ -2651,6 +2651,24 @@ function rollSeedHidden(people){
   }
   return out;
 }
+/* v109：偏好一半稳定一半随机——每人 |值| 最大的两条是人设核心（每局不变），
+   其余大类每局从 ±0.15/0.20/0.25 里随机抽一个。只作用于本局克隆出的人物，
+   不污染 PEOPLE 底稿；旧存档读的是自己存的那份，不受影响。 */
+const PREF_RANDOM_SET=[-0.25,-0.20,-0.15,0.15,0.20,0.25];
+const PREF_GROUPS=['沟通','验证','赋能','制度'];
+function randomizePrefs(people){
+  Object.keys(people).forEach(id=>{
+    const p=people[id];
+    if(!p || id==='pm' || !p.prefs) return;
+    const entries=Object.entries(p.prefs).filter(([,v])=>typeof v==='number');
+    if(!entries.length) return;
+    const core=entries.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2).map(([k])=>k);
+    PREF_GROUPS.forEach(g=>{
+      if(core.indexOf(g)>=0) return;
+      p.prefs[g]=PREF_RANDOM_SET[(Math.random()*PREF_RANDOM_SET.length)|0];
+    });
+  });
+}
 function rollResistantIds(){
   const pick=(arr,n)=>{
     const a=arr.slice();
@@ -2951,7 +2969,7 @@ const ACTIONS=[
         比通用 focusMul 更陡，突出「人少才贴身教」。 */
      const scale={1:1.55,2:1.10,3:0.85}[n]||0.85;
      const per=Math.round(16*scale);
-     const r=affectTargets(ids, per, n===1?'一对一带着做，对方真的学会了。':(n===2?'两个人贴身教，都学扎实了。':'三个人一起听，学到的是通识，不是手艺。'), false, '培训');
+     const r=affectTargets(ids, per, n===1?'一对一带着做，对方真的学会了。':(n===2?'两个人贴身教，都学扎实了。':'三个人一起听，学到的是通识，不是手艺。'), false, '赋能');
      /* v57：这几句以前没有英文，落在结果页「过程细节」里就是半中半英。
         英文模式直接出整句，中英分开写，别指望运行时逐段拼。 */
      const _en = (window.I18N && I18N.lang === 'en');
@@ -3486,6 +3504,7 @@ function initState(){
   /* v106：本局随机的跨层级隐藏连线 + 揭示状态（访谈任一端 → 揭示） */
   st.seedHidden = rollSeedHidden(st.people);
   st.seedHiddenReveal = {};
+  randomizePrefs(st.people);
   return st;
 }
 
