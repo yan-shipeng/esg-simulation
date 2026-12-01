@@ -2961,7 +2961,7 @@ const ACTIONS=[
   /* v56(user)：外部培训＝小班专属。人越少越贴身教，收益越陡；人一多就摊薄成走过场。
      1 人 16 分 ×focus1.55 ≈ 25，2 人 ×1.15、3 人 ×1.00，明显递减。 */
   {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'赋能',reqCred:5,disrupt:1,adkar:'KN',
-   desc:'请外面的人来教，帮想做但不会做的人掌握实际技能。人越少，教得越贴身——只带一个人能手把手带着做，人一多就变成走过场的公开课。最多带三个，但带满三个时每个人都只学到个大概。',
+   desc:'请外面的人来教，帮想做但不会做的人掌握实际技能。人越少，教得越贴身——只带一个人能手把手带着做，人一多就变成走过场的公开课。最多带三个，但带满三个时每个人都只学到个大概。培训结束后，学员也会顺带跟身边相熟的人提起。',
    cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',
    run(ids){
      const n=ids.length;
@@ -2969,7 +2969,9 @@ const ACTIONS=[
         比通用 focusMul 更陡，突出「人少才贴身教」。 */
      const scale={1:1.55,2:1.10,3:0.85}[n]||0.85;
      const per=Math.round(16*scale);
-     const r=affectTargets(ids, per, n===1?'一对一带着做，对方真的学会了。':(n===2?'两个人贴身教，都学扎实了。':'三个人一起听，学到的是通识，不是手艺。'), false, '赋能');
+     /* v110(user)：外部培训加小额外溢——贴身教学时学员也会跟身边人提起，
+        但力度打折（×0.35，沿网络约 +4），保持「深度工具」的定位不变。 */
+    const r=affectTargets(ids, per, n===1?'一对一带着做，对方真的学会了。':(n===2?'两个人贴身教，都学扎实了。':'三个人一起听，学到的是通识，不是手艺。'), true, '赋能', 0.35);
      /* v57：这几句以前没有英文，落在结果页「过程细节」里就是半中半英。
         英文模式直接出整句，中英分开写，别指望运行时逐段拼。 */
      const _en = (window.I18N && I18N.lang === 'en');
@@ -4032,10 +4034,10 @@ function spillMerge(sources, actionType){
   return {hit, newly};
 }
 
-function affectTargets(ids, amount, story, spill=false, actionType){
+function affectTargets(ids, amount, story, spill=false, actionType, spillMul=1){
   const details=[];
   const newlyConverted=[];
-  const conc = spillConcentration(ids.length);
+  const conc = spillConcentration(ids.length)*(spillMul||1);
   ids.forEach(id=>{
     const r = applyGain(id, amount, actionType, 'direct');
     const p = state.people[id];

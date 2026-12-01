@@ -716,7 +716,6 @@
  "一个人完全配合，会去说服他的邻居。<b>先打穿一个桥梁人物，比在十个人身上各加一点更划算。</b>": "Once someone fully commits, they persuade their neighbours. <b>Breaking through one bridge figure beats nudging ten people at once.</b>",
  "谁是关键阻力、谁吃哪一套、心里想要什么，开局都是隐藏的。<b>先 ESG 访谈摸清，再选对路的工具</b>，不然偏好那 25% 加成白白丢掉。": "Who the key resisters are, what each person responds to, and what they really want are all hidden at the start. <b>Run an ESG Interview first, then pick the right tool</b> — otherwise you waste the 25% preference bonus.",
  "改奖惩、调考核、动汇报关系不吃 50 分锁，能一路推到底——但<b>只对已经动起来的人有效</b>，推不动还没开始的人。代价是组织压力，压力到顶会反弹。": "Changing incentives, targets or reporting lines ignores the 50-point lock and can push all the way — but <b>only on people already moving</b>; it cannot start someone from cold. The price is organisational pressure, and too much triggers a backlash.",
- "请外面的人来教，帮想做但不会做的人掌握实际技能。人越少，教得越贴身——只带一个人能手把手带着做，人一多就变成走过场的公开课。最多带三个，但带满三个时每个人都只学到个大概。": "Bring in outside trainers to give people who are willing but unable the practical skills. The smaller the group, the closer the coaching — with one person you can guide them hands-on; with more it turns into a going-through-the-motions class. Three at most, and at three each person only gets the gist.",
  "把全员请进一间教室，把方向和方法一次讲清，现场问答。它是早期工具：组织还没人走通时，一堂课能把方向讲透、给所有人垫一脚。但它有天花板——一旦场上有两三个人真做成，再开大课就成了泛泛而谈，听众心里想的是「我要听他怎么做的，不是再听一遍为什么」。那时候该换成小班和外部/内部培训。": "Bring everyone into one room and lay out the direction and the method, with live Q&A. It is an early-game tool: before anyone has made it work, a good session clarifies the direction and gives everyone a starting push. But it has a ceiling — once two or three people have genuinely succeeded, another big class turns into generalities, and the audience is thinking 'I want to hear how they did it, not why again'. That is when you switch to small-group outside or internal training.",
  "📚 外部培训：只带 ${n} 人，人均推力 ${amt}。": "📚 Outside training: ${n} people, ${amt} push each. ",
  "🌱 早期大课：还没有人做成，但方向讲清了，全员各得启动推力。这是公开课最划算的时机。": "🌱 Early big class: nobody has succeeded yet, but the direction is clear and everyone gets a starter push. This is when a big class pays off most.",
@@ -833,5 +832,6 @@
  "非正式私交（打探后发现）": "Informal tie (found via interview)",
  "🕵️ 顺带打探出一条台面下的关系：": "🕵️ You also uncovered an under-the-table tie: ",
  "——这条线以后会在图上显示，且推动会顺着它放大。": " — it now appears on the map as a dashed line, and future pushes flow through it amplified.",
- "🔗 朋友关系（打探后发现）：": "🔗 Off-the-books relationships (found via interview): "
+ "🔗 朋友关系（打探后发现）：": "🔗 Off-the-books relationships (found via interview): ",
+ "请外面的人来教，帮想做但不会做的人掌握实际技能。人越少，教得越贴身——只带一个人能手把手带着做，人一多就变成走过场的公开课。最多带三个，但带满三个时每个人都只学到个大概。培训结束后，学员也会顺带跟身边相熟的人提起。": "Bring in outside trainers to give people who are willing but unable the practical skills. The smaller the group, the closer the coaching — with one person you can guide them hands-on; with more it turns into a going-through-the-motions class. Three at most, and at three each person only gets the gist. Afterwards, trainees also mention it to the people close to them."
 }
