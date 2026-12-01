@@ -77,7 +77,6 @@
     .legend-net i{display:inline-block;flex:0 0 auto}
     .legend-net .lg-line{width:26px;height:0;border-top-width:2px;border-top-style:solid;border-top-color:#0d8b96}
     .legend-net .lg-line.dash{border-top-style:dashed;border-top-color:#e0a050}
-    .legend-net .lg-line.dash-alt{border-top-style:dashed;border-top-color:rgba(255,255,255,.65)}
     .legend-net .lg-dot{width:11px;height:11px;border-radius:50%}
     .legend-net .lg-dot.initial{background:#607480}
     .legend-net .lg-dot.qualified{background:#0d8b96}
@@ -2402,12 +2401,11 @@
           <h2 style="margin:0">社会网络图</h2>
           <button class="btn" id="networkReplayBtn" title="重播本回合的网络推进">↻ 重播本回合</button>
         </div>
-        <div class="small muted" style="margin-top:4px">随时点开看整张关系网。实线箭头＝正式汇报线（指向下级：往下推省力，往上撬难），白色虚线＝同级之间的合作与信任，橙色虚线＝台面下的私交（访谈任一端才显示、才生效）。</div>
+        <div class="small muted" style="margin-top:4px">随时点开看整张关系网。实线箭头＝正式汇报线（指向下级：往下推省力，往上撬难），虚线＝台面下的私交（访谈任一端才显示、才生效）。</div>
         <div class="svg-wrapper" id="networkPageHost"><svg id="networkSvg1"></svg></div>
         <div class="small muted" id="networkPageCaption" style="margin-top:8px">洋红圈＝本次选中的人；节点右上：?＝还没访谈，数字＝说服度 0–100，底色＝当前档位（蓝灰=初步理解／青=有限认同／绿=完全配合）；名字下方三格也标档位；「喜」＝吃这套动作，「厌」＝反感这套动作。</div>
         <div class="legend-net" style="margin-top:10px">
           <span><i class="lg-line solid"></i>正式汇报线（箭头→下级）</span>
-          <span><i class="lg-line dash-alt"></i>同级合作与信任</span>
           <span><i class="lg-line dash"></i>非正式私交（打探后发现）</span>
           <span><i class="lg-dot initial"></i>初步理解</span>
           <span><i class="lg-dot qualified"></i>有限认同</span>
