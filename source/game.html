@@ -77,6 +77,7 @@
     .legend-net i{display:inline-block;flex:0 0 auto}
     .legend-net .lg-line{width:26px;height:0;border-top-width:2px;border-top-style:solid;border-top-color:#0d8b96}
     .legend-net .lg-line.dash{border-top-style:dashed;border-top-color:#e0a050}
+    .legend-net .lg-line.dash-alt{border-top-style:dashed;border-top-color:rgba(255,255,255,.65)}
     .legend-net .lg-dot{width:11px;height:11px;border-radius:50%}
     .legend-net .lg-dot.initial{background:#607480}
     .legend-net .lg-dot.qualified{background:#0d8b96}
@@ -2401,11 +2402,12 @@
           <h2 style="margin:0">社会网络图</h2>
           <button class="btn" id="networkReplayBtn" title="重播本回合的网络推进">↻ 重播本回合</button>
         </div>
-        <div class="small muted" style="margin-top:4px">随时点开看整张关系网。实线＝正式汇报线（箭头指向下级：往下推省力，往上撬难），虚线＝台面下的私交（访谈任一端才显示、才生效）。</div>
+        <div class="small muted" style="margin-top:4px">随时点开看整张关系网。实线箭头＝正式汇报线（指向下级：往下推省力，往上撬难），白色虚线＝同级之间的合作与信任，橙色虚线＝台面下的私交（访谈任一端才显示、才生效）。</div>
         <div class="svg-wrapper" id="networkPageHost"><svg id="networkSvg1"></svg></div>
         <div class="small muted" id="networkPageCaption" style="margin-top:8px">洋红圈＝本次选中的人；节点右上：?＝还没访谈，数字＝说服度 0–100，底色＝当前档位（蓝灰=初步理解／青=有限认同／绿=完全配合）；名字下方三格也标档位；「喜」＝吃这套动作，「厌」＝反感这套动作。</div>
         <div class="legend-net" style="margin-top:10px">
           <span><i class="lg-line solid"></i>正式汇报线（箭头→下级）</span>
+          <span><i class="lg-line dash-alt"></i>同级合作与信任</span>
           <span><i class="lg-line dash"></i>非正式私交（打探后发现）</span>
           <span><i class="lg-dot initial"></i>初步理解</span>
           <span><i class="lg-dot qualified"></i>有限认同</span>
@@ -2560,7 +2562,8 @@ const PEOPLE={
   hr:{name:'当地HR总监',ladder:3,role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',score:14,status:0,x:340,y:120,ties:['ops'],hidden_ties:['engineer','union'],
     hidden_goal:'防止关键人才流失，避免 ESG 指标变成员工的额外负担',
     goals:[{t:'防止关键人才流失，避免 ESG 指标变成员工的额外负担',cat:'制度'},{t:'借转型建立可持续人才梯队，让 HR 从管杂事升级为战略伙伴',cat:'赋能'},{t:'确保变革消息都从正式渠道走，别让员工从流言里听说',cat:'沟通'}],
-    prefs:{'沟通':0.20,'赋能':0.20}},
+    /* v113(user)：不允许全正向——HR 最怕硬指标变成员工负担，反感一刀切制度。 */
+    prefs:{'沟通':0.20,'赋能':0.20,'制度':-0.15}},
   sales:{name:'当地销售主管',ladder:3,role:'销售客户部主管',desc:'销售客户部主管，管客户关系——欧洲客户开始索要 ESG 数据，向运营主管汇报。',faction:'当地',score:11,status:0,x:240,y:210,ties:['ops','customer'],hidden_ties:[],
     hidden_goal:'满足客户尽调与碳数据要求，避免订单流失',
     goals:[{t:'满足客户尽调与碳数据要求，避免订单流失',cat:'验证'},{t:'把 ESG 做成卖点，从竞争对手手里抢绿色订单',cat:'沟通'},{t:'借尽调压力倒逼总部升级当地产线，提高交付质量',cat:'制度'}],
@@ -2584,7 +2587,8 @@ const PEOPLE={
   customer:{name:'大客户销售',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，对接欧洲大客户——对方要求供应链碳足迹披露。',faction:'当地',score:12,status:0,x:340,y:210,ties:['sales','finance'],hidden_ties:['ceo'],
     hidden_goal:'确保通过客户 ESG 尽调，维持订单稳定',
     goals:[{t:'确保通过客户 ESG 尽调，维持订单稳定',cat:'验证'},{t:'借尽调压力从总部争取更好的价格和交期支持',cat:'沟通'},{t:'把披露工作做成固定模板，别每单都从头折腾',cat:'制度'}],
-    prefs:{'验证':0.25,'制度':0.15,'沟通':0.10}},
+    /* v113(user)：不允许全正向——销售要的是订单和数据，对培训赋能没耐心。 */
+    prefs:{'验证':0.25,'制度':0.15,'沟通':0.10,'赋能':-0.15}},
   finance:{name:'当地数据分析师',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，负责碳数据、CSRD 披露口径与合规风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ties:['sales','customer'],hidden_ties:['cfo'],
     hidden_goal:'确保披露数据真实可审计，避免漂绿法律责任',
     goals:[{t:'确保披露数据真实可审计，避免漂绿法律责任',cat:'验证'},{t:'借 CSRD 建立数据话语权，让运营部门不敢再随手报数',cat:'制度'},{t:'把碳核算能力升级为集团级碳资产管理，打开晋升通道',cat:'赋能'}],
@@ -2679,6 +2683,12 @@ function randomizePrefs(people){
       if(core.indexOf(g)>=0) return;
       p.prefs[g]=PREF_RANDOM_SET[(Math.random()*PREF_RANDOM_SET.length)|0];
     });
+    /* v113(user)：不允许「全员正向」——人人都有抵触的方向，访谈才有意义。
+       四类全正时，把最后一个非核心组翻成随机负值（随机集前三个都是负数）。 */
+    if(Object.keys(p.prefs).length && Object.values(p.prefs).every(v=>v>0)){
+      const tail=PREF_GROUPS.filter(g=>core.indexOf(g)<0).pop();
+      if(tail) p.prefs[tail]=PREF_RANDOM_SET[(Math.random()*3)|0];
+    }
   });
 }
 /* v111：隐藏目标随机化——每人 3 条目标池，每局开局抽 1 条写入 hidden_goal。
@@ -4689,6 +4699,11 @@ function drawNetwork(svgId, forceView){
         line.setAttribute('x1',sx); line.setAttribute('y1',sy);
         line.setAttribute('x2',jx-dx/len*AR); line.setAttribute('y2',jy-dy/len*AR);
         line.setAttribute('marker-end',`url(#arr-${svgId})`);
+      } else {
+        /* v113(user)：横向同级线＝合作与信任，一律虚线，与汇报线（实线箭头）区分。
+           用 7,5 的节奏 + 降透明度，和隐藏私交线的 5,5 也错开。 */
+        line.setAttribute('stroke-dasharray','7,5');
+        line.style.opacity='0.6';
       }
     }
     g.appendChild(line);

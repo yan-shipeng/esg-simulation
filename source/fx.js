@@ -861,8 +861,7 @@ function netFrame(now){
         const seed = entry.seeds[id] || (entry.seeds[id] = Math.random() * TAU);
         const breath = .5 + .5 * Math.sin(t * 1.4 + seed);
         const s = netMap(entry, p.x, p.y);
-        const ox = (offs[id] ? offs[id][0] : 0), oy = (offs[id] ? offs[id][1] : 0);
-        const x = s[0] + ox, y = s[1] + oy;
+        const x = s[0], y = s[1];   /* v112：斥力已移除，节点不再有位移 */
         const hot = (typeof state !== 'undefined') && (state.focusedNode === id || (state.selectedTargets || []).indexOf(id) >= 0);
         const influenced = state.softened && state.softened[id];
         let col = CLR.teal, base = .10 + breath * .06;
