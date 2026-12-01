@@ -10,7 +10,7 @@
  "效率分 · 剩余 ${a} 资源（满分 ${b}）": "Efficiency · ${a} resources left (max ${b})",
  "组织分 · (可信度 ${a} − 压力 ${b}) × ${c}（满分 ${d}）": "Org health · (credibility ${a} − pressure ${b}) × ${c} (max ${d})",
  "里程碑分 · ${a} 个关键节点 × ${b}（满分 ${c}）": "Milestones · ${a} key moments × ${b} (max ${c})",
- "你整局没有动过制度类动作（整体激励 / 调整汇报线）。": "You never touched institutional levers (adjust incentives / adjust reporting lines).",
+ "你整局没有动过制度类动作（重塑激励机制 / 调整汇报线）。": "You never touched institutional levers (adjust incentives / adjust reporting lines).",
  "没有动制度": "No institutional levers",
- "你整局没有动过制度类动作（整体激励 / 调整汇报线）。人际说服能推到 50 分，但 50→85 这一段靠说是不动的——它需要改变「做与不做的后果」。代价是压力，但没有它，最后一跳永远差一口气。": "You never touched institutional levers (adjust incentives / adjust reporting lines). Persuasion alone gets you to 50, but talking can't carry 50→85 — that stretch requires changing the consequences of doing versus not doing. The cost is pressure, yet without it the final leap always falls just short."
+ "你整局没有动过制度类动作（重塑激励机制 / 调整汇报线）。人际说服能推到 50 分，但 50→85 这一段靠说是不动的——它需要改变「做与不做的后果」。代价是压力，但没有它，最后一跳永远差一口气。": "You never touched institutional levers (adjust incentives / adjust reporting lines). Persuasion alone gets you to 50, but talking can't carry 50→85 — that stretch requires changing the consequences of doing versus not doing. The cost is pressure, yet without it the final leap always falls just short."
 }

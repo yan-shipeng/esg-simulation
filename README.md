@@ -34,6 +34,7 @@ python build.py && node runtime_check.js
 
 ## 历史
 
+- 2026-12-01：v64 —— 中文名改为「重塑激励机制」（英文仍为 Overhaul Incentives）：卡片标签、制度组速览表、专项考核描述里的对照句、两条教练诊断、终局压力提示全部同步；顺手把诊断句里的「同一纸奖惩」统一成「同一套激励」，与词条键对齐（否则该句英文会失配）。
 - 2026-12-01：v63 —— 更正英文名：整体激励的英文由 Overall Incentives 改为 Overhaul Incentives（v62 是笔误）。中文不变，仍是「整体激励」；所有整句与片段词条里的 overall incentives 一并改掉。
 - 2026-12-01：v62 —— 三张制度卡改名（中英同步）：「问责调整」→「撤换人员」/ Remove Personnel；「调整汇报关系」→「调整汇报线」/ Adjust Reporting Line；「调整奖惩」→「整体激励」/ Overall Incentives。同步改掉游戏内所有引用：制度组速览表、专项考核描述里与它对照的那句、两条教练诊断、终局压力提示，以及 dict-*.json 里全部整句与片段词条（build.py 合并所有 dict-*.json，只改 dict-z.json 会被别处的旧键覆盖回来）。基线不变：missing 31 / FAILS 8-60。
 - 2026-12-01：v61 —— 修掉桌面版「动作卡点开再收回，尺寸变了」：选中动作时 chooseAction 会 detailsOpen.add(a.id) 把「详细参数」摊开，但收回分支没管这一笔，解选后卡片仍挂着摊开的参数区（实测高 209、其他卡 170），看起来像布局变了。现在收回时一并 detailsOpen.delete(a.id)，卡片尺寸与网格位置完全复原（已加回归断言）。
