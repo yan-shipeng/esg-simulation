@@ -156,8 +156,11 @@
     .td-skip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--muted);
       border-radius:999px;padding:7px 16px;font-size:12.5px;cursor:pointer;transition:all .16s ease}
     .td-skip:hover{color:var(--text);border-color:var(--primary);background:var(--primary-light)}
-    .td-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 24px;min-height:0}
-    .td-slide{display:none;width:min(880px,100%);text-align:center;animation:tdIn .5s cubic-bezier(.2,.8,.2,1)}
+    /* v65：一页可能装下五六个人，屏幕矮的时候要能滚——靠 auto 外边距居中，
+       否则 align-items:center 会把溢出部分顶到可视区上方，滚也滚不到。 */
+    .td-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 24px;min-height:0;
+      overflow-y:auto;overflow-x:hidden}
+    .td-slide{display:none;width:min(880px,100%);margin:auto;text-align:center;animation:tdIn .5s cubic-bezier(.2,.8,.2,1)}
     .td-slide.on{display:block}
     @keyframes tdIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
     .td-eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--primary);margin-bottom:14px}
@@ -183,6 +186,28 @@
     .td-chip{font-size:13px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid}
     .td-desc{font-size:clamp(15px,2vw,19px);line-height:1.7;color:#b9d4dc}
     .td-hint{font-size:12px;color:var(--muted);margin-top:16px}
+    /* v65(user)：12 个人一人一页太啰嗦，改成按上级 / 同级 / 下级三批介绍。
+       一页一个层级，层里按卡片列人——认人看名字和职位就够，细节点开再看。 */
+    .td-tier{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:999px;
+      border:1px solid rgba(47,158,95,.45);background:rgba(47,158,95,.12);margin-bottom:14px;max-width:100%}
+    .td-tier-ico{font-size:15px;line-height:1}
+    .td-tier-name{font-size:13.5px;font-weight:800;letter-spacing:.08em;color:var(--primary)}
+    .td-tier-n{font-size:12px;font-weight:700;color:#b9d4dc;padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
+    .td-tier-who{font-size:12px;color:var(--muted);padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
+    .td-slide.td-group{width:min(820px,100%)}
+    .td-slide.td-group .td-h{font-size:clamp(22px,3.6vw,34px);margin-bottom:10px}
+    .td-slide.td-group .td-p{font-size:clamp(13px,1.7vw,15.5px);line-height:1.65;max-width:620px}
+    .td-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;text-align:left}
+    .td-pcard{display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid var(--border);
+      border-radius:12px;background:rgba(255,255,255,.035);cursor:pointer;
+      transition:border-color .16s ease,background .16s ease,transform .16s ease}
+    .td-pcard:hover{border-color:var(--primary);background:rgba(47,158,95,.12);transform:translateY(-1px)}
+    .td-pcard-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;
+      border:2px solid rgba(47,158,95,.7);background:rgba(255,255,255,.06)}
+    .td-pcard-txt{min-width:0;flex:1}
+    .td-pcard-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .td-pcard-role{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .td-pcard-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid;flex-shrink:0}
     /* controls */
     .td-bottom{flex-shrink:0;padding:0 24px 22px;display:flex;flex-direction:column;align-items:center;gap:14px}
     .td-dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:min(880px,100%)}
@@ -202,6 +227,12 @@
       .td-person{gap:16px}
       .td-avatar{width:104px;height:104px}
       .td-bottom{padding:0 16px 16px}
+      .td-tier{gap:8px;padding:6px 13px}
+      .td-tier-who{display:none}
+      .td-people{grid-template-columns:1fr;gap:8px;margin-top:16px}
+      .td-pcard{padding:8px 10px}
+      .td-pcard-av{width:36px;height:36px}
+      .td-pcard-name{font-size:13.5px}
     }
 
     /* v41(user)：旧版 5 页开场简报下线，只留姓名页；正式简报统一由 TaskDeck 承担。
@@ -7729,6 +7760,8 @@ function openFullProfile(id){
 function closeFullProfile(){
   if(_fullPfEl) _fullPfEl.classList.remove('open');
   document.body.style.overflow='';
+  /* v65：告诉简报「详情关掉了」，好让它接着自动翻页 */
+  try{ document.dispatchEvent(new CustomEvent('sim:profile-close')); }catch(_){}
 }
 
 function showNodePop(id){
@@ -7843,6 +7876,26 @@ function reset(){
    v39(user)：任务/人物全屏分页引导 deck
    每页一条核心信息，自动播放 + 点击/按键/按钮/进度点快进。
    ========================================================= */
+/* =========================================================
+   v65(user)：简报里的人物不再一人一页，改成按组织层级分三批介绍。
+   分组口径跟「制度类动作只管得到我以下的人」那条判定保持一致：
+   总部 CEO / CFO / 区域总经理是上级，各部门主管是同级，一线与专员是下级。
+   ========================================================= */
+const ORG_TIERS=[
+  { key:'up', icon:'⬆️', label:'上级', who:'总部与区域',
+    h:'能走多远，<em>他们说了算。</em>',
+    p:'资源、预算、时间表都在他们手里。他们不点头，下面每一步都是空转。',
+    ids:['ceo','cfo','region'] },
+  { key:'peer', icon:'↔️', label:'同级', who:'各部门主管',
+    h:'推不推得动，<em>全看他们。</em>',
+    p:'手里管着落地的人和流程。愿意配合，你省一半力气；不愿意，你在原地打转。',
+    ids:['ops','plant','hr','sales'] },
+  { key:'down', icon:'⬇️', label:'下级', who:'一线与专员',
+    h:'真正动手的人，<em>就在这一层。</em>',
+    p:'位置低、离现场近，往往是最先能被说动的一批，也是别人最先看见的那一批。',
+    ids:['engineer','union','gov','customer','finance'] }
+];
+
 const TaskDeck=(function(){
   let pages=[], idx=0, timer=null, open=false, autoTimer=null;
   const DUR=4200; // 每页停留
@@ -7872,26 +7925,28 @@ const TaskDeck=(function(){
         {n:'12', l:'关键人物'},
         {n:'≥50%', l:'转化目标'}
       ]});
-    // 5) 12 位关键人物，一人一页
-    const people=Object.entries(state.people).filter(([id,p])=>id!=='pm'&&p&&!p.removed);
+    // 5) 12 位关键人物：按上级 / 同级 / 下级三批介绍，一层一页
     ps.push({kind:'section', icon:'👥', eyebrow:'认识他们',
-      h:'<em>12 个人</em>：你要打交道的',
-      p:'名字、职位、阵营、立场都摆在明面上；他吃哪一套、心里怎么想，要谈过才知道。'});
-    people.forEach(([id,p])=>{
-      const c=fc[p.faction]||['#888','rgba(255,255,255,.06)'];
-      ps.push({kind:'person', id, eyebrow:'关键人物',
-        name:p.name, role:p.role||'', faction:p.faction||'',
-        desc:p.desc||'', status:p.status, score:p.score, color:c});
+      h:'<em>12 个人</em>：分三条线认。',
+      p:'他们不是一个一个单摆浮搁的，而是分三层：在你上面的、跟你平级的、在你下面的。三层的人，说服的方法不一样。'});
+    ORG_TIERS.forEach(t=>{
+      const list=t.ids
+        .filter(id=>state.people[id] && !state.people[id].removed)
+        .map(id=>({id, p:state.people[id]}));
+      if(!list.length) return;
+      ps.push({kind:'group', tier:t, list, eyebrow:'关键人物'});
     });
     // 6) 机制：一页一条
     /* v55(user)：机制简报跟着最新引擎更新——三档改成 65/85，最后一跳改成定向过线专精，
-       加一条访谈摸底（偏好/阻力要谈过才知道）。 */
+       加一条访谈摸底（偏好/阻力要谈过才知道）。
+       v65：这五条里原来的 <b> 高亮去掉了。词典是按整句存的，句子被 <b> 切成三段就只剩
+       半句能翻，英文界面一直是半中半英。整句一个文本节点，中英才都对得上。 */
     const mech=[
-      {icon:'📊',t:'接受度是分档的',x:'每个人 0-100 分，分三档：<b>65 分有限认同、85 分完全配合</b>。没到 65 的人每回合会自己冷掉，站上 65 才稳得住。同一个动作，推谁很关键。'},
-      {icon:'🎯',t:'最后一跳靠精准工具',x:'全场喊话能推到 50 分上下，再往上就使不上劲。要过线，得用<b>定点示范或私下劝说</b>一对一补最后那一跳。卡片上的「过线专精」会告诉你什么时候该用。'},
-      {icon:'🕸',t:'网络会替你干活',x:'一个人完全配合，会去说服他的邻居。<b>先打穿一个桥梁人物，比在十个人身上各加一点更划算。</b>'},
-      {icon:'🔍',t:'底牌要访谈才看得见',x:'谁是关键阻力、谁吃哪一套、心里想要什么，开局都是隐藏的。<b>先 ESG 访谈摸清，再选对路的工具</b>，不然偏好那 25% 加成白白丢掉。'},
-      {icon:'🏛',t:'制度是放大器不是发动机',x:'改奖惩、调考核、动汇报关系不吃 50 分锁，能一路推到底——但<b>只对已经动起来的人有效</b>，推不动还没开始的人。代价是组织压力，压力到顶会反弹。'}
+      {icon:'📊',t:'接受度是分档的',x:'每个人 0-100 分，分三档：65 分有限认同、85 分完全配合。没到 65 的人每回合会自己冷掉，站上 65 才稳得住。同一个动作，推谁很关键。'},
+      {icon:'🎯',t:'最后一跳靠精准工具',x:'全场喊话能推到 50 分上下，再往上就使不上劲。要过线，得用定点示范或私下劝说一对一补最后那一跳。卡片上的「过线专精」会告诉你什么时候该用。'},
+      {icon:'🕸',t:'网络会替你干活',x:'一个人完全配合，会去说服他的邻居。先打穿一个桥梁人物，比在十个人身上各加一点更划算。'},
+      {icon:'🔍',t:'底牌要访谈才看得见',x:'谁是关键阻力、谁吃哪一套、心里想要什么，开局都是隐藏的。先 ESG 访谈摸清，再选对路的工具，不然偏好那 25% 加成白白丢掉。'},
+      {icon:'🏛',t:'制度是放大器不是发动机',x:'改奖惩、调考核、动汇报关系不吃 50 分锁，能一路推到底——但只对已经动起来的人有效，推不动还没开始的人。代价是组织压力，压力到顶会反弹。'}
     ];
     ps.push({kind:'section', icon:'🧩', eyebrow:'记住五件事',
       h:'这个模拟器<em>在教什么。</em>',
@@ -7905,6 +7960,33 @@ const TaskDeck=(function(){
   }
 
   function pageHTML(p){
+    if(p.kind==='group'){
+      const t=p.tier;
+      const cards=p.list.map(({id, p:pp})=>{
+        const c=fc[pp.faction]||['#888','rgba(255,255,255,.06)'];
+        return `<div class="td-pcard" data-id="${id}" role="button" tabindex="0">
+          ${AVATARS[id]?`<img class="td-pcard-av" src="${AVATARS[id]}" alt="">`:'<div class="td-pcard-av"></div>'}
+          <div class="td-pcard-txt">
+            <div class="td-pcard-name">${pp.name}</div>
+            <div class="td-pcard-role">${pp.role||''}</div>
+          </div>
+          <span class="td-pcard-chip" style="color:${c[0]};background:${c[1]};border-color:${c[0]}60">${pp.faction||''}</span>
+        </div>`;
+      }).join('');
+      return `<div class="td-slide on td-group" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-tier">
+          <span class="td-tier-ico">${t.icon}</span>
+          <span class="td-tier-name">${t.label}</span>
+          <span class="td-tier-n">${p.list.length} 人</span>
+          <span class="td-tier-who">${t.who}</span>
+        </div>
+        <h2 class="td-h">${t.h}</h2>
+        <div class="td-p">${t.p}</div>
+        <div class="td-people">${cards}</div>
+        <div class="td-hint">点卡片看完整介绍 · 偏好访谈后揭晓</div>
+      </div>`;
+    }
     if(p.kind==='person'){
       const c=p.color;
       const stLabel=(typeof statusLabelFor==='function')?statusLabelFor(p.id,p.status):'';
@@ -7969,6 +8051,15 @@ const TaskDeck=(function(){
     S.querySelectorAll('.td-avatar[data-id]').forEach(a=>{
       a.addEventListener('dblclick',e=>{e.stopPropagation(); if(typeof openFullProfile==='function') openFullProfile(a.dataset.id);});
     });
+    /* v65：分层页里点卡片看完整介绍。要点两下才开的是头像，卡片一下就开——
+       卡片本身就是「想看细节」的意思；同时 stopPropagation，别让整页翻过去。 */
+    S.querySelectorAll('.td-pcard[data-id]').forEach(c=>{
+      const openPf=()=>{ pauseAuto(); if(typeof openFullProfile==='function') openFullProfile(c.dataset.id); };
+      c.addEventListener('click',e=>{ e.stopPropagation(); openPf(); });
+      c.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); openPf(); }
+      });
+    });
     restartAuto();
   }
   function restartAuto(){
@@ -8008,6 +8099,8 @@ const TaskDeck=(function(){
     const nx=el('tdNext'); if(nx) nx.addEventListener('click',e=>{e.stopPropagation();next();});
     const sk=el('tdSkip'); if(sk) sk.addEventListener('click',e=>{e.stopPropagation();close(true);});
     deck.addEventListener('mouseenter',pauseAuto,{passive:true});
+    /* v65：看人物详情时暂停自动翻页，关掉详情再继续——不然人还在读，页已经翻走了 */
+    document.addEventListener('sim:profile-close',()=>{ if(open) restartAuto(); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
   return {show,close};

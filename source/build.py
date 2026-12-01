@@ -43,7 +43,7 @@ src_html = open('game.html', encoding='utf-8').read()
 import re as _re
 # keys whose next sibling node starts with EN punctuation (e.g. '：'->': ') —
 # padding them would render 'Wrap up : settle' instead of 'Wrap up: settle'
-NO_BOUNDARY_PAD = {'✅ 收工', '🔧 继续'}
+NO_BOUNDARY_PAD = {'✅ 收工', '🔧 继续', '12 个人'}  # v65：'<em>12 个人</em>：…' 补空格会变成 '12 people : …'
 sp = 0
 for k, v in list(final.items()):
     if '${' in k or '\n' in k or len(k) < 2 or k in NO_BOUNDARY_PAD:
@@ -186,7 +186,9 @@ inject += '<script>\n/* i18n dictionary */\n'
 inject += 'window.__I18N_EXACT_ONLY__ = ' + json.dumps([
   '姓名','角色','版本','导出时间','回合数','完全配合人数','达标线','之后的选择','本局总积分','还没决定',
   '非常成功','超额渗透','阶段达标','部分转化','未能达标',
-  '回合','私交','谈下来','谈规矩','把话','火力','说服度','扩散','阈值','偏好','背书','阻力'
+  '回合','私交','谈下来','谈规矩','把话','火力','说服度','扩散','阈值','偏好','背书','阻力',
+  # v65：层级名只整串匹配——「上级」会撞进「新上级」「原上级」这类已有词条的长句里
+  '上级','同级','下级'
 ]) + ';\n'
 inject += data_js + '</script>\n'
 # patch engine: make it use the preloaded dict
