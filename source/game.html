@@ -2320,7 +2320,7 @@
             <tr><td>💬 沟通</td><td>进展通报</td><td>ESG 访谈 · 小组聚会</td><td>私下劝说</td></tr>
             <tr><td>🧪 验证</td><td>专家背书</td><td>绿色试点 · 成功案例分享</td><td>定点示范</td></tr>
             <tr><td>🚀 赋能</td><td>公开课堂</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
-            <tr><td>🏛 制度</td><td>调整奖惩</td><td>专项考核</td><td>调整汇报关系 · 问责调整</td></tr>
+            <tr><td>🏛 制度</td><td>整体激励</td><td>专项考核</td><td>调整汇报线 · 撤换人员</td></tr>
           </tbody>
         </table>
         <div class="small muted" style="margin-top:10px">「—」表示这一段还缺对应力度的动作，工具箱并不完整。</div>
@@ -3099,7 +3099,7 @@ const ACTIONS=[
     }
     return r;
   }},
-  {id:'incentive',label:'调整奖惩',weeks:3,cooldown:6,need:0,type:'规则',reqCred:8,disrupt:3,adkar:'RE',desc:'把奖惩口径改掉：做了的人拿到好处，不做的人开始有成本。这是后期的重手段——一纸文件推动全体，代价是组织压力明显上升。还没有真实成果垫底时改奖惩，照样推得动，只是会被读成"又要考核我们了"。',cooldownReason:'奖惩口径的改变涉及复杂的人事和财务流程。频繁改变会导致员工困惑，也难以评估每次改变的真实效果。',run(ids){
+  {id:'incentive',label:'整体激励',weeks:3,cooldown:6,need:0,type:'规则',reqCred:8,disrupt:3,adkar:'RE',desc:'把奖惩口径改掉：做了的人拿到好处，不做的人开始有成本。这是后期的重手段——一纸文件推动全体，代价是组织压力明显上升。还没有真实成果垫底时改奖惩，照样推得动，只是会被读成"又要考核我们了"。',cooldownReason:'奖惩口径的改变涉及复杂的人事和财务流程。频繁改变会导致员工困惑，也难以评估每次改变的真实效果。',run(ids){
     const convCount = Object.entries(state.people).filter(([id,p])=>id!=='pm' && p.status===4).length;
     /* v73：撤掉「至少 5 人完全配合」的硬门槛。
        底子不再表现为"点不动"，而是"点了更贵"：没有成果垫底，同一纸文件会被读成又一次考核，
@@ -3122,11 +3122,11 @@ const ACTIONS=[
     return r2;
   }},
   /* v47(user)：制度组的「小团体」动作——专项考核。
-     与「调整奖惩」的分工：奖惩改全体，一纸文件铺到每个人；专项考核只改少数几个人的考核口径，
+     与「整体激励」的分工：激励改全体，一纸文件铺到每个人；专项考核只改少数几个人的考核口径，
      口径贴身、反弹也小。type 为「规则」，v91 起规则类天然不吃 50 分锁——它推不动还没开始的人，
      但一旦动起来能一路推到底。代价是压力 +1（disrupt 1，不触发早期高扰动反弹）。 */
   {id:'kpi',label:'专项考核',weeks:2,cooldown:5,need:3,min:2,type:'规则',reqCred:5,disrupt:1,adkar:'RE',
-   desc:'给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「调整奖惩」的分工是——奖惩改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。',
+   desc:'给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「整体激励」的分工是——激励改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。',
    cooldownReason:'考核口径不能朝令夕改。这个月考核碳排，下个月又改回产量，下面只会学会不把考核当真。',
    run(ids){
      /* v58：制度类的小团体也走溢出——考核口径只压这几个人，
@@ -3141,7 +3141,7 @@ const ACTIONS=[
      );
      return r;
    }},
-  {id:'reorg',label:'调整汇报关系',weeks:2,cooldown:6,need:2,min:2,type:'规则',reqCred:6,disrupt:2,adkar:'RE',roleMode:'transfer',
+  {id:'reorg',label:'调整汇报线',weeks:2,cooldown:6,need:2,min:2,type:'规则',reqCred:6,disrupt:2,adkar:'RE',roleMode:'transfer',
    desc:'先点要调整的人，再点他新的上级——换到谁名下，由你决定。组织结构本身就是杠杆：换了汇报对象，信息流向、资源分配和压力传导都会跟着改道。新上级越认同这件事，这条汇报线越值钱。',
    cooldownReason:'动组织结构是大事，一年内反复调整会让人觉得你在乱折腾，反而摧毁可信度。',
    run(ids){
@@ -3206,7 +3206,7 @@ const ACTIONS=[
    }},
   /* v90：制度组的第四张卡——人事权。
      前三张都是「加法」（合法性、激励、结构），这张是唯一的「减法」。 */
-  {id:'replace',label:'问责调整',weeks:2,cooldown:4,need:1,min:1,max:1,type:'规则',reqCred:5,disrupt:2,adkar:'RE',
+  {id:'replace',label:'撤换人员',weeks:2,cooldown:4,need:1,min:1,max:1,type:'规则',reqCred:5,disrupt:2,adkar:'RE',
    desc:'把人从关键岗位上拿掉。前三张制度卡都是往人身上加东西——加合法性、加激励、加结构；这张是减法：不劝、不压，直接换人。它不会让过线变容易，因为分母永远是 12：你只是少了一个可以转化的人。它唯一的价值，是拆掉一个正在拖累邻居的人。',
    cooldownReason:'人事变动不能连着做。刚换完又换，剩下的人先想的是「什么时候轮到我」，不是「我该做什么」。',
    run(ids){
@@ -3613,7 +3613,7 @@ function updateTrust(){
   if(!state.coop) state.coop={};
   const direct=new Set(state.selectedTargets||[]);
   /* v74：只有「点名指定了几个人」的动作才会长出私交。
-     原来全体动作（进展通报 / 专家背书 / 调整奖惩）会把全场 12 个人
+     原来全体动作（进展通报 / 专家背书 / 整体激励）会把全场 12 个人
      一起塞进 touchedThisTurn，一次通报就给 66 对关系各加几分——不用花心思，人人自来熟。
      一起被卷进同一件事才叫合作；一起收到一封邮件不叫。
      全体动作仍然会「触及」所有人（那是防止自然回冷用的），但不再产生任何一对私交。 */
@@ -3841,7 +3841,7 @@ function decayUntouched(){
    ========================================================= */
 /* ───────────────────────── v58：动作溢出（spill）统一规则 ─────────────────────────
    旧版是一张卡一张卡手写的：谁带 spill、带多少、从哪些边出去，各写各的。
-   结果出现了三种不一致：制度类的小团体动作完全没有溢出（专项考核、调整汇报关系），
+   结果出现了三种不一致：制度类的小团体动作完全没有溢出（专项考核、调整汇报线），
    而溢出不管关系深浅一律 +6，「私交」这件事在溢出里根本看不见。
 
    现在按四条原则统一收口（用户 v58 定的原则）：
@@ -5522,7 +5522,7 @@ function debrief(){
   if(H.length>=4){
     if(fAn>=0 && (fUn<0 || fAn<fUn)){
       out.push({tag:'顺序反了', k:'warn',
-        t:`你在第 ${fAn+1} 回合就动了制度类动作（调整奖惩／调整汇报关系），而沟通${fUn<0?'整局一次都没做':'到第 '+(fUn+1)+' 回合才第一次出现'}。前两步是紧迫感和联盟——没做够就动制度，同一纸奖惩在员工眼里不是「改革」，是「新官上任」。顺序一错，后面每一步都在还债。`});
+        t:`你在第 ${fAn+1} 回合就动了制度类动作（整体激励／调整汇报线），而沟通${fUn<0?'整局一次都没做':'到第 '+(fUn+1)+' 回合才第一次出现'}。前两步是紧迫感和联盟——没做够就动制度，同一纸奖惩在员工眼里不是「改革」，是「新官上任」。顺序一错，后面每一步都在还债。`});
     } else if(segN.unfreeze>0 && segN.mobilize>0 && segN.enable===0 && segN.anchor===0){
       out.push({tag:'只沟通不落地', k:'warn',
         t:`力气全花在前两段（沟通 ${segN.unfreeze} 次、验证 ${segN.mobilize} 次），赋能和制度一次没碰。紧迫感讲得再好，组织看不到一件做成的事也不会信——第 6 步「创造速赢」不是锦上添花，它是把口头承诺变成可验证证据的唯一办法。`});
@@ -5563,7 +5563,7 @@ function debrief(){
   const anchorUsed = H.some(h=>(h.details||[]).some(x=>x.indexOf('制度开始生效')>=0));
   if(!usedInst.length && conv<Math.ceil(total*0.5)){
     out.push({tag:'没有动制度', k:'warn',
-      t:`你整局没有动过制度类动作（调整奖惩 / 调整汇报关系）。人际说服能推到 50 分，但 50→85 这一段靠说是不动的——它需要改变「做与不做的后果」。制度生效后的几个回合里，已经动起来的人还不会自然回冷：它既是推力，也是保险。代价是压力，但没有它，最后一跳永远差一口气。`});
+      t:`你整局没有动过制度类动作（整体激励 / 调整汇报线）。人际说服能推到 50 分，但 50→85 这一段靠说是不动的——它需要改变「做与不做的后果」。制度生效后的几个回合里，已经动起来的人还不会自然回冷：它既是推力，也是保险。代价是压力，但没有它，最后一跳永远差一口气。`});
   } else if(usedInst.length && anchorUsed){
     out.push({tag:'制度接管', k:'good',
       t:`你在推进的后段动用了制度（${instLabels.join('、')}）。制度生效的那几个回合里，已经动起来的人不会因为没人盯就冷回去——变革从「全靠你推」变成「机制替你盯着」。这就是最后一步「固化」的意义：让新做法不再依赖你个人的注意力，你走了它还在。`});
@@ -5572,7 +5572,7 @@ function debrief(){
   // 3. 压力是否爆掉
   if(state.endingType==='fail-rebound' && state.pressure>=7){
     out.push({tag:'压力失控', k:'warn',
-      t:`终局压力 ${state.pressure}/10。施压动作（调整奖惩这类制度动作）确实能快速抬分，但它们同时抬高组织反弹的概率；反弹一旦触发，再施压就是崩盘。缓解压力不产出转化，它买的是后面几回合的行动空间。`});
+      t:`终局压力 ${state.pressure}/10。施压动作（整体激励这类制度动作）确实能快速抬分，但它们同时抬高组织反弹的概率；反弹一旦触发，再施压就是崩盘。缓解压力不产出转化，它买的是后面几回合的行动空间。`});
   }
 
   // 4. 网络扩散有没有真的被用上
@@ -6342,7 +6342,7 @@ function toggleTarget(id){
   if(state.ended) return;
   const a=ACTIONS[state.selectedAction];
   if(!a||a.need===0) return;
-  /* v31：自己不是推动对象；v45：但「调整汇报关系」里，把别人改到你自己名下是合法的新上级选择 */
+  /* v31：自己不是推动对象；v45：但「调整汇报线」里，把别人改到你自己名下是合法的新上级选择 */
   const pmAsBoss = a.roleMode==='transfer' && id==='pm' && state.selectedTargets.length===1;
   if(id==='pm' && !pmAsBoss) return;
   /* v55(user)：制度只管得到「我以下的人」。总部 CEO / CFO 是上级，
@@ -6352,7 +6352,7 @@ function toggleTarget(id){
     state.targetHint='总部 CEO / CFO 是上级，制度只管得到你以下的人——考核、汇报、人事都动不了他们。';
     refreshAfterTargetChange(); return;
   }
-  /* v110：调整汇报关系——总部 CEO / CFO / 区域总经理不能作为「被调整的人」，
+  /* v110：调整汇报线——总部 CEO / CFO / 区域总经理不能作为「被调整的人」，
      但他们可以当新上级（v45：新上级由玩家指定）。 */
   if(a.roleMode==='transfer' && state.selectedTargets.length===0 && (id==='ceo'||id==='cfo'||id==='region'||id==='pm')){
     state.targetHint='先把要调整汇报线的人点上（总部 CEO / CFO、区域总经理、你自己都不在调整范围内）。'; refreshAfterTargetChange(); return;
@@ -6372,7 +6372,7 @@ function toggleTarget(id){
       if(arr.length-1>=3){ state.targetHint='一堂课只带三个人，再多就成公开课了。'; refreshAfterTargetChange(); return; }
     }
   }
-  /* v45：调整汇报关系——第二位是新上级，不能是自己、不能是被调整者当前的直接上级 */
+  /* v45：调整汇报线——第二位是新上级，不能是自己、不能是被调整者当前的直接上级 */
   if(a.roleMode==='transfer' && arr.length===1){
     if(id===arr[0]){ state.targetHint='新上级不能是被调整的人自己。'; refreshAfterTargetChange(); return; }
     if(state.people[arr[0]] && state.people[arr[0]].reportsTo===id){
