@@ -139,7 +139,14 @@ function rebuildKeys(){
     mk(/^冷却\s*([\d]+)\s*轮$/, ['Cooldown: ', ' rounds']),
     mk(/^([⛔⏳🔒⚠️]*)\s*冷却\s*([\d]+)\s*轮$/, ['', ' Cooldown: ', ' rounds']),
     mk(/^还需\s*([\d]+)\s*轮$/, ['', ' more round(s) needed']),
-    mk(/^等\s*([\d]+)\s*轮$/, ['Wait ', ' round(s)'])
+    mk(/^等\s*([\d]+)\s*轮$/, ['Wait ', ' round(s)']),
+    /* v118：页码/页数/趋势图/次数——这些模板的字面量太短（「第 」「 页」），
+       buildPattern 会以"弱模式"拒绝，所以写成内置数字正则。 */
+    mk(/^第\s*([\d]+)\s*\/\s*([\d]+)\s*页$/, ['Page ', ' / ', '']),
+    mk(/^第\s*([\d]+)\s*页$/, ['Page ', '']),
+    mk(/^([^\s]+)\s+趋势$/, ['', ' trend']),
+    mk(/^回合\s*([\d]+)\s*·\s*([\d.]+)$/, ['Round ', ' · ', '']),
+    mk(/^([\d]+)\s*次$/, ['', ' times'])
   );
   // longer templates first so specific patterns win
   PATTERNS.sort((a,b)=> b.litLen - a.litLen);
@@ -396,9 +403,18 @@ function applyLang(next, first){
     document.title = titleZh;
   }
   const btn = document.getElementById('langToggleBtn');
-  if(btn) btn.textContent = (lang === 'en') ? '中文' : 'EN';
+  if(btn){
+    btn.textContent = (lang === 'en') ? '中文' : 'EN';
+    /* v118：英文模式下 aria 不再留中文——按钮文字「中文」是目标语言，不算残留 */
+    btn.setAttribute('aria-label', (lang === 'en') ? 'Switch language' : '切换语言');
+  }
   const introBtn = document.getElementById('langToggleIntro');
-  if(introBtn) introBtn.textContent = (lang === 'en') ? '中文' : 'EN';
+  if(introBtn){
+    introBtn.textContent = (lang === 'en') ? '中文' : 'EN';
+    introBtn.setAttribute('aria-label', (lang === 'en') ? 'Switch language' : '切换语言');
+  }
+  /* v118：通知页面重画依赖语言的画布内容（SVG 节点名要在英文下整名折行） */
+  try{ window.dispatchEvent(new CustomEvent('i18n:changed',{detail:{lang:lang}})); }catch(_){}
   /* v115：语言切换会改变标签栏按钮的字体与折行，高度可能变——复测量再定位推进栏 */
   try{ if(typeof syncTabbarMetrics === 'function') setTimeout(syncTabbarMetrics, 60); }catch(_){}
 }
@@ -410,7 +426,7 @@ function ensureButton(){
   btn.id = 'langToggleBtn';
   btn.type = 'button';
   btn.textContent = (lang === 'en') ? '中文' : 'EN';
-  btn.setAttribute('aria-label', 'Switch language / 切换语言');
+  btn.setAttribute('aria-label', '切换语言');
   btn.addEventListener('click', () => applyLang(lang === 'en' ? 'zh' : 'en'));
   /* v119：不浮动——放进顶栏操作区（没有则退回 body） */
   const host = document.getElementById('topbarActions');

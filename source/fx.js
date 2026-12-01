@@ -1693,9 +1693,12 @@ function boot(){
     }catch(_){ } };
   }
 }
+/* v118：把重播动画挂到 window——必须在 IIFE 内部赋值。
+   原来这行写在 IIFE 外面，playNetCinematic 是闭包内的局部函数，
+   外部那一行只会抛 ReferenceError 再被 try/catch 吞掉，
+   于是「↻ 重播」按钮从 v58 起一直是死的。 */
+try{ window.playNetCinematic = playNetCinematic; }catch(_){ }
+
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 })();
-
-/* v58：网络图页的「重播本回合」要能调到它 */
-try{ window.playNetCinematic = playNetCinematic; }catch(_){ }
