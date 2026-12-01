@@ -128,10 +128,10 @@
     .mh-q{flex:0 0 auto;width:15px;height:15px;border-radius:50%;margin-top:1px;
       display:inline-flex;align-items:center;justify-content:center;
       background:#e0a03a;color:#241704;font-size:10px;font-weight:900}
-    .mh-dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:3px}
-    .mh-dot.initial{background:#607480}
-    .mh-dot.qualified{background:#0d8b96}
-    .mh-dot.full{background:#2f9e5f}
+    .mh-bars{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;margin-top:2px}
+    .mh-bars i{display:block;width:5px;height:9px;border-radius:1.5px;
+      background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32)}
+    .mh-bars i.on{background:#3ecf9a;border-color:#3ecf9a}
     .mh-like,.mh-dislike{flex:0 0 auto;padding:0 5px;border-radius:5px;font-size:10.5px;font-weight:800;margin-right:2px}
     .mh-like{background:rgba(62,207,154,.16);color:#5fe0ae}
     .mh-dislike{background:rgba(224,90,90,.16);color:#ff8b8b}
@@ -144,6 +144,11 @@
     .stage-legend{margin:4px 0 5px;font-size:11px;gap:5px 12px;color:#8fb2c2}
     .stage-legend .lg-line{width:17px}
     .stage-legend .lg-dot{width:9px;height:9px}
+    .lg-tier{display:inline-flex;align-items:center;gap:2px}
+    .lg-tier i{display:block;width:5px;height:9px;border-radius:1.5px;
+      background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+    .lg-tier i.on{background:#3ecf9a;border-color:#3ecf9a}
+    .lg-tier i:last-of-type{margin-right:4px}
     .stage-legend .sl-halo{display:inline-flex;align-items:center;gap:5px}
     .stage-legend .sl-halo i{width:11px;height:11px;border-radius:50%;border:2px solid #ff3ea5}
     @media (min-width:1100px){
@@ -160,8 +165,18 @@
       .stage-legend{gap:4px 9px;font-size:10.5px}
       .stage-legend .lg-line{width:14px}
       .stage-legend .lg-dot{width:8px;height:8px}
+      .lg-tier i{width:5px;height:9px}
       .stage-tool{padding:4px 8px;font-size:11px}
-      .map-help{top:40px;right:6px;width:calc(100% - 12px);max-height:56vh}
+      /* v119：手机上不再用浮层——浮层里的字会被视口切掉。
+         改成图下方的一块（正好用掉图下的空白），展开时图例和提示行让位。 */
+      .map-help{position:static;width:100%;max-height:none;margin:6px 0 0;
+        box-sizing:border-box;border-radius:11px;padding:11px 12px 12px;
+        font-size:11.5px;line-height:1.5;box-shadow:none;background:rgba(13,32,44,.92)}
+      .map-help .mh-list{gap:6px}
+      .map-help .mh-list li>span:last-child{flex:1 1 100%}
+      .map-help .mh-title{margin-bottom:6px}
+      #decisionStage.help-open .stage-legend,
+      #decisionStage.help-open .map-slot-hint{display:none}
     }
     /* v117：决策页把顶部读数条压矮——这一页的主角是网络图，六张大卡占掉 160px 不值得。
        只在决策页生效（body.decision-active 由 showScreen 切换），任务页/复盘页照旧。 */
@@ -189,15 +204,18 @@
     @media (max-width:1099px){
       .decision-grid{grid-template-columns:1fr}
       #decisionStage .stage-map .svg-wrapper{height:max(240px, calc(100dvh - 456px))}
-      .action-rail{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:1250;
-        max-height:min(80dvh,680px);transform:translateY(103%);
+      /* v119：抽屉停在推进栏之上——底栏始终露着，选动作和确定是同一块东西 */
+      .action-rail{position:fixed;left:0;right:0;top:auto;
+        bottom:var(--footer-h,56px);
+        z-index:1250;max-height:min(72dvh, calc(100dvh - var(--footer-h,56px) - 18px));
+        transform:translateY(calc(100% + 60px));
         transition:transform .26s ease;border-radius:18px 18px 0 0;
-        padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));
-        border-bottom:none;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+        padding:0 14px 14px;border-bottom:none;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
       .action-rail.open{transform:translateY(0)}
       .action-rail .as-grab{display:flex}
       .rail-title{display:none}
-      .as-backdrop{display:block;position:fixed;inset:0;z-index:1240;
+      .as-backdrop{display:block;position:fixed;top:0;left:0;right:0;z-index:1240;
+        bottom:var(--footer-h,56px);
         background:rgba(4,10,16,.5);opacity:0;pointer-events:none;transition:opacity .22s ease}
       .as-backdrop.open{opacity:1;pointer-events:auto}
       .map-slot-hint .hint-wide{display:none}
@@ -212,12 +230,15 @@
     .as-glabel{flex:1;font-size:13px;font-weight:800;color:var(--text);text-align:center}
     .as-gclose{flex:0 0 auto;width:28px;height:28px;line-height:28px;text-align:center;
       border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);font-size:13px}
-    /* 悬浮「选动作」按钮——只在手机/平板（右栏收成抽屉时）出现 */
-    #actionSheetBtn{position:fixed;right:16px;bottom:128px;z-index:1300;display:none;
-      padding:12px 20px;border-radius:999px;border:1px solid rgba(47,158,95,.55);
-      background:linear-gradient(180deg,#1f7a4d,#17603d);color:#eafff3;
-      font-size:14px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
-    #actionSheetBtn:active{transform:scale(.96)}
+    /* v119：「选动作」不再悬浮——并进推进栏，左挑动作、右确定。
+       以前它浮在图上压住节点，还和底栏的按钮分居两处，学生要来回找。 */
+    .fb-actions{display:flex;align-items:center;gap:8px;width:100%;max-width:560px;margin:0 auto}
+    .fb-pick{display:none;flex:0 0 auto;max-width:54%;min-width:0;height:50px;
+      padding:0 14px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      border:1px solid rgba(47,158,95,.55);background:rgba(47,158,95,.14);
+      color:#8ff0c4;font-size:14px;font-weight:800;cursor:pointer;transition:all var(--transition)}
+    .fb-pick.open{border-color:rgba(143,178,194,.5);background:rgba(143,178,194,.12);color:#cfe3ec}
+    .fb-pick:active{transform:scale(.97)}
     @media (max-width:820px){
       .target-selector{padding:10px}
       .map-slot{margin-left:-2px;margin-right:-2px}
@@ -403,16 +424,12 @@
     .node text.label{fill:#d8eef4;font-size:12px;font-weight:700;pointer-events:none;user-select:none;paint-order:stroke;stroke:#06111a;stroke-width:3px;stroke-linejoin:round}
     .node text.glyph{font-size:28px;font-weight:800;pointer-events:none;user-select:none;text-anchor:middle;dominant-baseline:central}
 
-    /* v46(user)：三档视觉一眼可辨——初步理解=冷灰虚线，有限认同=琥珀实线，完全配合=整颗头像染绿。
-       头像色罩由 JS 画在 image 之上（裁切到头像圆），这里管外圈、填充与字形。 */
-    .node.s0 circle.bg,.node.s1 circle.bg,.node.s2 circle.bg{
-      fill:rgba(106,122,126,.18);stroke:#77898e;stroke-width:2.5;stroke-dasharray:4 3
-    }
-    .node.s0 text.glyph,.node.s1 text.glyph,.node.s2 text.glyph{fill:#8a9ca0}
-    .node.s3 circle.bg{fill:rgba(224,138,58,.24);stroke:#e08a3a;stroke-width:3.5}
-    .node.s3 text.glyph{fill:#e08a3a}
-    .node.s4 circle.bg{fill:rgba(58,158,56,.92);stroke:#9bf59a;stroke-width:4}
-    .node.s4 text.glyph{fill:#ffffff}
+    /* v119(user)：档位只由「名字下三格」表达——不再给头像上色罩、不再换三种描边。
+       一张图上已经有派系环、喜/厌、问号、选中圈，再加三套档位色就看不清了；
+       数格子（1/2/3 格）比认颜色直观，而且色弱也读得出来。 */
+    .node circle.bg{fill:rgba(106,122,126,.16);stroke:rgba(255,255,255,.22);stroke-width:2}
+    .node text.glyph{fill:#9fb3bd}
+    .node.targeted circle.bg{stroke:rgba(255,255,255,.5)}
     /* v46：头顶接受度胶囊数字——描边保证在任何色底上都读得出 */
     .node text.score-badge-text{paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:2px;stroke-linejoin:round}
 
@@ -573,7 +590,7 @@
     .decision-footer .hint-strip{display:none;font-size:12px;text-align:center;line-height:1.45;white-space:normal;min-width:0}
     .decision-footer .hint-strip.show{display:block;color:var(--muted)}
     .decision-footer .hint-strip.warn{display:block;color:var(--danger);font-weight:600}
-    .decision-footer #runBtn{width:min(520px,100%);min-width:280px;margin:0 auto;font-size:15px;padding:0 28px;height:50px;display:flex;align-items:center;justify-content:center}
+    .decision-footer #runBtn{flex:1 1 auto;width:auto;min-width:0;margin:0;font-size:15px;padding:0 22px;height:50px;display:flex;align-items:center;justify-content:center}
     #runBtn:disabled{box-shadow:none;background:rgba(255,255,255,.07);color:#9fb3bd;opacity:1;border:1px solid var(--border)}
     .predict-box-footer textarea{width:100%;min-height:48px;max-height:48px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:inherit;font-size:13px;resize:none;background:#0d1e2a !important;color:var(--text) !important;transition:border-color 0.2s ease,box-shadow 0.2s ease;line-height:1.6;color-scheme:dark}
     /* v30：手机上预估条改成可横滑——原来 nowrap + ellipsis 只显示得下第一个人 */
@@ -934,7 +951,9 @@
     /* v64：提示与按钮贴紧，中间不留缝 */
     .decision-footer-inner{gap:1px!important}
     /* v118：再紧凑——提示行藏起来（按钮文案本身就在说该做什么），只留徽章+按钮 */
-    .decision-footer #runBtn{height:38px;width:100%;min-width:0;font-size:14px;border-radius:11px}
+    .decision-footer #runBtn{height:38px;flex:1 1 auto;width:auto;min-width:0;font-size:13.5px;padding:0 12px;border-radius:11px}
+    .fb-actions{gap:7px}
+    .fb-pick{height:38px;padding:0 10px;font-size:12.5px;border-radius:11px;max-width:58%}
     .decision-footer .fb-chip{font-size:11px;padding:2px 8px}
     .decision-footer .hint-strip{display:none!important}
     .predict-box-footer{padding-right:0}
@@ -2491,7 +2510,7 @@
               <ul class="mh-list">
                 <li><span class="mh-halo"></span><span><b>洋红圈</b>＝这次选中的目标。点一下选，再点一下取消；选满后要先点掉一个才能换人。</span></li>
                 <li><b class="mh-q">?</b><span>＝还没访谈过：只知道他动了，不知道他站在哪一格。数字＝访谈后的说服度（0–100）。</span></li>
-                <li class="mh-tiers"><span class="mh-dot initial"></span><b>初步理解</b><span class="mh-dot qualified"></span><b>有限认同</b><span class="mh-dot full"></span><b>完全配合</b><span class="mh-note">底色和名字下三格同步显示</span></li>
+                <li class="mh-tiers"><span class="mh-bars"><i class="on"></i><i></i><i></i></span><b>初步理解</b><span class="mh-bars"><i class="on"></i><i class="on"></i><i></i></span><b>有限认同</b><span class="mh-bars"><i class="on"></i><i class="on"></i><i class="on"></i></span><b>完全配合</b><span class="mh-note">名字下面三个小格：填满几格就是第几档。没访谈过的人不显示档位，只挂一个「?」。</span></li>
                 <li><b class="mh-like">喜</b><b class="mh-dislike">厌</b><span>＝吃这套动作 / 反感这套动作。访谈过才看得到。</span></li>
                 <li><i class="mh-line solid"></i><span><b>实线箭头</b>＝正式汇报线：往下推省力，往上撬难。</span></li>
                 <li><i class="mh-line dash"></i><span><b>虚线</b>＝台面下的私交：访谈任一端才显示、才生效，扩散比正式线更强。</span></li>
@@ -2501,9 +2520,9 @@
             <div class="stage-legend legend-net">
               <span><i class="lg-line solid"></i>汇报线</span>
               <span><i class="lg-line dash"></i>私交</span>
-              <span><i class="lg-dot initial"></i>初步理解</span>
-              <span><i class="lg-dot qualified"></i>有限认同</span>
-              <span><i class="lg-dot full"></i>完全配合</span>
+              <span class="lg-tier"><i class="on"></i><i></i><i></i>初步理解</span>
+              <span class="lg-tier"><i class="on"></i><i class="on"></i><i></i>有限认同</span>
+              <span class="lg-tier"><i class="on"></i><i class="on"></i><i class="on"></i>完全配合</span>
               <span class="sl-halo"><i></i>已选目标</span>
             </div>
             <div class="map-slot-hint">
@@ -2535,17 +2554,20 @@
 
     <!-- v61：全局推进栏——从第一回合到结算，所有推进都走这一条 -->
     <!-- v62：去掉「预计影响」，栏里只留"这是第几回合、现在该做什么"，效果交给执行后的反馈 -->
+    <!-- v119：推进栏和「选动作」合并成一个模块——左边挑动作，右边确定。
+         以前手机上是两颗各管一半的按钮：一颗浮在图上（会压住节点），一颗贴在底栏，
+         学生要在两个地方来回找。现在同一行：左＝开合动作抽屉，右＝执行。 -->
     <div class="decision-footer" id="decisionFooter" role="region" aria-label="推进流程">
       <div class="decision-footer-inner">
         <div class="fb-status">
           <span class="hint-strip show" id="hintText">先选一个动作</span>
         </div>
-        <button class="btn btn-primary" id="runBtn">① 先选一个动作</button>
+        <div class="fb-actions">
+          <button type="button" class="btn fb-pick" id="actionSheetBtn" aria-label="选择动作" aria-expanded="false" aria-controls="actionRail">🎯 选动作</button>
+          <button class="btn btn-primary" id="runBtn">② 确定</button>
+        </div>
       </div>
     </div>
-
-    <!-- v116：悬浮「选动作」按钮——决策页右下角，动作抽屉的开关 -->
-    <button type="button" id="actionSheetBtn" aria-label="选择动作">🎯 选动作</button>
 
     <!-- v118：删掉常驻「网络图」页。决策页本身就是网络图，独立一页只剩重复；
          那一页的读图注释（红圈/问号/档位色/喜厌/❄/线型）已搬到决策页的「? 读图」。 -->
@@ -4640,14 +4662,21 @@ window.addEventListener('i18n:changed', ()=>{
 (function bindMapHelp(){
   const btn=el('mapHelpBtn'), panel=el('mapHelp');
   if(!btn || !panel) return;
+  const stage=el('decisionStage');
   const set=(open)=>{
     panel.hidden=!open;
     btn.setAttribute('aria-expanded', open?'true':'false');
     btn.textContent = open ? '✕ 收起' : '? 读图';
+    /* v119：窄屏时说明是图下方的一块，展开要把图例让开 */
+    if(stage) stage.classList.toggle('help-open', !!open);
+    if(open && !railIsPersistent()){
+      try{ panel.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){}
+    }
   };
   btn.addEventListener('click',(e)=>{ e.stopPropagation(); set(panel.hidden); });
   panel.addEventListener('click',(e)=>e.stopPropagation());
-  document.addEventListener('click',()=>{ if(!panel.hidden) set(false); });
+  /* 桌面浮层：点空白处收起。手机上是页面里的一块，点哪儿都不该把它关掉 */
+  document.addEventListener('click',()=>{ if(!panel.hidden && railIsPersistent()) set(false); });
   document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && !panel.hidden) set(false); });
 })();
 
@@ -4998,7 +5027,9 @@ function drawNetwork(svgId, forceView){
     }
 
     // Avatar image (if available)
-    if(AVATARS[id]){
+    /* v119：pm 没有头像文件，以前落到「无头像」分支，画成一个 ● 和名字「你」——
+       整局那个"你自己"就是图中间一个灰点。现在 pm 一律走青色圆点那条分支。 */
+    if(AVATARS[id] || id==='pm'){
       if(id==='pm'){
         // "You" = plain teal circle with 你 label, no avatar
         const pmCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -5031,19 +5062,8 @@ function drawNetwork(svgId, forceView){
       img.setAttribute('opacity','1');
       img.setAttribute('filter','grayscale(0)');
       nodeG.appendChild(img);
-      /* v46(user)：三档状态色罩——盖在头像上、裁切到头像圆。有限认同=琥珀半透明，
-         完全配合=强绿（头像几乎全绿但仍可辨人），初步理解=冷灰降饱和。
-         v51：未访谈的人一律中性灰罩——档位是访谈解锁的信息，没谈过就只留问号，不靠颜色泄露档位。 */
-      const _seenTint=knowsSecret(id);
-      const _tier=_seenTint?(p.status>=4?2:p.status===3?1:0):-1;
-      const _tint=document.createElementNS('http://www.w3.org/2000/svg','rect');
-      _tint.setAttribute('class','status-tint');
-      _tint.setAttribute('x',p.x-23*NSCALE); _tint.setAttribute('y',YF(p.y)-23*NSCALE);
-      _tint.setAttribute('width',(46*NSCALE).toFixed(1)); _tint.setAttribute('height',(46*NSCALE).toFixed(1));
-      _tint.setAttribute('clip-path','url(#clip-'+svgId+'-'+id+')');
-      _tint.setAttribute('fill',_tier===2?'rgba(34,126,34,.78)':_tier===1?'rgba(224,138,58,.34)':(_tier===0?'rgba(90,110,118,.42)':'rgba(90,110,118,.28)'));
-      _tint.setAttribute('pointer-events','none');
-      nodeG.appendChild(_tint);
+      /* v119(user)：头像不再上档位色罩。档位统一交给名字下面的三格——
+         一张脸上压一层绿/琥珀，再加上派系环、喜/厌角标，颜色多到互相打架。 */
       }
     } else {
       const glyph=document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -5088,7 +5108,8 @@ function drawNetwork(svgId, forceView){
       } else {
         const _sc=Math.max(0,Math.min(100,Math.round(p.score)));
         const _tier=p.status>=4?2:p.status===3?1:0;
-        _badgeFill=_tier===2?'#2a7d28':_tier===1?'#c97a24':'#4a6572';
+        /* v119：访谈过的数字统一中性底——档位交给名字下三格，徽章只负责「多少分」 */
+        _badgeFill='#33454f';
         _badgeGlyph=String(_sc); _badgeSize=_sc>=100?8.5:10; _badgeR=_sc>=100?11:10;
       }
       const ivBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -5173,19 +5194,21 @@ function drawNetwork(svgId, forceView){
       const _nameLines=wrapName(_dispName).length;
       const _nameTop=YF(p.y)+(NSCALE>1?34:40)*NSCALE;
       const _barY=_nameTop + (_nameLines-1)*(NSCALE>1?12:14)*NSCALE + 5*NSCALE;
-      const _cw=8*NSCALE, _ch=5*NSCALE, _gap=2.5*NSCALE;
+      /* v119(user)：三格一律同一个颜色，只靠「填了几格」读档位——
+         以前三格三种色（灰/橙/绿），要和图例对色才看得懂；现在是 1 格 / 2 格 / 3 格。 */
+      const _cw=10.5*NSCALE, _ch=6.5*NSCALE, _gap=3*NSCALE;
       const _totalW=_cw*3+_gap*2;
-      const _tierColors=['#77898e','#e08a3a','#5ab84a'];
       for(let t=0;t<3;t++){
+        const _on=t<=_tier;
         const _seg=document.createElementNS('http://www.w3.org/2000/svg','rect');
         _seg.setAttribute('class','tier-bar-seg');
         _seg.setAttribute('x',p.x-_totalW/2+t*(_cw+_gap));
         _seg.setAttribute('y',_barY);
         _seg.setAttribute('width',_cw.toFixed(1)); _seg.setAttribute('height',_ch.toFixed(1));
-        _seg.setAttribute('rx',(1.5*NSCALE).toFixed(1));
-        _seg.setAttribute('fill',t<=_tier?_tierColors[t]:'rgba(255,255,255,.16)');
-        _seg.setAttribute('stroke',t<=_tier?'#fff':'rgba(255,255,255,.3)');
-        _seg.setAttribute('stroke-width',(0.8*NSCALE).toFixed(1));
+        _seg.setAttribute('rx',(1.6*NSCALE).toFixed(1));
+        _seg.setAttribute('fill',_on?'#3ecf9a':'rgba(6,17,26,.55)');
+        _seg.setAttribute('stroke',_on?'#3ecf9a':'rgba(255,255,255,.42)');
+        _seg.setAttribute('stroke-width',(0.9*NSCALE).toFixed(1));
         _seg.setAttribute('pointer-events','none');
         nodeG.appendChild(_seg);
       }
@@ -5574,13 +5597,19 @@ function updateFlowBar(){
   }); };
   const say=(txt,cls)=>{ if(!hint) return; hint.textContent=txt; hint.className='hint-strip '+(cls||'show'); };
 
-  /* v116：悬浮「选动作」按钮——只在决策页、未结束、无结算卡时出现 */
+  /* v119：「选动作」并进推进栏左侧——只在窄屏出现（桌面右栏常驻，不用挑）。
+     开着的时候它变成「收起」，一颗按钮管开合，和右边的确定挨在一起。 */
   const sheetBtn=el('actionSheetBtn');
   if(sheetBtn){
-    /* v117：只在右栏收成抽屉的窄屏上出现；桌面右栏常驻，不需要这颗浮动按钮 */
-    const showBtn=(!railIsPersistent() && scr==='decision' && !state.ended && !modalOpen && !railOpen());
-    sheetBtn.style.display=showBtn?'inline-block':'none';
-    if(showBtn) sheetBtn.textContent=(state.selectedAction===null?'🎯 选动作':`🎯 已选「${ACTIONS[state.selectedAction].label}」· 改选`);
+    const showBtn=(!railIsPersistent() && scr==='decision' && !state.ended && !modalOpen);
+    sheetBtn.style.display=showBtn?'block':'none';
+    if(showBtn){
+      const open=railOpen();
+      sheetBtn.classList.toggle('open', open);
+      sheetBtn.setAttribute('aria-expanded', open?'true':'false');
+      sheetBtn.textContent = open ? '✕ 收起'
+        : (state.selectedAction===null ? '🎯 选动作' : `已选：${ACTIONS[state.selectedAction].label}`);
+    }
   }
   /* ① 结算卡片开着：按钮变成"进入下一回合"（卡片里不再放按钮） */
   if(modalOpen && !state.ended){
@@ -5606,7 +5635,7 @@ function updateFlowBar(){
   if(scr==='log'){ btn.disabled=false; btn.textContent='回到决策 →'; say('复盘完就继续'); return; }
   /* ④ 决策页：三步 */
   if(state.selectedAction===null){
-    btn.disabled=true; btn.textContent='① 先选一个动作'; setStep(1);
+    btn.disabled=true; btn.textContent='② 确定'; setStep(1);
     say('挑一张动作卡，开始这一回合。'); return;
   }
   const a=ACTIONS[state.selectedAction];
@@ -5616,9 +5645,10 @@ function updateFlowBar(){
   const ready=(tCountOk(a,state.selectedTargets.length) && wait===0 && state.resources>=actionCostNow(a));
   btn.disabled=!ready;
   const needMore = a.need>0 ? Math.max(0, tMin(a)-state.selectedTargets.length) : 0;
+  /* v119：按钮和「选动作」并排，位置不够——文案压到最短，细节留给上面的提示行 */
   btn.textContent = ready
-    ? `▶ 执行「${a.label}」`
-    : (needMore>0 ? `② 还要再选 ${needMore} 人` : '这一回合动不了 · 换一个动作');
+    ? '▶ 确定执行'
+    : (needMore>0 ? `还差 ${needMore} 人` : (wait>0 ? `还需等 ${wait} 轮` : '资源不够 · 换动作'));
   setStep(ready ? 3 : 2);
   let h=`已选动作：${a.label}`;
   const problems=[];
@@ -5638,6 +5668,24 @@ function updateFlowBar(){
   else if(warnings.length){ say(h + ' · ' + warnings.join('；') + '，确认强行执行', 'warn'); }
   else { say(h + ' · 点下面的按钮执行'); }
 }
+/* v119：推进栏高度写进 CSS 变量——手机抽屉要停在它上面，底栏才一直露着 */
+function syncFooterMetrics(){
+  const f=el('decisionFooter');
+  if(!f) return;
+  const r=f.getBoundingClientRect();
+  if(!r.height) return;
+  /* 量「视口底 → 推进栏顶」这一段，而不是栏本身的高度：
+     平板/宽屏下标签栏会消失，--tabbar-h 就成了过期的旧值，只按栏高算会多留一条缝。 */
+  const off=Math.max(0, Math.round(window.innerHeight - r.top));
+  if(off>0) document.documentElement.style.setProperty('--footer-h', off+'px');
+}
+window.addEventListener('resize', ()=>{ try{ syncFooterMetrics(); }catch(_){} });
+/* 文案/字体会改变栏高（中英切换、回合数从 1 位变 2 位），交给 ResizeObserver 自己跟 */
+(function observeFooter(){
+  const f=el('decisionFooter');
+  if(!f || typeof ResizeObserver==='undefined') return;
+  try{ new ResizeObserver(()=>{ try{ syncFooterMetrics(); }catch(_){} }).observe(f); }catch(_){}
+})();
 /* 兼容旧调用点 */
 function updateRunButton(){ updateFlowBar(); }
 
@@ -6007,7 +6055,7 @@ function debrief(){
   const _tipped = state.tippingPointReached || (_ids2.length>0 && _active/_ids2.length >= 1/3);
   if(_tipped){
     out.push({tag:'越过临界点', k:'good',
-      t:`第 ${state.tippingPointRound} 回合你越过了临界点——「有限认同」以上的人超过 1/3。此后观望的心理成本变高，广覆盖对还没认同的人的渗透从 40% 提到 58%。真实变革里这个点一旦过了，事情就开始自己往前走；过不了，你永远在推石头。`});
+      t:`第 ${state.tippingPointRound} 回合你越过了临界点——「有限认同」以上的人超过 1/3。此后观望的心理成本变高，广覆盖对还没认同的人的力度整体抬一档（最冷的从五五折提到七折，初步理解的从七折提到九折）。真实变革里这个点一旦过了，事情就开始自己往前走；过不了，你永远在推石头。`});
   } else {
     out.push({tag:'没过临界点', k:'tip',
       t:`终局「有限认同」以上只有 ${_active}/${_ids2.length} 人，始终没到 1/3 的临界点。在临界点之前，每一步都要你亲自推；过了之后，观望者会因为"多数人都在做"而自己走过来。所以早期该做的不是广覆盖，而是尽快把 1/3 的人推到"有限认同"。`});
@@ -6919,7 +6967,8 @@ function buildPeopleImpact(before, after){
 /* =========================================================
    v27：临界点（tipping point）
    「有限认同及以上」的人一旦占到 1/3，观望者的心理成本就变了：
-   继续不动意味着站在少数人那边。此后广覆盖对还没认同的人的力度从 40% 提到 58%。
+   继续不动意味着站在少数人那边。此后广覆盖对还没认同的人的力度整体抬一档：
+   最冷的从五五折提到七折，初步理解的从七折提到九折（即 broadResistanceFactor 里的 ×1.45）。
    这是一次性事件，也是整局最有教学价值的一刻。
    ========================================================= */
 function checkTippingPoint(){
@@ -6958,10 +7007,10 @@ function checkTippingPoint(){
   /* v118：拆成几条独立明细，不再拼成一个长句。
      ① 日志里每条一句话更好读；② 长句末尾还挂着动态名单，英文词典只能整串匹配，
      一旦拼接就半中半英——分开以后每条都能对上自己的整句译文。 */
-  const parts=[`🔥 临界点被触发（第 ${state.round} 回合）：组织里已经有 ${active}/${ids.length} 人进入「有限认同」以上，超过 1/3。规范变了——继续不动开始有社交成本。你的可信度 +1（现 ${state.credibility}），此后广覆盖动作对还没认同的人的力度提到七成。`];
+  const parts=[`🔥 临界点被触发（第 ${state.round} 回合）：组织里已经有 ${active}/${ids.length} 人进入「有限认同」以上，超过 1/3。规范变了——继续不动开始有社交成本。你的可信度 +1（现 ${state.credibility}），此后广覆盖动作对还没认同的人的力度整体抬一档：最冷的从五五折提到七折，初步理解的从七折提到九折。`];
   if(flipped.length) parts.push(`当场跨过转化线的有 ${flipped.length} 人：${flipped.join('、')}。`);
   if(pushed.length) parts.push(`另有 ${pushed.length} 人往上走了一档：${pushed.join('、')}。`);
-  parts.push('此后广覆盖动作对还没动的人的渗透力提到七成——但最后一跳仍然要你亲自去打穿。');
+  parts.push('此后广覆盖对还没动的人的力度整体抬一档——但最后一跳仍然要你亲自去打穿。');
   return parts;
 }
 
