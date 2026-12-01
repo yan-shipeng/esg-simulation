@@ -6089,6 +6089,11 @@ function chooseAction(idx, opts){
     state.selectedAction=null;
     state.selectedTargets=[];
     state.targetHint='';
+    /* v61：收回时把这张卡的「详细参数」一起收起来。
+       选中时这里会 detailsOpen.add(a.id) 把参数摊开；当时没管收回，
+       结果解选后卡片还挂着摊开的参数区，比同组其他卡片高出一截（桌面 209 vs 170），
+       看起来像"尺寸变了"。收回就等于退出这次查看，参数一并归位。 */
+    if(state.detailsOpen) state.detailsOpen.delete(a.id);
     focusToken++;
     render();
     if(anchorTop!==null){
