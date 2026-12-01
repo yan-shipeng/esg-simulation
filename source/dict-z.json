@@ -11,12 +11,12 @@
  "讲师": "Instructor",
  "学员": "Learner",
  "执行此动作消耗的资源数": "Resources this action consumes",
- "先点讲师（必须完全配合），再点三位学员": "Tap the instructor first (must be Fully Committed), then three learners",
+ "先点讲师（必须完全配合），再点一到三位学员": "Tap the instructor first (must be Fully Committed), then one to three learners",
  "先点一位": "First tap a",
- "的人当讲师，再点三位还没动的学员。学员跟他有没有私交，直接决定这堂课有没有人真听。": " person as instructor, then tap three learners who haven't moved yet. Whether they have personal ties with him directly decides whether anyone in this session truly listens.",
+ "的人当讲师，再点一到三位还没动的学员。学员跟他有没有私交，直接决定这堂课有没有人真听。": " person as instructor, then tap one to three learners who haven't moved yet. Whether they have personal ties with him directly decides whether anyone in this session truly listens.",
  "需要指定 ": "Requires selecting ",
  "此动作影响所有人物，无需选择目标": "This action affects everyone — no target selection needed",
- "🎓 1 讲师 + 3 学员": "🎓 1 instructor + 3 learners",
+ "🎓 1 讲师 + 1–3 学员": "🎓 1 instructor + 1–3 learners",
  "一个人都还没动，讲了也是愿景": "Nobody has moved yet — a bulletin would be pure vision talk",
  "条件不满足": "Requirements not met",
  "讲师必须是已经转化的人——先有人真的信了，才谈得上让他去带人。": "The instructor must be someone already converted — someone has to truly believe before they can lead others.",
@@ -572,5 +572,6 @@
  "🎤 一位证人：${a} 上台讲了十分钟自己的做法。只有一位，但现场感让这段话的分量远超通报。": "🎤 One witness: ${a} spent ten minutes on stage explaining his own approach. Only one — but the live setting made it hit far harder than any briefing.",
  "⚠️ 没有证人：你讲的是「该怎么做」，但一个跑通的人都没有。听众客气地记了笔记，心里想的是「成没成过」。": "⚠️ No witness: you explained \"how it should be done\", but not a single person has made it work. The audience politely took notes, wondering \"has this ever actually worked?\".",
  "⚠️ 空课堂：完全没人动过的组织里，大课就是一次漂亮的空转。可信度 -2（结算 +1 后净 -1）——他们记住了你「讲得多、做得少」。": "⚠️ Empty room: in an organization where nobody has moved, a big lecture is a beautiful spin of the wheels. Credibility -1 — they'll remember you as \"all talk, little action\".",
- "坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。一次至少谈 2 个人、最多 4 个：2 人耗 1 份资源，3 人耗 2 份，4 人耗 4 份——人越多越省回合，但总花费非线性上涨。无论谈几个，每个人的动作偏好、当前档位、隐藏目标和台面下的关系都一次看清。它几乎不推人：一次只值 1 分。被同一场约谈卷进来的人，彼此也会熟络一分。": "Sit down and ask, without pushing. Find out what he is really worried about, what moves him, and who he is actually close to. Each session covers at least 2 people, at most 4: 2 people cost 1 resource, 3 cost 2, 4 cost 4 — the more people, the more rounds you save, but the total cost rises non-linearly. Whoever you interview, their action preference, current stage, hidden goal and off-the-record relationships are all revealed at once. It barely moves people: just 1 point per person. People swept into the same interview also warm up to each other a little."
+ "坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。一次至少谈 2 个人、最多 4 个：2 人耗 1 份资源，3 人耗 2 份，4 人耗 4 份——人越多越省回合，但总花费非线性上涨。无论谈几个，每个人的动作偏好、当前档位、隐藏目标和台面下的关系都一次看清。它几乎不推人：一次只值 1 分。被同一场约谈卷进来的人，彼此也会熟络一分。": "Sit down and ask, without pushing. Find out what he is really worried about, what moves him, and who he is actually close to. Each session covers at least 2 people, at most 4: 2 people cost 1 resource, 3 cost 2, 4 cost 4 — the more people, the more rounds you save, but the total cost rises non-linearly. Whoever you interview, their action preference, current stage, hidden goal and off-the-record relationships are all revealed at once. It barely moves people: just 1 point per person. People swept into the same interview also warm up to each other a little.",
+ "让一个已经走通的人去带一到三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。到了中后期，已经有一批人走通，这堂课就成了把「有限认同」推成「完全配合」的主力工具。先点讲师（必须完全配合），再点一到三位学员。": "Let someone who has walked the path coach one to three who haven't moved. An outside expert can be perfectly right and still hear \"you don't get how things work here\"; with one of their own, persuasion comes from the relationship, not the content. Later on, once a batch of people have made it, this session becomes the main tool for pushing \"Qualified Buy-in\" into \"Full Commitment.\" Tap the instructor first (must be Fully Committed), then one to three learners."
 }
