@@ -111,11 +111,8 @@ css.textContent = [
   '@keyframes fxWipe{from{transform:scale(.04);opacity:1}to{transform:scale(3);opacity:0}}',
   /* 卡片 3D 倾斜 */
   '.fx-tilt{transition:transform .18s ease-out;will-change:transform}',
-  /* 网络图节点呼吸/漂浮 */
-  '.svg-wrapper .node{transform-box:fill-box;transform-origin:center;animation:fxDrift 7s ease-in-out infinite}',
-  '.svg-wrapper .node:nth-of-type(2n){animation-duration:8.4s;animation-delay:-2s}',
-  '.svg-wrapper .node:nth-of-type(3n){animation-duration:6.2s;animation-delay:-4s}',
-  '@keyframes fxDrift{0%,100%{transform:translate(0,0)}30%{transform:translate(1.3px,-1.8px)}65%{transform:translate(-1.5px,1.2px)}}',
+  /* 网络图节点呼吸/漂浮 —— v107 移除：亚像素位移让头像/名字一直发虚，
+     网络图以读得清为先，不要这层特效 */
   /* 网络图光晕层 */
   'canvas.fx-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}',
   /* 拖拽平移期间由 JS 动态设置 touch-action:none，平时不拦手机滚动 */
@@ -167,7 +164,7 @@ css.textContent = [
   '@keyframes fxNoteIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
   '@keyframes fxBigIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}',
   /* 减少动态：全停 */
-  '@media (prefers-reduced-motion: reduce){.screen.active,.kpi .num.fx-pop,.fx-glass,.fx-holo,.svg-wrapper .node,.fx-ms,.fx-wipe i{animation:none!important}}'
+  '@media (prefers-reduced-motion: reduce){.screen.active,.kpi .num.fx-pop,.fx-glass,.fx-holo,.fx-ms,.fx-wipe i{animation:none!important}}'
 ].join('\n');
 document.head.appendChild(css);
 
