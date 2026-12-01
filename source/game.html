@@ -87,8 +87,8 @@
     /* v43：右栏不再自己滚动——面板按内容自然撑开，整页只留一条滚动条 */
     /* v22：右栏已删，决策页单栏；选中动作后网络图进动作卡（桌面手机同一套）。
        地图限宽居中，太宽会把节点拉得太散。 */
-    .map-slot{margin:2px 0 10px}
-    .map-slot .svg-wrapper{height:360px;max-width:720px;margin:6px auto 0}
+    .map-slot{margin:2px 0 10px;display:block;min-height:1px}
+    .map-slot .svg-wrapper{height:360px;width:100%;max-width:720px;margin:6px auto 0}
     @media (max-width:820px){
       .target-selector{padding:10px}
       .map-slot{margin-left:-2px;margin-right:-2px}
@@ -4439,10 +4439,11 @@ function renderDetail(id, boxId){
    网络图：增量重绘（v13）
    ========================================================= */
 function drawNetwork(svgId, forceView){
-  /* v58：网络图现在有两处（动作卡里一份、常驻网络图页一份）。
-     hidden-park 那份不再渲染——每次 render 画两张图纯属浪费，而且隐藏容器里的
-     SVG 拿不到尺寸，画出来也是空壳。 */
-  if(!svgId || svgId === 'networkSvg2') return;
+  /* v59：网络图回到两处——常驻「网络图」页（#networkSvg1）+ 动作卡选人区（#networkSvg2）。
+     v58 把卡片里那份撤掉只留跳转按钮，学生选中动作后看不到人、选不了人，
+     等于把「点图上的人」这条主路径砍了；现在恢复：卡片里也画一张，
+     尺寸交给 CSS 控制（卡片里更矮，手机上不至于吃掉半屏）。 */
+  if(!svgId) return;
   const svg = el(svgId);
   if(!svg) return;
   svg.innerHTML='';
@@ -4874,16 +4875,10 @@ function updateNodePosition(svgId, personId){
    动作面板
    ========================================================= */
 function renderActions(){
-  /* v58：动作卡里的网络图已经搬到常驻「网络图」页，选人时这里只留一个入口，
-     不再把整张图塞进卡片——手机上一张图占掉半屏，动作卡本身反而看不全。
-     这段要在重建 actionList 之前跑：decisionMapSlot 是卡片里的节点，先改完再整体替换。 */
-  const mapSlot=el('decisionMapSlot');
-  if(mapSlot){
-    mapSlot.innerHTML='<div class="map-slot-hint">👀 关系网看「网络图」页；在这里点人也能选，双击头像看完整人物介绍。</div>'+
-      '<button type="button" class="btn" id="mapSlotJump" style="margin-top:8px">🌐 打开网络图选人</button>';
-    const jump=el('mapSlotJump');
-    if(jump) jump.addEventListener('click',()=>{ showScreen('network'); });
-  }
+  /* v59：动作卡里恢复网络图。占位槽由 buildActionCard 直接输出
+     <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>，
+     不再在这里改 innerHTML——render() 重建 actionList 会把这里的改动冲掉，
+     图就成了空白盒子（这轮踩过的坑）。 */
   const box=el('actionList'); box.innerHTML='';
   /* v91：制度锚定提示——只在窗口期内出现，用学生能看懂的话说清「这段时间制度在替你盯着」 */
   if(state.ruleAnchor>0){
@@ -4992,7 +4987,7 @@ function buildActionCard(a, idx){
     const toggleIcon=state.selectedAction===idx?'▼':'▶';
 
     const targetsHtml = a.need ? `<div class="target-selector ${state.selectedAction===idx?'show':''}">
-      ${state.selectedAction===idx?'<div class="map-slot" id="decisionMapSlot"><div class="map-slot-hint">🖱 点图上的节点选人；双击头像看完整人物介绍。</div></div>':''}
+      ${state.selectedAction===idx?'<div class="map-slot" id="decisionMapSlot"><div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div><div class="map-slot-hint">🖱 点图上的节点选人；双击头像看完整人物介绍。</div></div>':''}
       <div class="target-selector-header">
         <div class="target-selector-title">${a.roleMode==='teacher'?'选择讲师与学员':a.roleMode==='transfer'?'先点要调整的人，再点新上级':'选择目标人物'}</div>
         <div class="target-selector-count">${a.roleMode==='teacher'
@@ -7560,15 +7555,20 @@ function buildTrendCard(title, series, color, ymin, ymax){
 function render(){
   /* v19：两张 SVG 必须先画——renderActions 重建动作列表会把搬进去的
      .svg-wrapper 连同整张 SVG 一起摘出文档，之后再按 id 就找不到了。 */
-  /* v58：常驻网络图页的图 id 是 networkSvg1；动作卡里那份 networkSvg2 已不再绘制。
+  /* v59：两张图都要画——常驻「网络图」页（networkSvg1）＋ 动作卡选人区（networkSvg2）。
+     卡片那张在 renderActions 里重建，所以必须在这里先画好（顺序不能反）。
      view 状态由 networkViewState 决定（正式线 / 私交线 / 全部）。 */
-  renderTop(); drawNetwork('networkSvg1', (state && state.netView) || 'all');
-  renderActions(); updateRunButton();
+  renderTop();
+  drawNetwork('networkSvg1', (state && state.netView) || 'all');
+  /* 卡片里的图 node 在 renderActions 建好之后才存在，所以先建后画 */
+  renderActions();
+  drawNetwork('networkSvg2', (state && state.netView) || 'all');
+  updateRunButton();
   try{ updatePassBanner(); }catch(_){}
   if(!state.focusedNode && Object.keys(state.people).length>0) state.focusedNode='pm';
   if(state.currentScreen==='log') renderLogScreen();
-  /* v19：选中有目标的动作后，决策页右栏的网络图搬进动作卡的选人区；
-     renderActions 每次重建卡片，所以搬图必须在每次 render() 末尾幂等地做。 */
+  /* v59：卡片里的图已经由 renderActions 直接建好并画过，不再需要搬图；
+     这里只补一次「卡片里选人后点节点」的绑定（mountDecisionMap 现在是轻量壳）。 */
   try{ mountDecisionMap(); }catch(_){}
   /* v24：底部抽屉资料窗跟着 render 刷新（回合推进后分数/状态会变） */
   try{ if(state._popNode && _nodePopEl && _nodePopEl.classList.contains('open')){ renderDetail(state._popNode,'npBody'); } }catch(_){}
@@ -7692,10 +7692,10 @@ function renderPeopleOverview(){
 let _dmWrap=null, _dmCap=null;   /* v28：renderActions 重建会把图和图注一起摘出文档，
   getElementById 只查文档树——caption 第一次选人后就永远丢失（卡片瞬矮 42px、页面上跳）。
   两个模块级兜底引用保证每次搬图都带上图注。 */
-/* v58：网络图搬家了——现在是常驻的「网络图」页（#networkSvg1）。
-   动作卡里不再搬图，只放一个跳转入口。这个函数保留成空壳，
-   免得别处的调用要逐个改。 */
-function mountDecisionMap(){ /* no-op (v58) */ }
+/* v59：卡片里的图不再"搬"，直接在卡片里建（renderActions 内联 #networkSvg2）。
+   节点点击/双击的绑定在 drawNetwork 里就一并做好了，所以这里不需要再做任何事——
+   保留成幂等空壳，只为兼容老的 resize / render 调用点。 */
+function mountDecisionMap(){ /* no-op (v59) */ }
 window.addEventListener('resize', ()=>{ try{ mountDecisionMap(); }catch(_){} });
 
 /* v24：底部抽屉资料窗——单击节点从屏幕底边滑出完整档案（桌面手机同一形态）。
