@@ -138,9 +138,20 @@
     .mh-line{flex:0 0 auto;width:22px;height:0;border-top:2px solid #0d8b96;margin-top:8px}
     .mh-line.dash{border-top-style:dashed;border-top-color:#e0a050}
     .mh-snow{flex:0 0 auto;color:#8fb9d4;font-size:13px}
+    .mh-tap{flex:0 0 auto;color:#8fb9d4;font-size:13px;font-weight:800}
     .map-help .mh-list li.mh-tiers{gap:5px}
     .mh-tiers b{margin-right:5px}
     .mh-note{flex:1 1 100%;color:#8fb2c2;font-size:11px;margin-top:1px}
+    /* v120：窄屏（右栏收成抽屉）时，读图说明是图下面的一块，不是浮层——
+       浮层会盖住人、也会被视口切掉。由 JS 打 .help-inline（和抽屉同一个断点）。 */
+    #decisionStage.help-inline .map-help{position:static;width:100%;max-height:none;margin:8px 0 0;
+      box-sizing:border-box;border-radius:11px;padding:11px 12px 12px;z-index:auto;
+      font-size:11.5px;line-height:1.55;box-shadow:none;background:rgba(13,32,44,.92)}
+    #decisionStage.help-inline .map-help .mh-list{gap:6px}
+    #decisionStage.help-inline .map-help .mh-list li>span:last-child{flex:1 1 100%}
+    #decisionStage.help-inline .map-help .mh-title{margin-bottom:6px}
+    #decisionStage.help-inline.help-open .stage-legend,
+    #decisionStage.help-inline.help-open .map-slot-hint{display:none}
     .stage-legend{margin:4px 0 5px;font-size:11px;gap:5px 12px;color:#8fb2c2}
     .stage-legend .lg-line{width:17px}
     .stage-legend .lg-dot{width:9px;height:9px}
@@ -167,16 +178,9 @@
       .stage-legend .lg-dot{width:8px;height:8px}
       .lg-tier i{width:5px;height:9px}
       .stage-tool{padding:4px 8px;font-size:11px}
-      /* v119：手机上不再用浮层——浮层里的字会被视口切掉。
-         改成图下方的一块（正好用掉图下的空白），展开时图例和提示行让位。 */
-      .map-help{position:static;width:100%;max-height:none;margin:6px 0 0;
-        box-sizing:border-box;border-radius:11px;padding:11px 12px 12px;
-        font-size:11.5px;line-height:1.5;box-shadow:none;background:rgba(13,32,44,.92)}
-      .map-help .mh-list{gap:6px}
-      .map-help .mh-list li>span:last-child{flex:1 1 100%}
-      .map-help .mh-title{margin-bottom:6px}
-      #decisionStage.help-open .stage-legend,
-      #decisionStage.help-open .map-slot-hint{display:none}
+      .map-help{top:40px;right:6px;width:calc(100% - 12px);max-height:56vh}
+      /* v120：推进栏左边那颗就是「选动作」，这行提示多余，还会被底栏压住 */
+      .map-slot-hint{display:none}
     }
     /* v117：决策页把顶部读数条压矮——这一页的主角是网络图，六张大卡占掉 160px 不值得。
        只在决策页生效（body.decision-active 由 showScreen 切换），任务页/复盘页照旧。 */
@@ -208,7 +212,7 @@
       .action-rail{position:fixed;left:0;right:0;top:auto;
         bottom:var(--footer-h,56px);
         z-index:1250;max-height:min(72dvh, calc(100dvh - var(--footer-h,56px) - 18px));
-        transform:translateY(calc(100% + 60px));
+        transform:translateY(calc(100% + var(--footer-h,56px) + 28px));
         transition:transform .26s ease;border-radius:18px 18px 0 0;
         padding:0 14px 14px;border-bottom:none;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
       .action-rail.open{transform:translateY(0)}
@@ -581,6 +585,8 @@
     .decision-footer-inner{max-width:1240px;margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
     body.sim-active .decision-footer{display:block}
     body.sim-active .app{padding-bottom:104px}
+    /* v120：决策页的图一直撑到推进栏上方，页面不需要再为固定底栏留空 */
+    body.sim-active.decision-active .app{padding-bottom:0}
     .fb-status{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%}
     .fb-chip{
       flex:0 0 auto;padding:3px 9px;border-radius:999px;white-space:nowrap;
@@ -715,6 +721,12 @@
       #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{height:260px !important}
       #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2{max-height:none !important;overflow:visible !important}
       .swipe-hint{display:flex !important}
+    }
+    /* v120：决策页的图已经撑到推进栏上方，再留 130px 内边距只会多出一整屏空白 */
+    @media (max-width:1099px){
+      body.decision-active #screen-decision{padding-bottom:0}
+      /* 读图展开时页面会变长，给底部留出能滚过推进栏的余量 */
+      #decisionStage.help-inline.help-open .map-help{margin-bottom:calc(var(--footer-h,56px) + 10px)}
     }
     @media (max-width:768px){.hud{grid-template-columns:repeat(3,1fr)}.title{font-size:28px}.hero h2{font-size:32px}.layout{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:flex-start}.action{padding:12px}.chips{flex-wrap:wrap}.targets{flex-direction:column}.target{width:100%}.modal-card{padding:20px}.sidebar{margin-top:20px}}
     @media (max-width:640px){.hud{grid-template-columns:repeat(2,1fr)}.title{font-size:24px}.hero h2{font-size:28px}.section{padding:16px}.action{padding:10px;font-size:13px}.action-header{flex-direction:column}.chip{font-size:11px}.landing{grid-template-columns:1fr}.sidebar{margin-top:20px}}
@@ -953,7 +965,7 @@
     /* v118：再紧凑——提示行藏起来（按钮文案本身就在说该做什么），只留徽章+按钮 */
     .decision-footer #runBtn{height:38px;flex:1 1 auto;width:auto;min-width:0;font-size:13.5px;padding:0 12px;border-radius:11px}
     .fb-actions{gap:7px}
-    .fb-pick{height:38px;padding:0 10px;font-size:12.5px;border-radius:11px;max-width:58%}
+    .fb-pick{height:38px;padding:0 10px;font-size:12px;border-radius:11px;max-width:64%}
     .decision-footer .fb-chip{font-size:11px;padding:2px 8px}
     .decision-footer .hint-strip{display:none!important}
     .predict-box-footer{padding-right:0}
@@ -2515,6 +2527,7 @@
                 <li><i class="mh-line solid"></i><span><b>实线箭头</b>＝正式汇报线：往下推省力，往上撬难。</span></li>
                 <li><i class="mh-line dash"></i><span><b>虚线</b>＝台面下的私交：访谈任一端才显示、才生效，扩散比正式线更强。</span></li>
                 <li><b class="mh-snow">❄</b><span>＝这一轮不管他，他会自然往回掉；推到「有限认同」才站得住。</span></li>
+                <li><b class="mh-tap">ⓘ</b><span>点一下头像看他的现状；双击看完整人物介绍。</span></li>
               </ul>
             </div>
             <div class="stage-legend legend-net">
@@ -4615,6 +4628,7 @@ function placeActionRail(){
   const narrow=!railIsPersistent();
   if(narrow){ if(rail.parentElement!==document.body) document.body.appendChild(rail); }
   else { if(rail.parentElement!==grid) grid.appendChild(rail); }
+  try{ syncHelpMode(); }catch(_){}
 }
 function openActionSheet(){
   if(railIsPersistent()) return;
@@ -4669,6 +4683,8 @@ window.addEventListener('i18n:changed', ()=>{
     btn.textContent = open ? '✕ 收起' : '? 读图';
     /* v119：窄屏时说明是图下方的一块，展开要把图例让开 */
     if(stage) stage.classList.toggle('help-open', !!open);
+    try{ syncStageSize(); }catch(_){}
+    try{ drawNetwork('networkSvg2', (state && state.netView) || 'all'); }catch(_){}
     if(open && !railIsPersistent()){
       try{ panel.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){}
     }
@@ -4699,6 +4715,13 @@ function showScreen(name){
   // 滚动到顶部，避免转场景时滑出浮动条后面
   window.scrollTo({top:0,behavior:'instant'});
   /* v60：回到决策页时，让动作列表轻轻亮一下——视线自然落到"该从这里开始" */
+  if(name==='decision'){
+    /* v120：先把消耗条显出来，再量高度、再重画——顺序反了会把图算高 30px，图例会顶到推进栏底下 */
+    try{ updateStageCost(); }catch(_){}
+    try{ syncHelpMode(); }catch(_){}
+    try{ syncStageSize(); }catch(_){}
+    try{ drawNetwork('networkSvg2', (state && state.netView) || 'all'); }catch(_){}
+  }
   if(name==='decision' && !state.ended){
     try{ updateStageCost(); }catch(_){}
     const list=el('actionList');
@@ -4838,13 +4861,18 @@ function drawNetwork(svgId, forceView){
   /* v25：viewBox 按实际人物分布收紧（含下方名字标签），让网络占满画布边缘。
      窄屏侧留白收窄（标签折两行后不用那么宽），同样屏宽网络放到最大。 */
   const NSCALE=(typeof window!=='undefined' && window.innerWidth<821)?1.3:1;
-  /* v50(user)：最右列贴边——viewBox 右侧留白加大、左侧收窄，让整张图在画布里偏左。
-     旧 PADX 左右对称；现在分 PADL / PADR。 */
-  const PADL=(NSCALE>1)?34:46;
-  const PADR=(NSCALE>1)?46:84;
-  /* v50(user)：分数胶囊加上后上下挤——两档都纵向拉伸，把「胶囊 / 头像 / 名字」三段撑开。
-     宽度是缩放瓶颈，纵向拉伸是白捡的空间，图不会变小。桌面 1→1.22，窄屏 1.18→1.32。 */
-  const YSP=(NSCALE>1)?1.32:1.22;
+  const R=26*NSCALE;                                  // 节点半径（含选中圈余量）
+  /* v120：左右留白只留「节点半径 + 名字宽度」要用的那点，其余都让给图 */
+  const PADL=(NSCALE>1)?36:40;
+  const PADR=(NSCALE>1)?44:54;
+  /* 名字：字号和行距都放大一档，手机上图更大之后还读得清 */
+  const NAME_FS=(NSCALE>1)?12.5:13;
+  const NAME_DY=(NSCALE>1?35:41)*NSCALE;              // 名字基线相对节点的偏移
+  const NAME_LH=(NSCALE>1?14:15)*NSCALE;              // 名字行高
+  /* v120：纵向拉伸比例不再写死——按容器的真实宽高比现算（见下面的「铺图」段），
+     容器高就纵向拉开、容器宽就横向拉开，尽量不留空白。 */
+  let YSP=(NSCALE>1)?1.32:1.22;
+  let XSP=1;
   const YC=165;
   const YF=y=>YC+(y-YC)*YSP;
   window.__netY=YF;
@@ -4887,11 +4915,37 @@ function drawNetwork(svgId, forceView){
   };
   const _maxLines=Math.max(1,...Object.values(state.people).filter(pp=>!pp.removed).map(pp=>wrapName(dispName(pp.name)).length));
   /* v50：名字下方加三格档位条，底部留白相应加高，避免被 viewBox 裁掉。 */
-  const LABELBOT=(NSCALE>1)?((34+(_maxLines-1)*12+8+14)*NSCALE):(48+14);
+  const LABELBOT=NAME_DY+(_maxLines-1)*NAME_LH+6.5*NSCALE+15*NSCALE;
+  /* ── v120：按容器比例铺图 ───────────────────────────────────────────
+     原来 YSP 写死 1.22/1.32，容器变高也不管——手机上图被高度卡住（只用掉宽度的八成），
+     平板/桌面上又左右各留一大条空白。现在先量容器，再把多出来的空间分给横/纵间距：
+     容器偏高就纵向拉开（人更疏），容器偏宽就横向拉开，总之把画布填满。 */
+  const _alive=Object.values(state.people).filter(pp=>!pp.removed);
+  let _x0=1e9,_x1=-1e9,_y0=1e9,_y1=-1e9;
+  _alive.forEach(pp=>{ _x0=Math.min(_x0,pp.x); _x1=Math.max(_x1,pp.x); _y0=Math.min(_y0,pp.y); _y1=Math.max(_y1,pp.y); });
+  if(!_alive.length){ _x0=0; _x1=340; _y0=0; _y1=300; }
+  const _spanX=Math.max(1,_x1-_x0), _spanY=Math.max(1,_y1-_y0);
+  const _padY=LABELBOT+48+62;                    // 名字区 + 上留白 + 下留白
+  const _vbW0=_spanX+PADL+PADR, _vbH0=_spanY+_padY;
+  const _host=svg.parentElement||svg;
+  const _hw=_host.clientWidth||0, _hh=_host.clientHeight||0;
+  const _ar=(_hw>8&&_hh>8)?_hw/_hh:0;
+  if(_ar>0){
+    if(_vbW0/_vbH0 < _ar){
+      /* 容器更宽：横向拉开（人左右更疏），最多拉到 1.9 倍 */
+      XSP=Math.min(1.9, Math.max(1, (_ar*_vbH0-PADL-PADR)/_spanX));
+    } else {
+      /* 容器更高：纵向拉开，最多 2.2 倍 */
+      YSP=Math.min(2.2, Math.max(1.02, (_vbW0/_ar-_padY)/_spanY));
+    }
+  }
+  const XC=(_x0+_x1)/2;
+  const XF=x=>XC+(x-XC)*XSP;
   let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
   Object.values(state.people).forEach(pp=>{
     if(pp.removed) return;
-    mnx=Math.min(mnx,pp.x); mxx=Math.max(mxx,pp.x);
+    const _px=XF(pp.x);
+    mnx=Math.min(mnx,_px); mxx=Math.max(mxx,_px);
     mny=Math.min(mny,YF(pp.y)); mxy=Math.max(mxy,YF(pp.y)+LABELBOT);
   });
   if(mnx>mxx){ mnx=0; mny=0; mxx=400; mxy=368; }
@@ -4923,8 +4977,8 @@ function drawNetwork(svgId, forceView){
     const line=document.createElementNS(NS,'line');
     const hot=state.selectedTargets.includes(a)||state.selectedTargets.includes(b)||state.focusedNode===a||state.focusedNode===b;
     const spread=(p.status===4&&state.softened[b])||(q.status===4&&state.softened[a]);
-    line.setAttribute('x1',p.x); line.setAttribute('y1',YF(p.y));
-    line.setAttribute('x2',q.x); line.setAttribute('y2',YF(q.y));
+    line.setAttribute('x1',XF(p.x)); line.setAttribute('y1',YF(p.y));
+    line.setAttribute('x2',XF(q.x)); line.setAttribute('y2',YF(q.y));
     line.setAttribute('data-edge',key);
     if(kind==='informal'){
       const d=Math.min(1, Math.max(0,(trust-40)/60));      // 40→0, 100→1
@@ -4943,7 +4997,7 @@ function drawNetwork(svgId, forceView){
         const senior = dir==='down' ? p : q;
         const junior = dir==='down' ? q : p;
         const AR=24;   // 让箭头露在节点圆圈外
-        const jx=junior.x, jy=YF(junior.y), sx=senior.x, sy=YF(senior.y);
+        const jx=XF(junior.x), jy=YF(junior.y), sx=XF(senior.x), sy=YF(senior.y);
         const dx=jx-sx, dy=jy-sy, len=Math.hypot(dx,dy)||1;
         line.setAttribute('x1',sx); line.setAttribute('y1',sy);
         line.setAttribute('x2',jx-dx/len*AR); line.setAttribute('y2',jy-dy/len*AR);
@@ -4991,6 +5045,8 @@ function drawNetwork(svgId, forceView){
     const isInfluenced=!!state.softened[id];
     const factionClass = p.faction==='总部'?'faction-hq':p.faction==='当地'?'faction-local':p.faction==='外部'?'faction-external':'';
     nodeG.setAttribute('class',`node s${p.status} ${factionClass} ${isFocused?'selected':''} ${isTargeted?'targeted':''} ${isInfluenced?'influenced':''} ${isDim?'dim':''}`);
+    /* v120：横向拉开时整组平移——节点内部坐标不用改，半径和字号也不会被拉伸 */
+    if(Math.abs(XF(p.x)-p.x)>0.01) nodeG.setAttribute('transform','translate('+(XF(p.x)-p.x).toFixed(2)+',0)');
     nodeG.setAttribute('data-id',id);
     nodeG.setAttribute('tabindex','0');
     nodeG.setAttribute('role','button');
@@ -5167,9 +5223,9 @@ function drawNetwork(svgId, forceView){
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     text.setAttribute('class','label');
     text.setAttribute('x',p.x);
-    text.setAttribute('y',YF(p.y)+(NSCALE>1?34:40)*NSCALE);
+    text.setAttribute('y',YF(p.y)+NAME_DY);
     text.setAttribute('text-anchor','middle');
-    text.setAttribute('font-size',((NSCALE>1?11:12)*NSCALE).toFixed(1));
+    text.setAttribute('font-size',(NAME_FS*NSCALE).toFixed(1));
     const _dispName=dispName(p.name);
     const _lines=wrapName(_dispName);
     if(_lines.length>1){
@@ -5177,7 +5233,7 @@ function drawNetwork(svgId, forceView){
       _lines.forEach((c,i)=>{
         const ts=document.createElementNS('http://www.w3.org/2000/svg','tspan');
         ts.setAttribute('x',p.x);
-        if(i>0) ts.setAttribute('dy',((NSCALE>1?12:14)*NSCALE).toFixed(1));
+        if(i>0) ts.setAttribute('dy',NAME_LH.toFixed(1));
         ts.textContent=c;
         text.appendChild(ts);
       });
@@ -5192,8 +5248,8 @@ function drawNetwork(svgId, forceView){
     if(id!=='pm' && knowsSecret(id)){
       const _tier=p.status>=4?2:p.status===3?1:0;
       const _nameLines=wrapName(_dispName).length;
-      const _nameTop=YF(p.y)+(NSCALE>1?34:40)*NSCALE;
-      const _barY=_nameTop + (_nameLines-1)*(NSCALE>1?12:14)*NSCALE + 5*NSCALE;
+      const _nameTop=YF(p.y)+NAME_DY;
+      const _barY=_nameTop + (_nameLines-1)*NAME_LH + 5*NSCALE;
       /* v119(user)：三格一律同一个颜色，只靠「填了几格」读档位——
          以前三格三种色（灰/橙/绿），要和图例对色才看得懂；现在是 1 格 / 2 格 / 3 格。 */
       const _cw=10.5*NSCALE, _ch=6.5*NSCALE, _gap=3*NSCALE;
@@ -5680,6 +5736,49 @@ function syncFooterMetrics(){
   if(off>0) document.documentElement.style.setProperty('--footer-h', off+'px');
 }
 window.addEventListener('resize', ()=>{ try{ syncFooterMetrics(); }catch(_){} });
+/* v120：转屏 / 拉窗口后重排图高并重画（比例变了，图要重新铺） */
+let _stageRz=0;
+window.addEventListener('resize', ()=>{
+  clearTimeout(_stageRz);
+  _stageRz=setTimeout(()=>{
+    try{ syncHelpMode(); }catch(_){}
+    try{ syncStageSize(); }catch(_){}
+    try{ if(state && state.currentScreen==='decision') drawNetwork('networkSvg2', (state.netView)||'all'); }catch(_){}
+  }, 180);
+});
+/* v120：窄屏时读图说明是图下面的一块，不是浮层（由 JS 打类，和抽屉同一个断点） */
+function syncHelpMode(){
+  const st=el('decisionStage');
+  if(!st) return;
+  st.classList.toggle('help-inline', !railIsPersistent());
+}
+
+/* v120：决策页把剩下的高度全给网络图——图下面不再留一大片空白。
+   直接量「推进栏顶 − 决策屏顶」，减去消耗条/图例/提示占的高度，剩下的都归 SVG。 */
+function syncStageSize(){
+  const stage=el('decisionStage'), wrap=document.querySelector('#decisionStage .svg-wrapper'), scr=el('screen-decision');
+  if(!stage||!wrap||!scr) return false;
+  /* v120：桌面也照此办理——右栏常驻时同样把剩下的高度给图 */
+  if(!document.body.classList.contains('decision-active')){
+    if(wrap.style.height){ wrap.style.height=''; return true; }
+    return false;
+  }
+  const f=el('decisionFooter');
+  const avail=Math.max(300, (f?f.getBoundingClientRect().top:window.innerHeight) - scr.getBoundingClientRect().top - 6);
+  /* 内嵌的读图块会占掉高度，要把它从「其它块」里扣掉；桌面是浮层，不占位 */
+  const help=el('mapHelp');
+  let helpH=0;
+  if(help && !help.hidden && stage.classList.contains('help-inline')){
+    /* 连外边距一起扣——那块的下外边距是为了让它能滚过推进栏，不该算进图的高度 */
+    const cs=getComputedStyle(help);
+    helpH=help.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
+  }
+  const others=stage.offsetHeight - wrap.offsetHeight - helpH;
+  const h=Math.max(250, Math.round(avail-others));
+  if(Math.abs(wrap.offsetHeight-h)>2){ wrap.style.height=h+'px'; return true; }
+  return false;
+}
+
 /* 文案/字体会改变栏高（中英切换、回合数从 1 位变 2 位），交给 ResizeObserver 自己跟 */
 (function observeFooter(){
   const f=el('decisionFooter');
@@ -8021,8 +8120,10 @@ function render(){
   renderTop();
   /* 卡片里的图 node 在 renderActions 建好之后才存在，所以先建后画 */
   renderActions();
-  drawNetwork('networkSvg2', (state && state.netView) || 'all');
+  /* v120：先让消耗条出现/消失（它会改变图的可用高度），再定图高，最后按容器比例铺开 */
   try{ updateStageCost(); }catch(_){}
+  try{ if(state.currentScreen==='decision') syncStageSize(); }catch(_){}
+  drawNetwork('networkSvg2', (state && state.netView) || 'all');
   updateRunButton();
   try{ updatePassBanner(); }catch(_){}
   if(!state.focusedNode && Object.keys(state.people).length>0) state.focusedNode='pm';

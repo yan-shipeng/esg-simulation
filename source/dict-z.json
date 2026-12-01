@@ -913,6 +913,7 @@
  "还需等 ${a} 轮": "Wait ${a} round(s)",
  "资源不够 · 换动作": "Not enough · switch",
  "名字下面三个小格：填满几格就是第几档。没访谈过的人不显示档位，只挂一个「?」。": "The three small boxes under each name: 1, 2 or 3 filled = the tier. People you have not interviewed show no tier, only a \"?\".",
- "已选：${a}": "Picked: ${a}",
- "这一局没有明显失误。下一局的挑战是效率：你用了 ${a} 回合、剩下 ${b} 份资源完成 ${c}/${d} 人的转化——试试用更少的资源、更短的战线过线：剩余资源直接进总分（÷60 × 20），拖得久还会积压力压系数，两边都省，总分才高。": "No obvious mistakes this game. The next game's challenge is efficiency: you used ${a} rounds and finished converting ${c}/${d} people with ${b} resources left — try crossing with fewer resources and a shorter front: leftover resources go straight into your total score (÷60 × 20), and dragging it out builds pressure that drags the coefficient down. Save on both and the total goes up."
+ "已选：${a}": "Picked:${a}",
+ "这一局没有明显失误。下一局的挑战是效率：你用了 ${a} 回合、剩下 ${b} 份资源完成 ${c}/${d} 人的转化——试试用更少的资源、更短的战线过线：剩余资源直接进总分（÷60 × 20），拖得久还会积压力压系数，两边都省，总分才高。": "No obvious mistakes this game. The next game's challenge is efficiency: you used ${a} rounds and finished converting ${c}/${d} people with ${b} resources left — try crossing with fewer resources and a shorter front: leftover resources go straight into your total score (÷60 × 20), and dragging it out builds pressure that drags the coefficient down. Save on both and the total goes up.",
+ "点一下头像看他的现状；双击看完整人物介绍。": "Tap an avatar to see their current state; double-tap for the full profile."
 }
