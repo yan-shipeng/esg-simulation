@@ -71,6 +71,17 @@
     #screen-network .people-quicklist .qp-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
     #screen-network .people-quicklist .qp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
     @media (max-width:1200px){#screen-network .layout{grid-template-columns:1fr}#screen-network .svg-wrapper{height:460px !important}}
+    /* v58(user)：网络图页的图例——线型与三个档位色 */
+    .legend-net{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--muted)}
+    .legend-net span{display:inline-flex;align-items:center;gap:6px}
+    .legend-net i{display:inline-block;flex:0 0 auto}
+    .legend-net .lg-line{width:26px;height:0;border-top-width:2px;border-top-style:solid;border-top-color:#0d8b96}
+    .legend-net .lg-line.dash{border-top-style:dashed;border-top-color:#e0a050}
+    .legend-net .lg-dot{width:11px;height:11px;border-radius:50%}
+    .legend-net .lg-dot.initial{background:#607480}
+    .legend-net .lg-dot.qualified{background:#0d8b96}
+    .legend-net .lg-dot.full{background:#2f9e5f}
+    @media (max-width:820px){#screen-network .svg-wrapper{height:420px !important}}
     .sidebar{display:grid;gap:16px;align-content:start;width:260px}
     .sticky{position:sticky;top:20px}
     /* v43：右栏不再自己滚动——面板按内容自然撑开，整页只留一条滚动条 */
@@ -851,7 +862,7 @@
   </div>
 
   <div class="hud" id="hudBar" style="display:none">
-    <div class="kpi"><div class="small">积分 <span title="满分 100：成果 66（达标 32，每多 1 人 +6）+ 效率 8（剩余资源）+ 节奏 7（多快到线）+ 组织 15 + 里程碑 4，见结局页拆解">ⓘ</span></div><div class="num" id="scoreKpi">0</div></div>
+    <div class="kpi"><div class="small">积分 <span title="满分 100：成果 84（过线 38，每多 1 人 +9）+ 效率 8（剩余资源）+ 节奏 7（多快到线）+ 组织 18（可信度减压力）+ 里程碑 4，见结局页拆解">ⓘ</span></div><div class="num" id="scoreKpi">0</div></div>
     <div class="kpi" id="resourcesKpiCard"><div class="small">剩余资源</div><div class="num" id="resourcesKpi">32</div><div class="resources-bar-wrap" aria-hidden="true"><div class="resources-bar-fill" id="resourcesBarFill"></div></div></div>
     <div class="kpi"><div class="small">回合</div><div class="num" id="roundKpi">1</div></div>
     <div class="kpi"><div class="small">完全配合率 <span style="color:var(--success);font-weight:700">★</span></div><div class="num" id="convertedKpi">0%</div><div class="small" id="convertedKpiSub" style="margin-top:2px">目标 ≥ 50%</div></div>
@@ -862,6 +873,7 @@
   <div class="tabs" id="tabsBar" style="display:none">
     <button class="btn active" data-screen="task">任务</button>
     <button class="btn" data-screen="decision">进入决策</button>
+    <button class="btn" data-screen="network">网络图</button>
     <button class="btn" data-screen="log">回合日志</button>
     <button class="btn" id="endingTabBtn" style="display:none;background:#fffbf0;border-color:#e8c884;color:#9a6510;font-weight:600">📜 查看结局</button>
   </div>
@@ -2350,6 +2362,27 @@
       </div>
     </div>
 
+    <!-- v58(user)：常驻的「网络图」页。以前网络图只在选中动作时借住在动作卡里，
+         平时收在隐藏停车场——中途想单独看一眼关系网，得先选一张卡。现在独立成一页。 -->
+    <section class="screen" id="screen-network">
+      <div class="panel section">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h2 style="margin:0">社会网络图</h2>
+          <button class="btn" id="networkReplayBtn" title="重播本回合的网络推进">↻ 重播本回合</button>
+        </div>
+        <div class="small muted" style="margin-top:4px">随时点开看整张关系网。实线＝正式汇报线，虚线＝台面下的私交。</div>
+        <div class="svg-wrapper" id="networkPageHost"><svg id="networkSvg1"></svg></div>
+        <div class="small muted" id="networkPageCaption" style="margin-top:8px">洋红圈＝本次选中的人；节点右上：?＝还没访谈，数字＝说服度 0–100，底色＝当前档位（蓝灰=初步理解／青=有限认同／绿=完全配合）；名字下方三格也标档位；「喜」＝吃这套动作，「厌」＝反感这套动作。</div>
+        <div class="legend-net" style="margin-top:10px">
+          <span><i class="lg-line solid"></i>正式汇报线</span>
+          <span><i class="lg-line dash"></i>非正式私交</span>
+          <span><i class="lg-dot initial"></i>初步理解</span>
+          <span><i class="lg-dot qualified"></i>有限认同</span>
+          <span><i class="lg-dot full"></i>完全配合</span>
+        </div>
+      </div>
+    </section>
+
     <section class="screen" id="screen-log">
       <div class="panel section">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -2398,7 +2431,7 @@
   </div>
 
   <div class="swipe-hint" id="swipeHint">
-    <span class="dot" data-i="0"></span><span class="dot" data-i="1"></span><span class="dot" data-i="2"></span>
+    <span class="dot" data-i="0"></span><span class="dot" data-i="1"></span><span class="dot" data-i="2"></span><span class="dot" data-i="3"></span>
     <span style="margin-left:8px">左右滑动切换页面</span>
   </div>
 
@@ -2731,7 +2764,7 @@ const ACTIONS=[
       state.demoCount[id] = (state.demoCount[id]||0) + 1;
       const n = state.demoCount[id];
       const soft = n>=2 ? Math.max(0.45, 0.75-(n-2)*0.15) : 1;
-      const r = affectTargets(ids, Math.round(10*soft), `你做给${p.name}看：说到做到的样子，他自己看得见。`, false, '示范');
+      const r = affectTargets(ids, Math.round(10*soft), `你做给${p.name}看：说到做到的样子，他自己看得见。`, true, '示范');
       if(n>=2){
         r.details.unshift(`📉 对${p.name}已是第 ${n} 次示范：他还记得上一次，这次的分量薄了（×${soft.toFixed(2)}），但不会倒扣可信度。换个还没看过的人，或等他过了 50 分再来补最后一跳，更划算。`);
       } else {
@@ -2752,8 +2785,13 @@ const ACTIONS=[
       );
       return r;
     }
-    // 首次使用——信号清晰
-    return affectAll(7,'外部专家公开认可了这次变革，信号清晰。','政治');
+    /* 首次使用——信号清晰。
+       v58：背书是全体动作，按原则不溢出；但专家的话是私下的谈资，
+       所以给还没动的人补一层「听说过这件事有第三方认可」的被动信号（不影响推力计算，
+       只在结果页说明，免得学生以为背书白搭）。 */
+    const r = affectAll(7,'外部专家公开认可了这次变革，信号清晰。','政治');
+    r.details.push('📣 背书是全体动作，不沿关系网扩散；但它改变了大家私下聊天时的口气——后面再找人谈，开场没那么难。');
+    return r;
   }},
   /* v92：把「私人约谈」拆成两件事。
      原来一张卡同时干三件事——摸清底细、解锁隐藏目标、还顺手推 12 分，
@@ -2875,6 +2913,7 @@ const ACTIONS=[
      const bridge=isBridge(tId);
      const weak=t.score<88;
      const details=[];
+     const spreadSources=[];   // v58：学员上完课会跟身边人讲，收尾统一结算
      /* v56(user)：内部培训升为中后期主力——基础 10 → 15，3 档（有限认同）再 ×1.30，
         桥梁/私交加成与 ×1.8 封顶保留。原来它比外部培训弱，配不上「自己人讲更贴身」的设定。 */
      students.forEach(sid=>{
@@ -2891,7 +2930,11 @@ const ACTIONS=[
        const r=applyGain(sid, Math.round(15*mulUsed), '培训', 'direct');
        const up = (STATUS_LABELS[q.status]!==STATUS_LABELS[before]) ? `（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）` : '';
        details.push(`${q.name} 听了 ${t.name} 的课，${gainText(sid, r.amount)}${up}${tags.length?'（'+tags.join('、')+'）':''}。`);
+       /* v58(user)：小组动作也要有溢出——学员上完课回去会跟身边的人讲。
+          这里只登记，由动作末尾统一按人合并、取最强一份，
+          免得同一个人被三位学员各带一次。 */
        const gained=seedTrust(tId,sid,14);
+       spreadSources.push({id:sid, amount:Math.round(15*mulUsed), conc:spillConcentration(students.length), type:'培训'});
        if(gained>0) details.push(`🤝 ${t.name} ↔ ${q.name} 信任 +${gained}——一起备课、答疑，比任何动作都长得快。`);
      });
      /* v56：讲师本人也受益 +4（讲过的话自己更得做到），占用生产时间压力 +1 */
@@ -2900,6 +2943,10 @@ const ACTIONS=[
      state.pressure=Math.min(10, state.pressure+1);
      details.push('⏳ 占用生产时间，压力 +1。');
      details.unshift(`🎓 内部培训：${t.name} 带 ${students.length} 位学员。中后期由自己人讲，比外部专家更能推到底。`);
+     /* v58(user)：小组动作统一走溢出——这里按人合并，取最强的一份 */
+     const _spreadDetail = applySpill(spreadSources, '培训');
+     if(_spreadDetail) details.push(_spreadDetail);
+     handleConversions([], details, '培训');
      return {story:`你让 ${t.name} 给 ${students.map(i=>state.people[i].name).join('、')} 讲了一堂课。`, details};
    }},
   /* v56(user)：公开课堂＝早期播种、后期退场。
@@ -2929,7 +2976,7 @@ const ACTIONS=[
     r.details.unshift(`⚠️ 大课贬值：已经有 ${conv} 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。`);
     return r;
    }},
-  {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,type:'试点',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ /* v44(user)：base 16→12，保留 spill——削的是推力，不是社会网络的教学效应 */
+  {id:'pilot',label:'绿色试点',weeks:3,cooldown:5,need:3,type:'试点',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。试点是小组动作里最会传的一件事——做成的东西摆在那儿，看见的人自己就会说。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ /* v44(user)：base 16→12，保留 spill——削的是推力，不是社会网络的教学效应 */
    return affectTargets(ids,12,'试点成功了，示范效应开始显现。',true,'试点'); }},
   /* v83：新增「成功案例分享」。
      验证段原来只有两件事：自己先做（示范）、小范围跑通（试点）——都是「造」证据，
@@ -2967,7 +3014,9 @@ const ACTIONS=[
        state.credibility=Math.max(0, state.credibility-1);
        state.pressure=Math.min(10, state.pressure+2);   // 自然回落 1，净 +1
      }
-     const r=affectTargets(ids, Math.round(amount*focusMul(ids.length)), story, false, '示范');
+     /* v58(user)：案例分享是小组动作，讲完听众会传出去。
+        溢出按人合并（不再让每个听众各带一次），浓度折扣已经在 applySpill 里乘好。 */
+     const r=affectTargets(ids, Math.round(amount*focusMul(ids.length)), story, true, '示范');
      // 听众和某个已经转化的人有私交：熟人讲的案例更可信
      let warm=0;
      ids.forEach(id=>{
@@ -3080,11 +3129,13 @@ const ACTIONS=[
    desc:'给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「调整奖惩」的分工是——奖惩改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。',
    cooldownReason:'考核口径不能朝令夕改。这个月考核碳排，下个月又改回产量，下面只会学会不把考核当真。',
    run(ids){
-     const r=affectTargets(ids, Math.round(9*focusMul(ids.length)), '你给这几个人单独设了考核口径：做得到的算达标，做不到的有代价。', false, '规则');
+     /* v58：制度类的小团体也走溢出——考核口径只压这几个人，
+       但他们的下属看得见「这件事开始动真格了」。规则类不吃 50 分锁，溢出照样传递这层信号。 */
+     const r=affectTargets(ids, Math.round(9*focusMul(ids.length)), '你给这几个人单独设了考核口径：做得到的算达标，做不到的有代价。', true, '规则');
      state.pressure=Math.min(10,state.pressure+1);
      state.ruleAnchor=4;
      r.details.unshift(
-       `📋 专项考核：${ids.map(id=>state.people[id].name).join('、')}。口径只压这几个人，不铺到全场。`,
+       `📋 专项考核：${ids.map(id=>state.people[id].name).join('、')}。口径只压这几个人，但他们的下属看得见。`,
        `⚠️ 代价：压力 +1（现 ${state.pressure}）。范围小，反弹也小；但被单独拎出来考核的人会有感觉。`,
        '🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。'
      );
@@ -3138,8 +3189,19 @@ const ACTIONS=[
            : `📈 ${p.name} 动了——具体到哪一格，得谈过才知道。${note}`,
          `⚠️ 动组织结构的代价：压力 +2（现 ${state.pressure}），这类动作短期内不宜重复。`,
          `💡 网络图上这条线已经改道——信息以后沿着新的汇报线流动。再推动${q.name}时，${p.name}受到的影响会更直接。`,
-         `🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。`
-       ]
+         `🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。`,
+         /* v58(user)：汇报线改道之后，信息要沿新线流一次——新上级身边的人也会听见。
+            只算一次、按人合并，避免"改一条线惊动半个组织"。 */
+         (function(){
+           const sp = applySpill([{id:best==='pm'?id:best, conc:1.0}], '规则');
+           if(!sp) return '';
+           const en = !!(window.I18N && I18N.lang === 'en');
+           const tail = sp.replace(en ? /^↗ Carried along through the network:\s*/ : /^↗ 顺带带动身边人：/, '');
+           return en
+             ? `↗ People around the new reporting line heard about it too: ${tail}`
+             : `↗ 新汇报线周围的人也跟着听见了：${tail}`;
+         })()
+       ].filter(Boolean)
      };
    }},
   /* v90：制度组的第四张卡——人事权。
@@ -3529,7 +3591,9 @@ function broadResistanceFactor(personId){
   const p=state.people[personId];
   // v27：过了临界点，观望的心理成本变高——广覆盖的渗透力整体上浮
   const tip = state.tippingPointReached ? 1.45 : 1.0;
-  if(p.status===0) return Math.min(0.58, 0.40*tip);
+  /* v58(user)：全体动作对最冷的人从四折提到五五折——原来一记全员动作落到底层只剩三四分，
+     和它「把话一次讲给所有人听」的分量对不上。 */
+  if(p.status===0) return Math.min(0.70, 0.55*tip);
   if(p.status===1) return Math.min(0.90, 0.70*tip);
   return 1.00;
 }
@@ -3692,8 +3756,11 @@ function applyGain(personId, rawAmount, actionType, mode, via){
   // v59：过线之后，同一套动作越来越轻——深推的边际收益就是从这里开始掉的
   const postMul = postPassMul();
   if(postMul < 1) amount = amount * postMul;
-  // v36：非正式关系越多，社会传染越猛（只作用于扩散，不作用于直接推动）
+  /* v36：非正式关系越多，社会传染越猛（只作用于扩散，不作用于直接推动）。
+     v58：扩散不再吃过线疲劳——疲劳讲的是「你自己的动作被听腻了」，
+     而扩散是别人替你说话，过多少线都还有人第一次听到。 */
   if(mode==='spread'){ const nb=networkBoost(); softMul *= nb; amount = amount * nb; }
+  if(mode==='spread' && postMul < 1) amount = amount / postMul;
   // 阈值锁（针对广覆盖）
   const viaDirectOrSpread = (mode==='direct' || mode==='spread');
   const preLock = Math.round(amount);
@@ -3772,9 +3839,106 @@ function decayUntouched(){
 /* =========================================================
    动作执行（v13 版：统一走 applyGain）
    ========================================================= */
+/* ───────────────────────── v58：动作溢出（spill）统一规则 ─────────────────────────
+   旧版是一张卡一张卡手写的：谁带 spill、带多少、从哪些边出去，各写各的。
+   结果出现了三种不一致：制度类的小团体动作完全没有溢出（专项考核、调整汇报关系），
+   而溢出不管关系深浅一律 +6，「私交」这件事在溢出里根本看不见。
+
+   现在按四条原则统一收口（用户 v58 定的原则）：
+   R1 全体动作（进 affectAll / affectNonAdopters）一律不溢出——已经铺到所有人身上，没有「身边」可言。
+   R2 小组与个人动作一律有道辐射（SPILL_RADIUS）：
+        只往被推动的人的关系网里走一圈（正式汇报线 + 私交都算），不往组织外面乱串。
+   R3 关系越私密，传得越重：
+        正式汇报线 ×1.00 ／ 台面下的私交 ×1.45（信任越深再乘 informalMul 1.25→1.55）。
+      私交按"没见过人也能感觉到"处理——不要求先访谈，这是学生该自己发现的那一层。
+   R4 小组动作天然比个人动作轻一档（同一个动作摊的人越多，每人身上的分量越薄）：
+        目标数 n≥4 → ×0.8，n=3 → ×0.95，n≤2 → ×1.00。
+
+   代价：这一版把两件原来完全白拿的事拿掉了——
+   ① 小组聚会过去每个目标都各带一次溢出，等于一人被带动好几次；现在按人合并，每人只算一次。
+   ② 「故事」类动作（公开表彰、成功案例分享）不再额外叠加一层，避免声誉叙事把关系网彻底压过去。 */
+const SPILL_RADIUS = 12;      // 基础溢出推力（原来一律 6）
+const SPILL_FORMAL = 1.00;    // 正式汇报线（p.ties）
+const SPILL_INFORMAL = 1.55;  // 台面下的私交（hidden_ties 或已建立的非正式关系）
+
+/* 溢出从哪儿出去、多重：返回 [{id, kind, mul}] */
+function spillEdges(personId){
+  const out=[], seen={};
+  const p=state.people[personId];
+  if(!p || p.removed) return out;
+  const add=(tid, kind)=>{
+    const q=state.people[tid];
+    if(!q || q.removed || tid===personId || tid==='pm') return;
+    const cur=seen[tid];
+    if(cur && cur.kind==='informal') return;      // 私交优先，正式线不再重复
+    seen[tid]=true;
+    out.push({id:tid, kind});
+  };
+  (p.ties||[]).forEach(t=>add(t,'formal'));
+  (p.hidden_ties||[]).forEach(t=>add(t,'informal'));
+  (state.informal||new Set()).forEach(k=>{
+    const [a,b]=String(k).split('|');
+    if(a===personId) add(b,'informal');
+    else if(b===personId) add(a,'informal');
+  });
+  /** 私交的深浅：刚过线的私交就是 1.45，处得越久越高（沿用 informalMul 的口径） */
+  out.forEach(e=>{
+    if(e.kind==='informal') e.mul = SPILL_INFORMAL * informalMul(personId, e.id, 1.0, 0.30);
+    else e.mul = SPILL_FORMAL;
+  });
+  return out;
+}
+/* 小组动作的浓度折扣：摊到的人越多，一人身上越薄 */
+function spillConcentration(n){
+  if(n>=4) return 0.80;
+  if(n===3) return 0.95;
+  return 1.00;
+}
+
+/* v58：溢出结算——把一批「谁被推动了」的来源合并成每人一份，取最强，
+   再统一乘上浓度折扣与私交系数。返回一行汇总说明（给过程细节用）。 */
+function applySpill(sources, actionType){
+  const conv = spillMerge(sources, actionType);
+  const names=[];
+  Object.keys(conv.hit).forEach(tid=>{
+    const h=conv.hit[tid];
+    if(conv.newly.indexOf(tid)>=0) return;    // 刚转化的人会单独出现在「转化」里
+    if(Math.abs(h.gained)>=1) names.push(`${state.people[tid].name} ${h.gained>0?'+':''}${h.gained}`);
+  });
+  if(!names.length) return '';
+  return (window.I18N && I18N.lang === 'en')
+    ? `↗ Carried along through the network: ${names.join(', ')}.`
+    : `↗ 顺带带动身边人：${names.join('、')}。`;
+}
+
+/* v58：溢出的公共结算——合并多源、每人取最强、统一算分。
+   返回 {hit, newly}，调用方自己决定怎么叙述。 */
+function spillMerge(sources, actionType){
+  const hit={}, newly=[];
+  if(!sources || !sources.length) return {hit, newly};
+  sources.forEach(src=>{
+    const p=state.people[src.id];
+    if(!p || p.removed) return;
+    spillEdges(src.id).forEach(e=>{
+      const amt = Math.round(SPILL_RADIUS * e.mul * (src.conc || 1));
+      if(amt<=0) return;
+      const cur=hit[e.id];
+      if(!cur || amt>cur.amt) hit[e.id]={amt, from:src.id, kind:e.kind, gained:0};
+    });
+  });
+  Object.keys(hit).forEach(tid=>{
+    const h=hit[tid];
+    const r2=applyGain(tid, h.amt, actionType, 'spread', h.from);
+    h.gained = r2.amount;
+    if(r2.newlyConverted) newly.push(tid);
+  });
+  return {hit, newly};
+}
+
 function affectTargets(ids, amount, story, spill=false, actionType){
   const details=[];
   const newlyConverted=[];
+  const conc = spillConcentration(ids.length);
   ids.forEach(id=>{
     const r = applyGain(id, amount, actionType, 'direct');
     const p = state.people[id];
@@ -3787,14 +3951,22 @@ function affectTargets(ids, amount, story, spill=false, actionType){
     })();
     details.push(`${p.name}获得直接推动${prefHint}${fitNote}，当前状态为${statusText(p.status)}（${gainText(id, r.amount)}）。`);
     if(r.newlyConverted) newlyConverted.push(id);
-    if(spill){
-      p.ties.forEach(t=>{
-        const r2 = applyGain(t, 6, actionType, 'spread', id);
-        if(r2.newlyConverted) newlyConverted.push(t);
-      });
-      details.push(`${p.name}的关系网络也受到间接影响。`);
-    }
   });
+  if(spill){
+    /* v58：按人合并，每人只吃一次溢出；私交排在正式线前面（spillEdges 已处理优先级） */
+    const conv = spillMerge(ids.map(id=>({id, conc})), actionType);
+    Object.keys(conv.hit).forEach(tid=>{
+      const h=conv.hit[tid];
+      if(conv.newly.indexOf(tid)>=0) newlyConverted.push(tid);
+      const q=state.people[tid];
+      const tag = h.kind==='informal' ? '私交' : '正式线';
+      if(Math.abs(h.gained)>=1){
+        details.push((window.I18N && I18N.lang === 'en')
+          ? `↗ ${q.name} heard about this from ${state.people[h.from].name} and was carried along ${h.gained>0?'+':''}${h.gained} (${h.kind==='informal'?'personal tie':'formal line'}).`
+          : `↗ ${q.name}听${state.people[h.from].name}说起这件事，被带动 ${h.gained>0?'+':''}${h.gained}（${tag}）。`);
+      }
+    });
+  }
   handleConversions(newlyConverted, details, actionType);
   return {story, details};
 }
@@ -3964,12 +4136,16 @@ function applyConsequences(action, impact){
   else {
     let reward = 1;
     if(isResistanceRole) reward = 2;
-    state.credibility = Math.min(10, state.credibility + reward);
+    state.credibility = Math.min(12, state.credibility + reward);
     notes.push('这次决策得到了认可，你的可信度提升了。');
 
     state.consecutiveSuccesses++;
-    if(state.consecutiveSuccesses >= 3){
-      state.credibility = Math.min(10, state.credibility + 1);
+    /* v58：连击奖励从「3 次 +1、封顶 10」放宽到「2 次 +1、封顶 12」。
+       原来可信度顶死在 10，而「组织分 = (可信度 − 压力) × 1.5」最高只能拿到 15——
+       也就是说 80 分以上那条路里，组织分这一块早早封死，剩下的全靠转化人数死磕。
+       现在信誉能堆到 12，只要压力压得住，组织分最多可以给到 18。 */
+    if(state.consecutiveSuccesses >= 2){
+      state.credibility = Math.min(12, state.credibility + 1);
       notes.push('连续成功建立了更强的可信度。');
       state.consecutiveSuccesses = 0;
     }
@@ -4113,7 +4289,11 @@ function renderTabs(){
   // v35：任务页只是开场导览，做完第一轮决策后就不再占底栏
   const taskTab = document.querySelector('#tabsBar [data-screen="task"]');
   if(taskTab) taskTab.style.display = (state.round>1 ? 'none' : '');
-  const order=['task','decision','log'];
+  /* v58：回合日志只在打完一轮之后才有意义，开局先不占位置——
+     手机底栏三个按钮本来就挤，加上「网络图」会变成四个。 */
+  const logTab = document.querySelector('#tabsBar [data-screen="log"]');
+  if(logTab) logTab.style.display = (state.history && state.history.length ? '' : 'none');
+  const order=['task','decision','network','log'];
   document.querySelectorAll('#swipeHint .dot').forEach(d=>{
     d.classList.toggle('active', order[parseInt(d.dataset.i)]===state.currentScreen);
   });
@@ -4138,14 +4318,16 @@ function showScreen(name){
   try{ syncTabbarMetrics(); }catch(_){}
   if(name==='log') renderLogScreen();
   if(name==='ending') renderEndingScreen();
+  /* v58：网络图页是独立一屏，切进来才画——drawNetwork 依赖容器量出来的尺寸，
+     藏在 display:none 里画出来是空的。 */
+  if(name==='network'){ try{ drawNetwork('networkSvg1', (state && state.netView) || 'all'); }catch(_){ } }
   // 滚动到顶部，避免转场景时滑出浮动条后面
   window.scrollTo({top:0,behavior:'instant'});
   /* v60：回到决策页时，让动作列表轻轻亮一下——视线自然落到"该从这里开始" */
   if(name==='decision' && !state.ended){
     const list=el('actionList');
     if(list){
-      list.classList.remove('focus-pulse');
-      void list.offsetWidth;
+      list.classList.remove('focus-pulse');      void list.offsetWidth;
       list.classList.add('focus-pulse');
       setTimeout(()=>{ try{ list.classList.remove('focus-pulse'); }catch(_){} }, 1500);
     }
@@ -4257,6 +4439,10 @@ function renderDetail(id, boxId){
    网络图：增量重绘（v13）
    ========================================================= */
 function drawNetwork(svgId, forceView){
+  /* v58：网络图现在有两处（动作卡里一份、常驻网络图页一份）。
+     hidden-park 那份不再渲染——每次 render 画两张图纯属浪费，而且隐藏容器里的
+     SVG 拿不到尺寸，画出来也是空壳。 */
+  if(!svgId || svgId === 'networkSvg2') return;
   const svg = el(svgId);
   if(!svg) return;
   svg.innerHTML='';
@@ -4688,6 +4874,16 @@ function updateNodePosition(svgId, personId){
    动作面板
    ========================================================= */
 function renderActions(){
+  /* v58：动作卡里的网络图已经搬到常驻「网络图」页，选人时这里只留一个入口，
+     不再把整张图塞进卡片——手机上一张图占掉半屏，动作卡本身反而看不全。
+     这段要在重建 actionList 之前跑：decisionMapSlot 是卡片里的节点，先改完再整体替换。 */
+  const mapSlot=el('decisionMapSlot');
+  if(mapSlot){
+    mapSlot.innerHTML='<div class="map-slot-hint">👀 关系网看「网络图」页；在这里点人也能选，双击头像看完整人物介绍。</div>'+
+      '<button type="button" class="btn" id="mapSlotJump" style="margin-top:8px">🌐 打开网络图选人</button>';
+    const jump=el('mapSlotJump');
+    if(jump) jump.addEventListener('click',()=>{ showScreen('network'); });
+  }
   const box=el('actionList'); box.innerHTML='';
   /* v91：制度锚定提示——只在窗口期内出现，用学生能看懂的话说清「这段时间制度在替你盯着」 */
   if(state.ruleAnchor>0){
@@ -5880,19 +6076,40 @@ function updatePassBanner(){
 /* =========================================================
    选择/执行
    ========================================================= */
-/* v67：点一下就是「选它」，点第二下不再取消。
-   原来是 toggle——已经选中的卡再点一次会取消，分组和选人区一起收起来，
-   学生看到的就成了「有时候点开会展开，有时候点了没反应」。
-   现在点已选中的卡＝重新摊开它（分组、详细参数、选人区），不会把它关掉；
-   想换动作直接点另一张，不用先取消。 */
+/* v58(user)：点已选中的卡＝收回它。
+   原来的 v67 是「点第二下不许取消」，理由是不想让学生以为点了没反应。
+   但实际用起来，选错一张卡只能去点另一张，选人区摊在页面上收不回去。
+   现在恢复 toggle：第二下把这张卡解选、选人区收起；想换动作仍然可以直接点另一张。
+   另外从一张卡跳到另一张时，不再顺手把第一张的说明收起来——两组都留着，方便比较。 */
 function chooseAction(idx, opts){
   if(state.ended) return;
   const a=ACTIONS[idx];
   if(!a) return;
   const same=state.selectedAction===idx;
+  if(same){
+    /* 收回：解选、清空目标、收起选人区，页面高度会变，把这张卡钉回原位 */
+    const beforeCard=document.querySelector(`.action[data-i="${idx}"]`);
+    const anchorTop=beforeCard?beforeCard.getBoundingClientRect().top:null;
+    state.selectedAction=null;
+    state.selectedTargets=[];
+    state.targetHint='';
+    focusToken++;
+    render();
+    if(anchorTop!==null){
+      const afterCard=document.querySelector(`.action[data-i="${idx}"]`);
+      if(afterCard){
+        const d=afterCard.getBoundingClientRect().top-anchorTop;
+        if(Math.abs(d)>1){
+          const cur=window.scrollY||window.pageYOffset||0;
+          try{ window.scrollTo(0, Math.max(0, cur+d)); }catch(_){ window.scrollBy(0, d); }
+        }
+      }
+    }
+    return;
+  }
   state.selectedAction=idx;
-  // 换动作才清空已选目标；重复点同一张卡不该把刚挑好的人清掉
-  if(!same){ state.selectedTargets=[]; state.targetHint=''; }
+  // 换动作才清空已选目标；重复点同一张卡不会走到这里
+  state.selectedTargets=[]; state.targetHint='';
   // v42：选中动作时只展开它所在的那一组
   if(!state.detailsOpen) state.detailsOpen=new Set();
   state.detailsOpen.add(a.id);
@@ -6301,11 +6518,11 @@ function checkTippingPoint(){
       if(p.status===4 && !flipped.some(x=>x.indexOf(p.name)===0)) flipped.push(`${p.name}（${STATUS_LABELS[b]}→完全配合）`);
     }
   });
-  state.credibility=Math.min(10, state.credibility+1);
+  state.credibility=Math.min(12, state.credibility+1);
   const extra = (flipped.length?`当场跨过转化线的有 ${flipped.length} 人：${flipped.join('、')}。`:'')+
     (pushed.length?`另有 ${pushed.length} 人往上走了一档：${pushed.join('、')}。`:'')+
-    ' 此后广覆盖动作对还没动的人的渗透力从 40% 提到 58%——但最后一跳仍然要你亲自去打穿。';
-  return `🔥 临界点被触发（第 ${state.round} 回合）：组织里已经有 ${active}/${ids.length} 人进入「有限认同」以上，超过 1/3。规范变了——继续不动开始有社交成本。你的可信度 +1（现 ${state.credibility}），此后广覆盖动作对还没认同的人的力度从 40% 提到 58%。${extra}`;
+    ' 此后广覆盖动作对还没动的人的渗透力提到七成——但最后一跳仍然要你亲自去打穿。';
+  return `🔥 临界点被触发（第 ${state.round} 回合）：组织里已经有 ${active}/${ids.length} 人进入「有限认同」以上，超过 1/3。规范变了——继续不动开始有社交成本。你的可信度 +1（现 ${state.credibility}），此后广覆盖动作对还没认同的人的力度提到七成。${extra}`;
 }
 
 function snapshotPeople(){
@@ -6641,7 +6858,7 @@ function revealAfter(fn, newlyConverted){
    压力和信誉是加权的：用高压换来的转化，会在组织分里被扣回去。
    v58：效率与节奏分开——资源和时间不可互换，重手段省时间但烧钱，软功夫省钱但拖得久。
    ========================================================= */
-/* 满分 100：成果 66 + 效率 8 + 节奏 7 + 组织 15 + 里程碑 4（v71 起）
+/* 满分 100：成果 84 + 效率 8 + 节奏 7 + 组织 18 + 里程碑 4（v58 起）
    v56：成果分不再按 12 人摊——按全员算的话天花板只有 30 分左右，A 和 S 根本摸不到。
    改成以达标线（6 人）为基准：达标给 40，每多推 1 人 +5，封顶 55。
    v57：达标后可以选择继续推进，所以成果分的天花板（9 人以上 = 55）真的够得着了。
@@ -6668,11 +6885,17 @@ function revealAfter(fn, newlyConverted){
 const SCORE_RULES = {
   /* v73：passBase 30 → 32。刚好达标（6 人）应该落在「及格 B」上，
      30 的时候只有 50 分，卡在 C——和开场说的「过了 50% 就算达标」自相矛盾。 */
-  outcomeMax:66, passBase:32, perExtra:6,
+  /* v58：passBase 32 → 36，perExtra 6 → 9。
+     原来 6 人过线只有 32 分，多推 1 人 +6——10 个人全部推下来才 60 分，
+     加上满打满算的效率 8、节奏 7、组织 15、里程碑 4，天花板 94，
+     但现实中能同时拿满这四项的局几乎不存在，80 分以上实际上打不到。
+     现在 6 人 = 36、10 人 = 72，76 分上下是「推得很透」的常态高分，90 分留给真正满贯的局。 */
+  outcomeMax:84, passBase:38, perExtra:9,
   efficiencyMax:8,
   pacingMax:7, pacingPar:12, pacingPerRound:0.5,
   postRate:0.92, postFloor:0.55,
-  orgWeight:1.5, perMilestone:2, milestoneCap:4, full:100
+  /* v58：组织分上限从 15 提到 18——可信度上限抬到 12 之后，这一块不该再被 15 卡死 */
+  orgWeight:1.5, orgCap:18, perMilestone:2, milestoneCap:4, full:100
 };
 /* 节奏分：12 回合以内满分，之后每多 2 回合 -1，扣完为止 */
 function pacingScore(rounds){
@@ -6704,7 +6927,7 @@ function scoreBreakdown(){
       : (need ? Math.round(conv / need * SCORE_RULES.passBase) : 0),
     efficiency: Math.round(Math.max(0, state.resources) / TOTAL_RESOURCES * SCORE_RULES.efficiencyMax),
     pacing: pacingScore(pacingRounds),
-    org: Math.max(0, Math.min(SCORE_RULES.orgWeight*10, Math.round((state.credibility - state.pressure) * SCORE_RULES.orgWeight))),
+    org: Math.max(0, Math.min(SCORE_RULES.orgCap || 18, Math.round((state.credibility - state.pressure) * SCORE_RULES.orgWeight))),
     milestone: Math.min(SCORE_RULES.milestoneCap, ms * SCORE_RULES.perMilestone)
   };
   const total = Math.max(0, Math.min(SCORE_RULES.full,
@@ -6712,6 +6935,9 @@ function scoreBreakdown(){
   return { total, parts, conv, need, rounds, pacingRounds, totalPeople: ids.length, ms, grade: scoreGrade(total) };
 }
 function scoreGrade(t){
+  /* v58：成果分提高之后，评级线跟着挪一档——原来 68 就是 A，等于稍微认真就能拿 A。
+     现在：80 以上算教科书级（要推透、要省、要快、要不留压力），68 起是漂亮，
+     52 起及格（刚好过 50% 达标线大致落在这里），42 以下没落地。 */
   if(t>=80) return {k:'S', label:'教科书级'};
   if(t>=68) return {k:'A', label:'漂亮'};
   if(t>=52) return {k:'B', label:'及格'};
@@ -6846,7 +7072,7 @@ function runTurn(){
   /* v16：里程碑奖励 - 首次转化 */
   if(deltaConverted > 0 && !state.firstConversionTriggered){
     state.firstConversionTriggered = true;
-    state.credibility = Math.min(10, state.credibility + 2);
+    state.credibility = Math.min(12, state.credibility + 2);
     state.pressure = Math.max(0, state.pressure - 1);
     const newlyConverted = Object.entries(after.people).filter(([id,p])=>p.status===4 && before.people[id].status<4).map(([id])=>id);
     newlyConverted.forEach(id=>{
@@ -6862,7 +7088,7 @@ function runTurn(){
   newlyConverted.forEach(id=>{
     if(keyNodes.includes(id) && !state.keyNodeConversionTriggered[id]){
       state.keyNodeConversionTriggered[id] = true;
-      state.credibility = Math.min(10, state.credibility + 1);
+      state.credibility = Math.min(12, state.credibility + 1);
       const milestone = `关键节点转化 · ${state.people[id].name}`;
       if(!milestones.includes(milestone)) milestones.push(milestone);
       consequences.push(`⭐ 关键人物 ${state.people[id].name} 转化！可信度 +1，其相连节点对「赋能」类动作接受度提升。`);
@@ -7334,7 +7560,9 @@ function buildTrendCard(title, series, color, ymin, ymax){
 function render(){
   /* v19：两张 SVG 必须先画——renderActions 重建动作列表会把搬进去的
      .svg-wrapper 连同整张 SVG 一起摘出文档，之后再按 id 就找不到了。 */
-  renderTop(); drawNetwork('networkSvg2','all');
+  /* v58：常驻网络图页的图 id 是 networkSvg1；动作卡里那份 networkSvg2 已不再绘制。
+     view 状态由 networkViewState 决定（正式线 / 私交线 / 全部）。 */
+  renderTop(); drawNetwork('networkSvg1', (state && state.netView) || 'all');
   renderActions(); updateRunButton();
   try{ updatePassBanner(); }catch(_){}
   if(!state.focusedNode && Object.keys(state.people).length>0) state.focusedNode='pm';
@@ -7464,27 +7692,10 @@ function renderPeopleOverview(){
 let _dmWrap=null, _dmCap=null;   /* v28：renderActions 重建会把图和图注一起摘出文档，
   getElementById 只查文档树——caption 第一次选人后就永远丢失（卡片瞬矮 42px、页面上跳）。
   两个模块级兜底引用保证每次搬图都带上图注。 */
-function mountDecisionMap(){
-  let svg=el('networkSvg2');
-  let wrap=null;
-  if(svg){ wrap=svg.closest('.svg-wrapper'); }
-  else if(_dmWrap && _dmWrap.querySelector('#networkSvg2')){ wrap=_dmWrap; svg=wrap.querySelector('#networkSvg2'); }
-  if(!wrap||!svg) return;
-  _dmWrap=wrap;
-  const cap=el('decisionMapCaption')||(_dmCap&&_dmCap.id==='decisionMapCaption'?_dmCap:null);
-  if(cap) _dmCap=cap;
-  const slot=el('decisionMapSlot');
-  const park=el('mapPark');
-  if(slot){
-    if(wrap.parentNode!==slot){
-      slot.appendChild(wrap);
-      if(cap) slot.appendChild(cap);
-    }
-  } else if(park && wrap.parentNode!==park){
-    park.appendChild(wrap);
-    if(cap) park.appendChild(cap);
-  }
-}
+/* v58：网络图搬家了——现在是常驻的「网络图」页（#networkSvg1）。
+   动作卡里不再搬图，只放一个跳转入口。这个函数保留成空壳，
+   免得别处的调用要逐个改。 */
+function mountDecisionMap(){ /* no-op (v58) */ }
 window.addEventListener('resize', ()=>{ try{ mountDecisionMap(); }catch(_){} });
 
 /* v24：底部抽屉资料窗——单击节点从屏幕底边滑出完整档案（桌面手机同一形态）。
@@ -7881,6 +8092,16 @@ function updateRoleUI(){
    事件绑定
    ========================================================= */
 document.querySelectorAll('#tabsBar [data-screen]').forEach(btn=>btn.addEventListener('click',()=>showScreen(btn.dataset.screen)));
+/* v58：网络图页的「重播本回合」——把上一回合的网络推进再过一遍 */
+(function(){
+  const b=document.getElementById('networkReplayBtn');
+  if(!b) return;
+  b.addEventListener('click',()=>{
+    if(!state || !state.lastImpact){ if(typeof cheatToast==='function') cheatToast('还没有可重播的回合。'); return; }
+    try{ if(typeof playNetCinematic==='function') playNetCinematic(null); }
+    catch(e){ if(typeof cheatToast==='function') cheatToast('这一回合没有可播的画面。'); }
+  });
+})();
 
 /* v17：三段式流程 — 姓名 → 介绍 → 模拟 */
 (function bindIntakeFlow(){

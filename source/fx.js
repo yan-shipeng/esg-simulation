@@ -142,9 +142,10 @@ css.textContent = [
   '.fx-netcine-action{font-size:20px;font-weight:800;color:#eaf6ef}',
   /* v128：相位提示改到屏幕中央大字弹出——遮住图是有意的：这一刻要的是强调 */
   '.fx-netcine-notes{position:absolute;top:calc(50% - 96px);left:0;right:0;display:flex;gap:14px;justify-content:center;align-items:center;pointer-events:none}',
+  '.fx-netcine-legend{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:12.5px;letter-spacing:1.5px;color:rgba(196,222,232,.78);pointer-events:none}',
   '.fx-netcine-notes span{font-size:14px;font-weight:800;letter-spacing:4px;opacity:0;animation:fxNoteIn .45s forwards}',
-  '.fx-n-direct{color:#8ef0a8}',
-  '.fx-n-spread{color:#a6f4ff}',
+  '.fx-n-direct{color:#ffe9a8}',
+  '.fx-n-spread{color:#8ef0a8}',
   '.fx-n-decay{color:#9ab4c2}',
   '.fx-netcine-line{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;text-align:center;'+'font-size:clamp(26px,4.6vw,44px);font-weight:900;letter-spacing:5px;line-height:1.3;color:#ffffff;white-space:normal;pointer-events:none;'+'text-shadow:0 0 24px rgba(120,235,175,.8),0 0 52px rgba(120,235,175,.4),0 3px 4px rgba(0,0,0,.85);opacity:0}',
   '.fx-netcine-line.on{animation:fxBigIn .5s cubic-bezier(.2,1.4,.4,1) forwards}',
@@ -432,7 +433,8 @@ function playNetCinematic(a){
     '<span class="fx-netcine-action">' + (li.actionLabel || (a && a.label) || '') + '</span></div>' +
     '<canvas></canvas>' +
     '<div class="fx-netcine-notes"></div>' +
-    '<div class="fx-netcine-line"></div>';
+    '<div class="fx-netcine-line"></div>' +
+    '<div class="fx-netcine-legend">金＝升档 · 绿＝涨分未升档 · 橙＝掉分 · 红＝掉档 · 灰＝不动</div>';
   document.body.appendChild(d);
   /* v124：快进按钮——课堂节奏自主掌握；点了就立刻收尾并放结果进来 */
   const skip = document.createElement('button');
@@ -454,6 +456,10 @@ function playNetCinematic(a){
   const bw = Math.min(W / VB.w, H / VB.h);
   const ox = (W - VB.w * bw) / 2, oy = (H - VB.h * bw) / 2;
   const pos = id => { const p = P[id]; return [ox + (p.x - VB.x) * bw, oy + (p.y - VB.y) * bw]; };
+  /* v58(user)：配色统一成一套能自己看懂的语言——
+     金＝升档（跨过 50/85 那条线），绿＝涨分但没升档，橙＝掉分但没掉档，红＝掉档，灰青＝不变。
+     原来「掉分」用的是橙色 warn，和「升档」的金色在深色背景上糊成一片，
+     学生看到的就是「一片黄绿」，分不清哪个是自己真拿到的东西。 */
   const rowCol = row => row.to > row.from ? CLR.gold
     : row.to < row.from ? CLR.danger
     : row.delta > 0 ? CLR.bright
@@ -469,6 +475,8 @@ function playNetCinematic(a){
       notes.innerHTML = '';
       const el = document.createElement('span');
       el.className = 'fx-n-' + kind;
+      /* v58(user)：标签直接写出颜色含义——金＝升档，绿＝涨分，避免学生盯着两种亮色猜。
+         （真正的配色仍按这一回合有没有升档/掉档来定，标签只解释最典型的那个含义） */
       el.textContent = { direct:'直接推动', spread:'间接推动', decay:'自然冷却' }[kind];
       notes.appendChild(el);
     }
@@ -1770,3 +1778,6 @@ function boot(){
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 })();
+
+/* v58：网络图页的「重播本回合」要能调到它 */
+try{ window.playNetCinematic = playNetCinematic; }catch(_){ }
