@@ -867,5 +867,10 @@
  "记住六件事": "Six things to remember",
  "同级合作与信任": "Peer cooperation & trust",
  "随时点开看整张关系网。实线箭头＝正式汇报线（指向下级：往下推省力，往上撬难），白色虚线＝同级之间的合作与信任，橙色虚线＝台面下的私交（访谈任一端才显示、才生效）。": "Open the full network anytime. Solid arrows = formal reporting lines (pointing down: pushing down is easy, pushing up is hard); white dashed = peer cooperation and trust; orange dashed = under-the-table personal ties (shown and effective only after interviewing either end).",
- "随时点开看整张关系网。实线箭头＝正式汇报线（指向下级：往下推省力，往上撬难），虚线＝台面下的私交（访谈任一端才显示、才生效）。": "Open the full network anytime. Solid arrows = formal reporting lines (pointing down: pushing down is easy, pushing up is hard); dashed = under-the-table personal ties (shown and effective only after interviewing either end)."
+ "随时点开看整张关系网。实线箭头＝正式汇报线（指向下级：往下推省力，往上撬难），虚线＝台面下的私交（访谈任一端才显示、才生效）。": "Open the full network anytime. Solid arrows = formal reporting lines (pointing down: pushing down is easy, pushing up is hard); dashed = under-the-table personal ties (shown and effective only after interviewing either end).",
+ "🎯 选动作": "🎯 Choose action",
+ "🎯 已选「${a}」· 改选": "🎯 \"${a}\" selected · change",
+ "本轮可选动作 · 点卡片选择": "Actions this round · tap a card",
+ "🖱 点右下角「选动作」挑一张动作卡，再点图上的节点选人；双击头像看完整人物介绍。": "🖱 Tap \"Choose action\" (bottom right) to pick a card, then tap nodes on the map to select targets; double-tap an avatar for the full profile.",
+ "收起动作列表": "Collapse action list"
 }
