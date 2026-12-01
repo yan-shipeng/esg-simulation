@@ -827,5 +827,11 @@
  "是 ×${a}": "×${a}",
  "（可信度 ${a} − 压力 ${b}）——过线之后考的不是速度，是余量。": " (credibility ${a} − pressure ${b}) — after crossing the bar, what matters isn't speed but headroom. ",
  "（转化 ${a} ＋ 资源 ${b}）× 系数 ${c}。剩下的资源、信誉、压力都还留得住。": "(conversion ${a} + resources ${b}) × coefficient ${c}. The remaining resources, credibility and pressure all stay intact.",
- "每多走一轮还要再烧一份资源、积一份压力——资源项变少，系数往下跌。": "every extra round burns one more resource and builds one more pressure — the resources term shrinks and the coefficient slides."
+ "每多走一轮还要再烧一份资源、积一份压力——资源项变少，系数往下跌。": "every extra round burns one more resource and builds one more pressure — the resources term shrinks and the coefficient slides.",
+ "随时点开看整张关系网。实线＝正式汇报线（箭头指向下级：往下推省力，往上撬难），虚线＝台面下的私交（访谈任一端才显示、才生效）。": "Open any time to see the whole relationship map. Solid line = formal reporting line (arrow points to the junior: pushing downward is easier, upward is harder); dashed = informal personal tie (shows and works only after you interview either end).",
+ "正式汇报线（箭头→下级）": "Formal line (arrow → junior)",
+ "非正式私交（打探后发现）": "Informal tie (found via interview)",
+ "🕵️ 顺带打探出一条台面下的关系：": "🕵️ You also uncovered an under-the-table tie: ",
+ "——这条线以后会在图上显示，且推动会顺着它放大。": " — it now appears on the map as a dashed line, and future pushes flow through it amplified.",
+ "🔗 朋友关系（打探后发现）：": "🔗 Off-the-books relationships (found via interview): "
 }
