@@ -89,33 +89,64 @@
        地图限宽居中，太宽会把节点拉得太散。 */
     .map-slot{margin:2px 0 10px;display:block;min-height:1px}
     .map-slot .svg-wrapper{height:360px;width:100%;max-width:720px;margin:6px auto 0}
-    /* v116：决策页 = 网络图主舞台（图尽量高，这一页就是「看网络」） */
-    #decisionStage{margin-bottom:10px;
+    /* v117：决策页 = 网络图（主舞台）+ 动作列表（右栏）并排。
+       桌面用两栏，动作列表常驻，选动作时网络图一直看得见；
+       手机用底部抽屉。同一份 DOM，靠媒体查询切呈现。 */
+    #decisionStage{margin-bottom:0;
       background:linear-gradient(180deg,rgba(13,30,42,.97),rgba(13,30,42,.93));
       border:1px solid var(--border);border-radius:16px;
       box-shadow:0 8px 24px rgba(0,0,0,.35)}
-    #decisionStage .stage-map .svg-wrapper{height:max(300px, calc(100dvh - 470px));max-width:none;margin:0 auto}
+    #decisionStage .stage-map .svg-wrapper{height:max(296px, calc(100dvh - 452px));max-width:none;margin:0 auto}
+    /* v117：决策页把顶部读数条压矮——这一页的主角是网络图，六张大卡占掉 160px 不值得。
+       只在决策页生效（body.decision-active 由 showScreen 切换），任务页/复盘页照旧。 */
+    body.decision-active .hud{gap:8px;margin-bottom:12px}
+    body.decision-active .hud .kpi{padding:10px 14px;border-radius:12px}
+    body.decision-active .hud .kpi .num{font-size:23px;margin:1px 0 0}
+    body.decision-active .hud .kpi .small{font-size:11.5px}
+    .decision-grid{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:12px;align-items:start}
+    /* 决策页子块被极光铺底规则统一抬到 z-index:1，会形成层叠上下文，
+       把抽屉的 fixed 和遮罩的层级锁在里面。这里把网格放回 auto。 */
+    #screen-decision > .decision-grid{z-index:auto;background:none}
+    .action-rail{position:sticky;top:12px;max-height:max(296px, calc(100dvh - 452px));
+      overflow:auto;overscroll-behavior:contain;padding-top:14px}
+    .rail-title{font-size:13px;font-weight:800;color:var(--text);letter-spacing:.2px;margin:0 0 10px}
+    /* 右栏内部滚动，底部渐隐一点，别让最后一行卡片像被刀切了 */
+    @media (min-width:1100px){
+      .action-rail{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent 100%);
+        mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent 100%)}
+    }
+    /* 窄屏时动作列表挂在 body 下（见 placeActionRail），要跟着决策页显隐 */
+    body:not(.decision-active) .action-rail{display:none}
+    .action-rail .as-grab{display:none}
+    .as-backdrop{display:none}
+    .map-slot-hint .hint-narrow{display:none}
+    @media (max-width:1099px){
+      .decision-grid{grid-template-columns:1fr}
+      #decisionStage .stage-map .svg-wrapper{height:max(240px, calc(100dvh - 430px))}
+      .action-rail{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:1250;
+        max-height:min(80dvh,680px);transform:translateY(103%);
+        transition:transform .26s ease;border-radius:18px 18px 0 0;
+        padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));
+        border-bottom:none;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+      .action-rail.open{transform:translateY(0)}
+      .action-rail .as-grab{display:flex}
+      .rail-title{display:none}
+      .as-backdrop{display:block;position:fixed;inset:0;z-index:1240;
+        background:rgba(4,10,16,.5);opacity:0;pointer-events:none;transition:opacity .22s ease}
+      .as-backdrop.open{opacity:1;pointer-events:auto}
+      .map-slot-hint .hint-wide{display:none}
+      .map-slot-hint .hint-narrow{display:inline}
+    }
     @media (max-width:820px){
       #decisionStage{padding:8px 8px 6px !important}
-      #decisionStage .stage-map .svg-wrapper{height:max(240px, calc(100dvh - 430px))}
     }
-    /* v116：动作列表 = 底部抽屉 */
-    .action-sheet{position:fixed;inset:0;z-index:1250;pointer-events:none}
-    .action-sheet .as-backdrop{position:absolute;inset:0;background:rgba(4,10,16,.5);opacity:0;transition:opacity .22s ease}
-    .action-sheet .as-panel{position:absolute;left:50%;bottom:0;transform:translate(-50%,103%);
-      width:min(780px,100vw);max-height:min(74vh,660px);overflow-y:auto;
-      transition:transform .26s ease;border-radius:18px 18px 0 0;padding-top:6px;
-      box-shadow:0 -12px 40px rgba(0,0,0,.5)}
-    .action-sheet.open{pointer-events:auto}
-    .action-sheet.open .as-backdrop{opacity:1}
-    .action-sheet.open .as-panel{transform:translate(-50%,0)}
     .as-grab{display:flex;align-items:center;gap:10px;padding:2px 2px 10px;cursor:pointer;
       position:sticky;top:0;z-index:3;background:var(--surface)}
     .as-bar{flex:0 0 44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25)}
     .as-glabel{flex:1;font-size:13px;font-weight:800;color:var(--text);text-align:center}
     .as-gclose{flex:0 0 auto;width:28px;height:28px;line-height:28px;text-align:center;
       border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);font-size:13px}
-    /* 悬浮「选动作」按钮——盖在推进栏上方 */
+    /* 悬浮「选动作」按钮——只在手机/平板（右栏收成抽屉时）出现 */
     #actionSheetBtn{position:fixed;right:16px;bottom:128px;z-index:1300;display:none;
       padding:12px 20px;border-radius:999px;border:1px solid rgba(47,158,95,.55);
       background:linear-gradient(180deg,#1f7a4d,#17603d);color:#eafff3;
@@ -2391,23 +2422,27 @@
     </section>
 
     <section class="screen" id="screen-decision">
-      <!-- v116(方案B)：线性决策——网络图常驻顶部主舞台，选人直接在图上点。
-           往下滚动挑动作，图始终钉在视野里；底部推进栏常驻。 -->
-      <div class="panel section" id="decisionStage" style="padding:10px 12px 8px">
-        <div class="map-slot stage-map" id="decisionMapSlot">
-          <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>
-          <div class="map-slot-hint">🖱 点右下角「选动作」挑一张动作卡，再点图上的节点选人；双击头像看完整人物介绍。</div>
+      <!-- v117：决策页 = 网络图 + 动作列表并排。
+           桌面：右栏常驻（选动作不用开抽屉，图一直在视野里）；
+           手机：屏幕放不下右栏，同一份 DOM 收成底部抽屉。
+           一份 DOM、两套呈现，避免 v116 那种"抽屉里一份、卡片里一份"的双轨。 -->
+      <div class="decision-grid" id="decisionGrid">
+        <div class="panel section" id="decisionStage" style="padding:10px 12px 8px">
+          <div class="map-slot stage-map" id="decisionMapSlot">
+            <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>
+            <div class="map-slot-hint">
+              <span class="hint-wide">在右边挑一张动作卡，再点图上的人选目标；双击头像看完整人物介绍。</span>
+              <span class="hint-narrow">点右下角「选动作」挑一张动作卡，再点图上的人选目标；双击头像看完整人物介绍。</span>
+            </div>
+          </div>
         </div>
-      </div>
-      <!-- v116：动作列表 = 底部抽屉。不选动作时，这一页全屏就是网络图。 -->
-      <div class="action-sheet" id="actionSheet" aria-hidden="true">
-        <div class="as-backdrop" id="asBackdrop"></div>
-        <div class="as-panel panel section" style="padding-top:6px">
+        <aside class="action-rail panel section" id="actionRail" aria-hidden="false">
           <div class="as-grab" id="asGrab" role="button" tabindex="0" aria-label="收起动作列表">
             <span class="as-bar"></span>
             <span class="as-glabel">本轮可选动作 · 点卡片选择</span>
             <span class="as-gclose" id="asClose">✕</span>
           </div>
+          <div class="rail-title">本轮可选动作</div>
           <div class="flow-steps" id="flowSteps">
             <span class="fs on" data-fs="1">① 选动作</span><span class="arrow">›</span>
             <span class="fs" data-fs="2">② 选目标</span><span class="arrow">›</span>
@@ -2415,16 +2450,11 @@
           </div>
           <div id="situationLine" style="margin-top:12px"></div>
           <div id="actionList" class="cards" style="margin-top:14px"></div>
-        </div>
+        </aside>
       </div>
-      <!-- v22：右栏已删——网络图只在选中动作时出现在动作卡里（桌面手机一致），
-           平时停在隐藏停车场；浮动资料窗负责看人物介绍 -->
-      <div id="mapPark" style="display:none">
-        <div class="svg-wrapper">
-          <svg id="networkSvg2"></svg>
-        </div>
-        <div class="small muted" id="decisionMapCaption">洋红圈=本次选择对象；右上圆：?=还没访谈，数字=接受度(0-100)，底色=当前档位（绿/橙/蓝灰）；名字下方三格也标档位；绿「喜」=吃这套动作，红「厌」=反感这套动作。</div>
-      </div>
+      <div class="as-backdrop" id="asBackdrop"></div>
+      <!-- v117：删掉 v22 留下的「隐藏停车场」（#mapPark）。里面那张 svg 也叫 networkSvg2，
+           和主舞台重名——getElementById 只认第一个，第二张永远是空图。现在整段移除。 -->
     </section>
 
     <!-- v61：全局推进栏——从第一回合到结算，所有推进都走这一条 -->
@@ -4490,21 +4520,53 @@ function renderTabs(){
     endingBtn.classList.toggle('active', state.currentScreen==='ending');
   }
 }
-/* v116：动作抽屉 */
-function openActionSheet(){ const sh=el('actionSheet'); if(!sh) return; sh.classList.add('open'); sh.setAttribute('aria-hidden','false'); try{updateRunButton();}catch(_){} }
-function closeActionSheet(){ const sh=el('actionSheet'); if(!sh) return; sh.classList.remove('open'); sh.setAttribute('aria-hidden','true'); try{updateRunButton();}catch(_){} }
+/* v117：动作列表 = 桌面右栏 / 手机底部抽屉。
+   桌面（>=1100px）右栏常驻，open/close 是空操作——不该有"抽屉"这个概念；
+   手机把同一份 #actionRail 收成底部抽屉，才需要开合、遮罩、Esc。 */
+function railIsPersistent(){ try{ return window.matchMedia('(min-width:1100px)').matches; }catch(_){ return true; } }
+function railOpen(){ const r=el('actionRail'); return !!(r && r.classList.contains('open')); }
+/* v117：窄屏时把动作列表挂到 body 下。它是 .decision-grid 的子元素，
+   而 Chromium 会把「网格容器里的 fixed 子元素」的包含块算成它所在的网格区域——
+   结果抽屉展开后贴不到屏幕下沿、收起后停在页面中间露出一截。
+   挪到 body 下就没有这层包含块，fixed 才真的相对视口。桌面端再挪回网格。 */
+function placeActionRail(){
+  const rail=el('actionRail'), grid=el('decisionGrid');
+  if(!rail||!grid) return;
+  const narrow=!railIsPersistent();
+  if(narrow){ if(rail.parentElement!==document.body) document.body.appendChild(rail); }
+  else { if(rail.parentElement!==grid) grid.appendChild(rail); }
+}
+function openActionSheet(){
+  if(railIsPersistent()) return;
+  placeActionRail();
+  const r=el('actionRail'), bk=el('asBackdrop');
+  if(r){ r.classList.add('open'); r.setAttribute('aria-hidden','false'); }
+  if(bk) bk.classList.add('open');
+  try{updateRunButton();}catch(_){}
+}
+function closeActionSheet(){
+  const r=el('actionRail'), bk=el('asBackdrop');
+  if(r){ r.classList.remove('open'); r.setAttribute('aria-hidden', railIsPersistent()?'false':'true'); }
+  if(bk) bk.classList.remove('open');
+  try{updateRunButton();}catch(_){}
+}
 (function bindActionSheet(){
   const bk=el('asBackdrop'); if(bk) bk.addEventListener('click', closeActionSheet);
   const grab=el('asGrab'); if(grab) grab.addEventListener('click', closeActionSheet);
   const x=el('asClose'); if(x) x.addEventListener('click', (e)=>{ e.stopPropagation(); closeActionSheet(); });
   const btn=el('actionSheetBtn');
-  if(btn) btn.addEventListener('click', ()=>{
-    const sh=el('actionSheet');
-    if(sh && sh.classList.contains('open')) closeActionSheet(); else openActionSheet();
-  });
+  if(btn) btn.addEventListener('click', ()=>{ if(railOpen()) closeActionSheet(); else openActionSheet(); });
   document.addEventListener('keydown',(e)=>{
-    if(e.key==='Escape'){ const sh=el('actionSheet'); if(sh && sh.classList.contains('open')) closeActionSheet(); }
+    if(e.key==='Escape' && railOpen()) closeActionSheet();
   });
+  /* 跨断点时清掉残留的抽屉态：从窄屏拉宽，抽屉要收起，否则右栏带着 .open 会漂在屏幕上 */
+  let mq=null;
+  try{ mq=window.matchMedia('(min-width:1100px)'); }catch(_){}
+  if(mq){
+    const sync=()=>{ if(mq.matches) closeActionSheet(); placeActionRail(); try{updateRunButton();}catch(_){} };
+    if(mq.addEventListener) mq.addEventListener('change', sync); else if(mq.addListener) mq.addListener(sync);
+  }
+  placeActionRail();
 })();
 
 function showScreen(name){
@@ -4512,6 +4574,7 @@ function showScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   el('screen-'+name).classList.add('active');
   try{ if(name!=='decision') closeActionSheet(); }catch(_){}
+  try{ placeActionRail(); }catch(_){}
   // v14：决策页激活浮动底部按钮
   document.body.classList.toggle('decision-active', name==='decision');
   // v25：手机端按当前屏切换底部 CTA
@@ -5420,8 +5483,8 @@ function updateFlowBar(){
   /* v116：悬浮「选动作」按钮——只在决策页、未结束、无结算卡时出现 */
   const sheetBtn=el('actionSheetBtn');
   if(sheetBtn){
-    const shOpen=el('actionSheet') && el('actionSheet').classList.contains('open');
-    const showBtn=(scr==='decision' && !state.ended && !modalOpen && !shOpen);
+    /* v117：只在右栏收成抽屉的窄屏上出现；桌面右栏常驻，不需要这颗浮动按钮 */
+    const showBtn=(!railIsPersistent() && scr==='decision' && !state.ended && !modalOpen && !railOpen());
     sheetBtn.style.display=showBtn?'inline-block':'none';
     if(showBtn) sheetBtn.textContent=(state.selectedAction===null?'🎯 选动作':`🎯 已选「${ACTIONS[state.selectedAction].label}」· 改选`);
   }
@@ -5450,7 +5513,7 @@ function updateFlowBar(){
   /* ④ 决策页：三步 */
   if(state.selectedAction===null){
     btn.disabled=true; btn.textContent='① 先选一个动作'; setStep(1);
-    say('从上面挑一张动作卡，开始这一回合。'); return;
+    say('挑一张动作卡，开始这一回合。'); return;
   }
   const a=ACTIONS[state.selectedAction];
   const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
@@ -6414,62 +6477,42 @@ let groupFocusToken=0;
 /* wantTop：想让这组的标题落在视口的哪个高度。
    展开时传吸顶条的位置（96）——视线从这一组开头往下看；
    收起时传它原来在屏幕上的位置——页面变短了，但标题别乱跑。 */
+/* v117：动作列表搬进右栏（桌面）/抽屉（手机）以后，页面本身不该再为卡片滚动。
+   桌面滚右栏内部；手机抽屉已收起，什么都不做（否则页面会莫名其妙往下跳一屏）。 */
+function scrollRailTo(node){
+  const rail=el('actionRail');
+  if(!rail || !node || !rail.contains(node)) return false;
+  const rb=rail.getBoundingClientRect(), cb=node.getBoundingClientRect();
+  const pad=10;
+  if(cb.top < rb.top+pad) rail.scrollTop -= (rb.top+pad-cb.top);
+  else if(cb.bottom > rb.bottom-pad) rail.scrollTop += (cb.bottom-(rb.bottom-pad));
+  return true;
+}
 function placeGroupHeader(key, wantTop){
   const my=++groupFocusToken;
-  focusToken++;                 // 作废可能还在排队的卡片摆位
-  const want=(typeof wantTop==='number')?wantTop:96;
+  focusToken++;
+  if(!railIsPersistent()) return;
   const go=()=>{
     if(my!==groupFocusToken) return;
     const h=document.querySelector(`.action-group-header[data-gkey="${key}"]`);
-    if(!h) return;
-    const vh=window.innerHeight||document.documentElement.clientHeight||0;
-    const cur=window.scrollY||window.pageYOffset||0;
-    const r=h.getBoundingClientRect();
-    if(Math.abs(r.top-want)<=4) return;            // 已经在目标位置：不动
-    let target=cur+r.top-want;
-    const docH=Math.max(document.documentElement.scrollHeight||0, document.body.scrollHeight||0);
-    target=Math.max(0, Math.min(target, Math.max(0, docH-vh)));
-    window.scrollTo(0,target);
+    if(h) scrollRailTo(h);
   };
   requestAnimationFrame(go);
-  setTimeout(go, 280);   // 组内卡片展开、文字换行会把高度定下来，再校一次
+  setTimeout(go, 280);
 }
 
 let focusToken=0;   // v79：每次摆位发一个号，后发的作废先发的
 function focusSelectedCard(){
   const my=++focusToken;
-  groupFocusToken++;   // v80：点了卡片，就把可能还在排队的「组首摆位」作废
-  let wanted=null;    // 上一次自己设定的落点
-  let tries=0;
-  /* 这里刻意不用平滑滚动。smooth 的动画时长由浏览器定，卡片高度又在展开后的
-     几十毫秒里还在变，两个变量叠在一起，落点就没法保证——之前"有时停在半截"就是这么来的。
-     直接对位：一帧之内卡片就在视线中间，落点算得准，也不会出现页面自己在滑的错觉。 */
+  groupFocusToken++;   // 点了卡片，就把可能还在排队的「组首摆位」作废
+  if(!railIsPersistent()) return;   // 手机：抽屉收起，页面别动
   const go=()=>{
-    if(my!==focusToken) return;   // 已经有更新的一次点击，这次作废
+    if(my!==focusToken) return;
     const card=document.querySelector('.action.selected');
-    if(!card) return;
-    const vh=window.innerHeight||document.documentElement.clientHeight||0;
-    const topPad=96, bottomPad=130;                       // 吸顶 HUD 与底部推进栏的高度
-    const avail=Math.max(220, vh-topPad-bottomPad);       // 真正能用来放卡片的高度
-    const cur=window.scrollY||window.pageYOffset||0;
-    // 学生自己滑走了就别抢：当前位置离上次设定的落点太远，说明手在他那边
-    if(wanted!==null && Math.abs(cur-wanted)>40) return;
-    const r=card.getBoundingClientRect();
-    let target;
-    if(r.height>=avail-8) target=cur+r.top-topPad;                        // 比可视区高：顶端对齐
-    else                  target=cur+r.top-topPad-(avail-r.height)/2;     // 否则：可视区居中
-    const docH=Math.max(document.documentElement.scrollHeight||0, document.body.scrollHeight||0);
-    const maxY=Math.max(0, docH-vh);
-    target=Math.max(0, Math.min(target, maxY));
-    if(Math.abs(target-cur)<6){ wanted=target; return; }
-    wanted=target;
-    window.scrollTo(0,target);
+    if(card) scrollRailTo(card);
   };
   requestAnimationFrame(go);
-  /* 卡片里的文字换行、说明区展开都会在几十毫秒内把高度定下来，
-     落点得跟着修正两次，否则手机上卡片顶会被吸顶条盖住一截。 */
-  const again=()=>{ go(); if(++tries<2) setTimeout(again, 260); };
-  setTimeout(again, 280);
+  setTimeout(go, 260);   // 卡片展开、文字换行会在几十毫秒内定高，再校一次
 }
 /* v30：选人/聚焦的轻量更新——只改选中态相关的 DOM，不 render() 整体重建。
    整体重建会让整层内容晚一帧栅格化（肉眼可见黑一帧=闪烁），而选人只影响：

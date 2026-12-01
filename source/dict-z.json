@@ -872,5 +872,8 @@
  "🎯 已选「${a}」· 改选": "🎯 \"${a}\" selected · change",
  "本轮可选动作 · 点卡片选择": "Actions this round · tap a card",
  "🖱 点右下角「选动作」挑一张动作卡，再点图上的节点选人；双击头像看完整人物介绍。": "🖱 Tap \"Choose action\" (bottom right) to pick a card, then tap nodes on the map to select targets; double-tap an avatar for the full profile.",
- "收起动作列表": "Collapse action list"
+ "收起动作列表": "Collapse action list",
+ "在右边挑一张动作卡，再点图上的人选目标；双击头像看完整人物介绍。": "Pick an action card on the right, then tap people on the graph to pick targets; double-click an avatar for the full profile.",
+ "点右下角「选动作」挑一张动作卡，再点图上的人选目标；双击头像看完整人物介绍。": "Tap \"Choose action\" at the bottom right to pick a card, then tap people on the graph to pick targets; double-click an avatar for the full profile.",
+ "挑一张动作卡，开始这一回合。": "Pick an action card to start this round."
 }

@@ -72,6 +72,11 @@ css.textContent = [
   /* 屏幕转场 */
   '.screen.active{animation:fxScreenIn .3s ease-out}',
   '@keyframes fxScreenIn{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}',
+  /* v117：决策页只用淡入。进场动画带 transform 时，这个 section 会成为 fixed 后代的包含块，
+     手机端动作抽屉（position:fixed）就被钉在 section 底部而不是视口底部——
+     收起后停在页面中间露出一截，展开后也贴不到屏幕下沿。去掉 transform 即可。 */
+  '#screen-decision.screen.active{animation-name:fxFadeInOnly}',
+  '@keyframes fxFadeInOnly{from{opacity:.35}to{opacity:1}}',
   /* KPI 数值弹跳与变色脉冲 */
   '.kpi .num.fx-pop{animation:fxPop .45s cubic-bezier(.2,1.6,.4,1)}',
   '@keyframes fxPop{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}',
@@ -122,7 +127,12 @@ css.textContent = [
   /* 决策页极光宿主 */
   '#screen-decision{position:relative}',
   'canvas.fx-aurora{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}',
-  '#screen-decision > *:not(canvas.fx-aurora){position:relative;z-index:1;background:rgba(6,17,26,.52)}',
+  /* v117：这条是给「极光背景」铺底的——决策页所有子块都抬到 z-index:1 并压一层半透明底色。
+     但它顺手把所有直接子元素的 position 改成了 relative，v116 新加的底部抽屉
+     #actionSheet（position:fixed;inset:0）被它顶掉，变成一个高度 0 的普通 div：
+     遮罩没有高度（点空白关不掉）、面板挂在页面流末尾（手机上露出一条「本轮可选动作」的残条，
+     桌面端选完动作抽屉也不滑走，一直挡着网络图）。这里把抽屉排除掉。 */
+  '#screen-decision > *:not(canvas.fx-aurora):not(.action-sheet):not(.as-backdrop){position:relative;z-index:1;background:rgba(6,17,26,.52)}',
   /* 战局回放 */
   '.fx-replay{margin-bottom:14px}',
   '.fx-replay-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}',
