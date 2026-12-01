@@ -2536,7 +2536,7 @@ const safeStorage = (function(){
 // 类型：示范/政治/对话/沟通/培训/试点/规则（v73：随段名一起换词——原「赋能/验证/制度」与段名撞车，
 //       改成「培训/试点/规则」；偏好键必须与动作类型一一对应）
 const PEOPLE={
-  ceo:{name:'总部CEO',ladder:0,role:'总部最高决策者',desc:'总部最高决策者，决定这个项目的预算与时间表，也决定总部把 ESG 摆在多高的位置。他认不认这件事，会影响资源的松紧。',faction:'总部',score:18,status:0,x:40,y:30,ties:['pm','cfo'],hidden_ties:[],
+  ceo:{name:'总部CEO',ladder:0,role:'总部最高决策者',desc:'总部最高决策者，决定这个项目的预算与时间表，也决定总部把 ESG 摆在多高的位置。他认不认这件事，会影响资源的松紧。',faction:'总部',score:18,status:0,x:40,y:30,ties:['pm','cfo','region'],hidden_ties:[],
     hidden_goal:'兑现对董事会和投资者的 ESG 承诺，避免漂绿丑闻',
     goals:[{t:'兑现对董事会和投资者的 ESG 承诺，避免漂绿丑闻',cat:'验证'},{t:'借 ESG 项目向董事会证明自己有全球视野，争取进入集团核心决策层',cat:'沟通'},{t:'用最小的总部投入撬动当地资源完成改造，把省下的预算留给其他业务',cat:'制度'}],
     /* v55(user)：CEO 不再提供背书（背书已改外部专家），去掉「政治」偏好；
@@ -2551,11 +2551,11 @@ const PEOPLE={
     /* v55(user)：CFO 不受你的制度管辖，去掉「规则」偏好；
        他只认算得清的试点回报，对沟通话术和劝说都抵触。 */
     prefs:{'验证':0.20,'沟通':-0.15}},
-  region:{name:'当地区域总经理',ladder:1,role:'区域桥梁人物',desc:'连接总部与当地组织，直接管辖厂长和运营主管。',faction:'当地',score:16,status:0,x:240,y:30,ties:['pm','plant','ops'],hidden_ties:[],
+  region:{name:'当地区域总经理',ladder:1,role:'区域桥梁人物',desc:'连接总部与当地组织，直接管辖厂长和运营主管。',faction:'当地',score:16,status:0,x:240,y:30,ties:['pm','ceo','plant','ops'],hidden_ties:[],
     hidden_goal:'维持当地团队稳定，避免合规改造冲击交付与客户关系',
     goals:[{t:'维持当地团队稳定，避免合规改造冲击交付与客户关系',cat:'制度'},{t:'让总部看到当地团队能漂亮落地 ESG，为区域争取更大授权',cat:'沟通'},{t:'把当地团队打造成集团 ESG 标杆，未来承接更多资源和项目',cat:'赋能'}],
     prefs:{'沟通':0.25,'赋能':0.15,'制度':-0.15}},
-  plant:{name:'当地厂长',ladder:2,role:'生产运营部主管',desc:'生产运营部主管，管现场排产、能耗与执行节奏。',faction:'当地',score:10,status:0,x:140,y:165,ties:['region','engineer','union'],hidden_ties:[],
+  plant:{name:'当地厂长',ladder:2,role:'生产运营部主管',desc:'生产运营部主管，管现场排产、能耗与执行节奏。',faction:'当地',score:10,status:0,x:140,y:165,ties:['region','engineer'],hidden_ties:[],
     hidden_goal:'担心减排改造影响产线稳定，保护现场工艺和工人信任',
     goals:[{t:'担心减排改造影响产线稳定，保护现场工艺和工人信任',cat:'赋能'},{t:'确保欧洲客户验厂一次通过，别在交付节骨眼上出岔子',cat:'验证'},{t:'把 ESG 指标拆进班组考核，让车间自己管起来，别事事找他',cat:'制度'}],
     prefs:{'赋能':0.25,'验证':0.20,'制度':-0.20}},
@@ -2572,24 +2572,24 @@ const PEOPLE={
     hidden_goal:'保护现有流程权力，不愿为数据收集打乱运营节奏',
     goals:[{t:'保护现有流程权力，不愿为数据收集打乱运营节奏',cat:'沟通'},{t:'把碳数据收集嵌进现有报表流程，别给他新增一套系统',cat:'制度'},{t:'把运营数据能力变成新的权力来源，让各部门离不开他',cat:'赋能'}],
     prefs:{'验证':0.25,'赋能':0.15,'制度':-0.15,'沟通':-0.10}},
-  engineer:{name:'当地生产工程师',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺、能耗与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ties:['plant','union'],hidden_ties:[],
+  engineer:{name:'当地生产工程师',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺、能耗与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ties:['plant'],hidden_ties:[],
     hidden_goal:'担心环保改造削弱自己的技术话语权，维持老团队利益',
     goals:[{t:'担心环保改造削弱自己的技术话语权，维持老团队利益',cat:'赋能'},{t:'主导绿色工艺改造的技术路线，让新方案按他的图纸来',cat:'验证'},{t:'保住跟他多年的老师傅们，别让重组把老团队拆散',cat:'制度'}],
     prefs:{'制度':-0.25,'沟通':0.20,'赋能':0.20}},
-  union:{name:'当地工会主席',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ties:['plant','engineer'],hidden_ties:['gov','hr'],
+  union:{name:'当地工会主席',ladder:3,role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ties:['plant'],hidden_ties:['gov','hr'],
     hidden_goal:'防止「减排」变成裁员借口，保护薪酬和工作条件',
     goals:[{t:'防止「减排」变成裁员借口，保护薪酬和工作条件',cat:'制度'},{t:'借 ESG 培训为工人争取带薪学习时间和技能证书',cat:'赋能'},{t:'让管理层动指标前必须同工会协商，提高工会在厂里的地位',cat:'沟通'}],
     prefs:{'制度':-0.25,'赋能':0.25,'沟通':0.15}},
-  gov:{name:'当地骨干工人',ladder:4,role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['engineer'],hidden_ties:['union'],
+  gov:{name:'当地骨干工人',ladder:4,role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['plant'],hidden_ties:['union'],
     hidden_goal:'担心绿色改造带来岗位调整，确保工资福利不下降',
     goals:[{t:'担心绿色改造带来岗位调整，确保工资福利不下降',cat:'制度'},{t:'学到新技能，从普工升级为绿色产线的技术骨干',cat:'赋能'},{t:'让班组里的老师傅们服气，别在背后被说「出风头」',cat:'沟通'}],
     prefs:{'赋能':0.25,'沟通':0.20,'制度':-0.25}},
-  customer:{name:'大客户销售',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，对接欧洲大客户——对方要求供应链碳足迹披露。',faction:'当地',score:12,status:0,x:340,y:210,ties:['sales','finance'],hidden_ties:['ceo'],
+  customer:{name:'大客户销售',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，对接欧洲大客户——对方要求供应链碳足迹披露。',faction:'当地',score:12,status:0,x:340,y:210,ties:['sales'],hidden_ties:['ceo'],
     hidden_goal:'确保通过客户 ESG 尽调，维持订单稳定',
     goals:[{t:'确保通过客户 ESG 尽调，维持订单稳定',cat:'验证'},{t:'借尽调压力从总部争取更好的价格和交期支持',cat:'沟通'},{t:'把披露工作做成固定模板，别每单都从头折腾',cat:'制度'}],
     /* v113(user)：不允许全正向——销售要的是订单和数据，对培训赋能没耐心。 */
     prefs:{'验证':0.25,'制度':0.15,'沟通':0.10,'赋能':-0.15}},
-  finance:{name:'当地数据分析师',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，负责碳数据、CSRD 披露口径与合规风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ties:['sales','customer'],hidden_ties:['cfo'],
+  finance:{name:'当地数据分析师',ladder:4,role:'销售客户部下属',desc:'销售客户部下属，负责碳数据、CSRD 披露口径与合规风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ties:['sales'],hidden_ties:['cfo'],
     hidden_goal:'确保披露数据真实可审计，避免漂绿法律责任',
     goals:[{t:'确保披露数据真实可审计，避免漂绿法律责任',cat:'验证'},{t:'借 CSRD 建立数据话语权，让运营部门不敢再随手报数',cat:'制度'},{t:'把碳核算能力升级为集团级碳资产管理，打开晋升通道',cat:'赋能'}],
     prefs:{'制度':0.20,'验证':0.15,'沟通':-0.10}}
