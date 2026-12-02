@@ -26,10 +26,11 @@
     body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;line-height:1.6}
     button{font:inherit;cursor:pointer}
     .app{max-width:1520px;margin:0 auto;padding:24px}
-    /* v126：宽屏不必把宽度吃满——模拟里收到 1360，左右各留一条，图不贴着屏幕边。
-       v127：超宽屏（≥1700）再放到 1440——1920 上 1360 显得像一块小岛，留 240 刚好。 */
-    body.sim-active .app{max-width:1360px}
-    @media (min-width:1700px){ body.sim-active .app{max-width:1440px} }
+    /* v128：模拟页的内容列宽钉死 1280，屏幕再宽也不跟着长。
+       v126 收 1360、v127 给超宽屏放到 1440——在 4K（系统缩放后视口约 1700）上还是占八成宽，
+       图铺成一条。固定 1280 之后：1440 屏左右各留 80、1700 各留 210、1920 各留 320。
+       想改宽度只动这一个数。 */
+    body.sim-active .app{max-width:1280px}
     .muted{color:var(--muted)}
     .small{font-size:13px}
     .small.muted{color:var(--muted)}
