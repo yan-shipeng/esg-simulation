@@ -509,7 +509,9 @@
     /* v33：宽屏双列——未选中的卡是紧凑三行，整行撑满宽屏会把文字全挤在左列、
        右侧大片空白；桌面 ≥1100px 时一组两列排布，选中的卡横跨两列（图和选人区需要宽度）。 */
     @media (min-width:1100px){
-      .action-group-body{grid-template-columns:1fr 1fr;align-items:start}
+      /* v132：同一行的卡等高——去掉 align-items:start，两列默认 stretch，
+         下沿才会对齐（原来按各自内容高度，一高一矮） */
+      .action-group-body{grid-template-columns:1fr 1fr}
     }
     .action-group-body .action{background:rgba(255,255,255,.02)}
     /* v15：HUD 资源数进度条 */
@@ -586,6 +588,9 @@
     .action.cred-override .disabled-badge{background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)}
     .disabled-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(224,80,104,.12);color:#e87a8a;border:1px solid rgba(224,80,104,.3);font-size:11px;font-weight:600;vertical-align:middle;white-space:nowrap;cursor:help}
     .action-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;cursor:pointer}
+    /* v132：卡被行高拉高时，让「ⓘ 说明」沉到卡片底部——两列里的说明行也在同一水平线上 */
+    .action-header>div:first-child{display:flex;flex-direction:column;align-self:stretch;min-width:0}
+    .action-header .desc-toggle{margin-top:auto;align-self:flex-start}
     /* v66：ADKAR 角标已下线，样式随之删除（保留 .adkar-tag 会让旧截图和旧测试误以为还在） */
     .action-toggle{font-size:18px;transition:transform var(--transition);flex-shrink:0}
     .action.collapsed .action-toggle{transform:rotate(-90deg)}
