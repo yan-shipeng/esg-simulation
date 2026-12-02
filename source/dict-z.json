@@ -915,5 +915,10 @@
  "名字下面三个小格：填满几格就是第几档。没访谈过的人不显示档位，只挂一个「?」。": "The three small boxes under each name: 1, 2 or 3 filled = the tier. People you have not interviewed show no tier, only a \"?\".",
  "这一局没有明显失误。下一局的挑战是效率：你用了 ${a} 回合、剩下 ${b} 份资源完成 ${c}/${d} 人的转化——试试用更少的资源、更短的战线过线：剩余资源直接进总分（÷60 × 20），拖得久还会积压力压系数，两边都省，总分才高。": "No obvious mistakes this game. The next game's challenge is efficiency: you used ${a} rounds and finished converting ${c}/${d} people with ${b} resources left — try crossing with fewer resources and a shorter front: leftover resources go straight into your total score (÷60 × 20), and dragging it out builds pressure that drags the coefficient down. Save on both and the total goes up.",
  "点一下头像看他的现状；双击看完整人物介绍。": "Tap an avatar to see their current state; double-tap for the full profile.",
- "✓ ${a}": "✓ ${a}"
+ "✓ ${a}": "✓ ${a}",
+ "选这个动作": "Choose this action",
+ "再看看": "Keep looking",
+ "关闭": "Close",
+ "把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些\"眼见为实\"的人。试点是小组动作里最会传的一件事——做成的东西摆在那儿，看见的人自己就会说。": "Turn abstract change demands into results you can see and touch. It persuades the \"seeing is believing\" crowd best. Of all the small-group actions, a pilot is the one that spreads itself: put something that works on the table and the people who see it will do the talking for you.",
+ "给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「重塑激励机制」的分工是——激励改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。": "Set a separate scorecard for a handful of people: what counts as done, and what happens if it is not — in writing. Its division of labour with Rewrite Incentives: incentives cover everyone with one document; a targeted scorecard presses on just these few, tighter and with less backlash. The system does not care which tier they are at — only whether they sign. Once they move, it carries them all the way."
 }

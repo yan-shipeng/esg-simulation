@@ -235,6 +235,21 @@
       bottom:var(--footer-h,56px);
       background:rgba(4,10,16,.5);opacity:0;pointer-events:none;transition:opacity .22s ease}
     .as-backdrop.open{opacity:1;pointer-events:auto}
+    /* v131：动作简介浮窗 */
+    .act-info{position:fixed;inset:0;z-index:1320;display:flex;align-items:center;justify-content:center;
+      padding:18px;background:rgba(4,10,16,.66);backdrop-filter:blur(3px)}
+    .act-info[hidden]{display:none}
+    .act-info-card{width:100%;max-width:520px;max-height:82dvh;overflow:auto;
+      background:linear-gradient(180deg,#0d1e2a,#0b1a24);border:1px solid rgba(13,139,150,.5);
+      border-radius:16px;padding:16px 18px 14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+    .act-info .ai-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+    .act-info .ai-title{flex:1;font-size:16px;font-weight:900;color:#fff;line-height:1.35}
+    .act-info .ai-x{flex:0 0 auto;width:28px;height:28px;border-radius:9px;cursor:pointer;
+      border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b9d5e0;font-size:13px}
+    .act-info .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .act-info .ai-desc{font-size:13px;line-height:1.75;color:#cfe3ec;white-space:pre-wrap}
+    .act-info .ai-btns{display:flex;gap:8px;margin-top:14px}
+    .act-info .ai-btns .btn{flex:1 1 0;height:40px;font-size:13px}
     body:not(.decision-active) .action-rail{display:none}
     /* 图下那行「在右边选一张动作卡」——没有右栏了，方向指错；手机上本来就藏掉 */
     .map-slot-hint{display:none}
@@ -2595,6 +2610,23 @@
     <!-- v119：推进栏和「选动作」合并成一个模块——左边挑动作，右边确定。
          以前手机上是两颗各管一半的按钮：一颗浮在图上（会压住节点），一颗贴在底栏，
          学生要在两个地方来回找。现在同一行：左＝开合动作抽屉，右＝执行。 -->
+    <!-- v131：动作简介浮窗——点卡片上的「ⓘ 说明」弹出来，不选中动作，底部「选这个动作」才真的选。
+         必须放在 #screen-decision 外面：那一屏的子块被极光规则抬成 z-index:1 的层叠上下文，
+         放在里面会被抽屉（挂在 body 下、z-index 1250）压住，看不见。 -->
+    <div class="act-info" id="actInfo" hidden>
+      <div class="act-info-card" role="dialog" aria-modal="true" aria-labelledby="actInfoTitle">
+        <div class="ai-top">
+          <b class="ai-title" id="actInfoTitle"></b>
+          <button type="button" class="ai-x" id="actInfoX" aria-label="关闭">✕</button>
+        </div>
+        <div class="ai-chips" id="actInfoChips"></div>
+        <div class="ai-desc" id="actInfoDesc"></div>
+        <div class="ai-btns">
+          <button type="button" class="btn" id="actInfoCancel">再看看</button>
+          <button type="button" class="btn btn-primary" id="actInfoPick">选这个动作</button>
+        </div>
+      </div>
+    </div>
     <div class="decision-footer" id="decisionFooter" role="region" aria-label="推进流程">
       <div class="decision-footer-inner">
         <div class="fb-status">
@@ -4690,6 +4722,42 @@ function closeActionSheet(){
   placeActionRail();
 })();
 
+/* v131：动作简介浮窗。点卡片上的「ⓘ 说明」只读介绍，不选中动作；
+   看完按「选这个动作」才真的选，按「再看看」回列表。 */
+let _aiIdx=null;
+function openActionInfo(idx, chipsNode){
+  const a=ACTIONS[idx], box=el('actInfo');
+  if(!a || !box) return;
+  _aiIdx=idx;
+  const t=el('actInfoTitle'), ch=el('actInfoChips'), d=el('actInfoDesc');
+  /* 英文下自己取译文再 trim——词典给译文两端补了空格（词边界匹配用），直接塞会多出空格 */
+  if(t) t.textContent=(window.I18N && I18N.lang==='en') ? String(I18N.t(a.label)||a.label).trim() : a.label;
+  if(ch){
+    ch.innerHTML='';
+    if(chipsNode){ const c=chipsNode.cloneNode(true); c.style.margin='0'; c.style.gap='6px'; ch.appendChild(c); }
+  }
+  if(d) d.textContent=a.desc;
+  box.hidden=false;
+  try{ updateFlowBar(); }catch(_){}
+}
+function closeActionInfo(){
+  const box=el('actInfo'); if(box) box.hidden=true; _aiIdx=null;
+  try{ updateFlowBar(); }catch(_){}
+}
+(function bindActionInfo(){
+  const box=el('actInfo'); if(!box) return;
+  const x=el('actInfoX'), cancel=el('actInfoCancel'), pick=el('actInfoPick');
+  if(x) x.addEventListener('click', closeActionInfo);
+  if(cancel) cancel.addEventListener('click', closeActionInfo);
+  if(pick) pick.addEventListener('click', ()=>{
+    const i=_aiIdx; closeActionInfo();
+    if(i!=null) chooseAction(i);
+  });
+  /* 点浮窗外的暗底＝关掉（和点「再看看」一样，不会误选） */
+  box.addEventListener('click',(e)=>{ if(e.target===box) closeActionInfo(); });
+  document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && !box.hidden) closeActionInfo(); });
+})();
+
 /* v118：切语言后重画依赖语言的 SVG——节点名在英文下要整名折行，
    不能等下一次 render 才更新。 */
 window.addEventListener('i18n:changed', ()=>{
@@ -5620,28 +5688,13 @@ function buildActionCard(a, idx){
           ${credBad ? `<span class="chip warn" title="当前信誉 ${state.credibility}，建议 ${a.reqCred}：不足也能做，代价是压力 +${Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))}、这次换不来认可">💳 信誉 ${state.credibility}/${a.reqCred}</span>` : ''}
           ${wait>0 ? `<span class="chip bad" title="冷却中">⏳ 冷却${wait}轮</span>` : ''}
         </div>
-        <div class="action-desc small muted">${a.desc}</div>
         <span class="desc-toggle" role="button" tabindex="0">ⓘ 说明</span>
       </div>
       <span class="action-toggle" aria-hidden="true">${toggleIcon}</span>
     </div>
     <div class="action-content">
-      <!-- v20: 详细参数折叠区
-           v64：选中的动作把详细参数直接摊开（不再需要点三角），没选中的才留折叠 -->
-      ${(()=>{
-        const params = `<div class="chips" style="margin-top:6px">
-          <span class="chip" ${cooldownTitle} ${cooldownCursor}>冷却${a.cooldown}轮</span>
-          <span class="chip">建议信誉${a.reqCred}</span>
-          <span class="chip ${a.disrupt>=3?'warn':''}">扰动${a.disrupt}</span>
-          ${reasonChips.join('')}
-        </div>`;
-        /* v130：选中的卡不再自动摊开详细参数——抽屉里每张卡高度一样，选中只靠高亮，
-           要看参数点「查看详细参数」。原来选中会把卡撑高、还会横跨两列，看着像布局错乱。 */
-        return `<details class="action-details" style="margin-top:4px" ${(state.detailsOpen&&state.detailsOpen.has(a.id))?'open':''}>
-          <summary style="cursor:pointer;font-size:12px;color:var(--muted);user-select:none;padding:4px 0">查看详细参数</summary>
-          ${params}
-        </details>`;
-      })()}
+      <!-- v131：卡里不再有「查看详细参数」——冷却/信誉/扰动这类参数没人看，
+           简介改成点「ⓘ 说明」弹浮窗，浮窗底部再决定要不要选它。 -->
       ${targetsHtml}
     </div>`;
     card.addEventListener('click',(e)=>{
@@ -5651,22 +5704,15 @@ function buildActionCard(a, idx){
       /* v70：整张卡都算选中。
          原来点「查看详细参数」「ⓘ 说明」只展开、不选中，学生以为要「先点开看看、再点才选上」，
          白点两下。现在卡片上任何一处（除了人名）点下去都等于选它，说明区只是顺手摊开。 */
-      if(isHardDisabled){ whyDisabled(a, wait, noTeacher); return; }
-      const isDesc = !!e.target.closest('.desc-toggle');
-      if(isDesc){
-        if(!state.descOpen) state.descOpen=new Set();
-        if(state.descOpen.has(a.id)) state.descOpen.delete(a.id); else state.descOpen.add(a.id);
+      /* v131：点「ⓘ 说明」只看简介——不选中，弹一个浮窗，底部有「选这个动作」再决定。
+         点卡片其它地方才算选定。禁用的动作也能看说明（读一读不花钱）。 */
+      if(e.target.closest('.desc-toggle')){
+        try{ openActionInfo(idx, card.querySelector('.chips')); }catch(_){}
+        return;
       }
-      chooseAction(idx, isDesc ? {noReveal:true} : null);
+      if(isHardDisabled){ whyDisabled(a, wait, noTeacher); return; }
+      chooseAction(idx);
     });
-    // v45：把展开状态记进 state，选目标人物时重渲染也不会被关掉
-    const det=card.querySelector('.action-details');
-    if(det){
-      det.addEventListener('toggle',()=>{
-        if(!state.detailsOpen) state.detailsOpen=new Set();
-        if(det.open) state.detailsOpen.add(a.id); else state.detailsOpen.delete(a.id);
-      });
-    }
     card.addEventListener('keydown',(e)=>{
       if(e.key==='Enter'||e.key===' '){
         e.preventDefault();
