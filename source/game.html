@@ -26,8 +26,10 @@
     body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;line-height:1.6}
     button{font:inherit;cursor:pointer}
     .app{max-width:1520px;margin:0 auto;padding:24px}
-    /* v126：宽屏不必把宽度吃满——模拟里收到 1360，左右各留一条，图不贴着屏幕边 */
+    /* v126：宽屏不必把宽度吃满——模拟里收到 1360，左右各留一条，图不贴着屏幕边。
+       v127：超宽屏（≥1700）再放到 1440——1920 上 1360 显得像一块小岛，留 240 刚好。 */
     body.sim-active .app{max-width:1360px}
+    @media (min-width:1700px){ body.sim-active .app{max-width:1440px} }
     .muted{color:var(--muted)}
     .small{font-size:13px}
     .small.muted{color:var(--muted)}
