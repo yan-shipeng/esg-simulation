@@ -586,6 +586,11 @@
     .action.cred-override{border-color:#e08a3a;border-style:dashed;background:rgba(224,138,58,.08);cursor:pointer}
     .action.cred-override:hover{border-color:#c06000;background:rgba(224,138,58,.15);transform:translateY(-1px)}
     .action.cred-override .disabled-badge{background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)}
+    /* v133：冷却没到 / 资源不够——照样能点，只是执行时付代价。样式比 cred-override 轻一档，
+       免得整屏都是虚线框。 */
+    .action.costly{border-color:rgba(224,138,58,.55);cursor:pointer}
+    .action.costly:hover{border-color:#c06000;background:rgba(224,138,58,.10)}
+    .action.costly .disabled-badge{background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)}
     .disabled-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(224,80,104,.12);color:#e87a8a;border:1px solid rgba(224,80,104,.3);font-size:11px;font-weight:600;vertical-align:middle;white-space:nowrap;cursor:help}
     .action-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;cursor:pointer}
     /* v132：卡被行高拉高时，让「ⓘ 说明」沉到卡片底部——两列里的说明行也在同一水平线上 */
@@ -3253,52 +3258,105 @@ const ACTIONS=[
      return r;
    }},
   {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:2,type:'赋能',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
-   desc:'让一个已经走通的人去带一到三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。到了中后期，已经有一批人走通，这堂课就成了把「有限认同」推成「完全配合」的主力工具。先点讲师（必须完全配合），再点一到三位学员。',
+   desc:'让一个人去带一到三个还没动的人——一个人都还没转化也能开，但讲得动讲不动全看讲师。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。讲师自己走到了哪一步，就只讲得出哪一步的东西：完全配合的人讲的是做法，刚有点动心的人讲的只是口号。他喜不喜欢教也很关键：吃这一套的人会认真备课、答得了追问，不吃的人敷衍两句就散会。两条都踩空，这堂课会把学员往回带——讲完之后他们比听之前更不信。',
    cooldownReason:'内部讲师也要上自己的班，连续开课会拖垮他的本职。',
    run(ids){
      const tId=ids[0], t=state.people[tId];
-     if(!t || t.status!==4){
-       return {story:'这堂课没开成——你挑的讲师自己都还没转过弯来。', details:['⚠️ 讲师必须是已经转化的人。'], fail:true, noEffect:true};
+     if(!t || t.removed){
+       return {story:'这堂课没开成——你还没点讲师。', details:['⚠️ 先点一位讲师，再点一到三位学员。'], fail:true, noEffect:true};
      }
-     const students=ids.slice(1).filter(id=>id!==tId && state.people[id]);
-     const bridge=isBridge(tId);
-     const weak=t.score<88;
+     const students=ids.slice(1).filter(id=>id!==tId && state.people[id] && !state.people[id].removed);
      const details=[];
      const spreadSources=[];   // v58：学员上完课会跟身边人讲，收尾统一结算
-     /* v56(user)：内部培训升为中后期主力——基础 10 → 15，3 档（有限认同）再 ×1.30，
-        桥梁/私交加成与 ×1.8 封顶保留。原来它比外部培训弱，配不上「自己人讲更贴身」的设定。 */
+     const _en = !!(window.I18N && I18N.lang === 'en');
+     /* ── v133(user)：内训不再要求「讲师必须已转化」──────────────────────
+        一个人都没转化也允许开课，但效果全看讲师成色，两条规律说了算：
+          ① 档位越高教得越好：完全配合 > 有限认同 > 有点动心 > 初步理解；
+          ② 讲师自己喜欢「赋能」这类动作的，比没偏好的教得好，反感的更差。
+        两条都踩空，这堂课会把学员往回带（负分）——讲师自己都没走过去，
+        讲出来的只是口号，学员听完比听之前更不信。 */
+     const _st=Math.max(0, Math.min(4, t.status|0));
+     const _statusQ={0:-0.85, 1:-0.55, 2:0.22, 3:0.72, 4:1.00}[_st];
+     const _prefMul=preferenceMultiplier(tId, '赋能');
+     const _q=_statusQ + (_prefMul-1);          // 偏好 ±0.25 → 质量 ±0.25（足够在结果里看出差别）
+     const _qRaw=15*_q;                          // 单人基础推力（可负）
+     const bridge=isBridge(tId);
+     const weak=(_q>0) && t.score<88;            // 「刚过线」的折价只对正向课成立
+     /* v133：把讲师成色写在开头一句里——学生要看得出「这堂课为什么强/为什么翻车」 */
+     const _tDesc = _en
+       ? `${String(I18N.t(STATUS_LABELS[t.status])||STATUS_LABELS[t.status]).trim()} ${Math.round(t.score)}${_prefMul>1.0001?', likes teaching':(_prefMul<0.9999?', dislikes teaching':'')}`
+       : `${STATUS_LABELS[t.status]} ${Math.round(t.score)} 分${_prefMul>1.0001?'、吃这一套':(_prefMul<0.9999?'、不吃这一套':'')}`;
      students.forEach(sid=>{
        const q=state.people[sid];
        let mul=1;
        const tags=[];
-       if(bridge){ mul*=1.4; tags.push('讲师是桥梁 ×1.4'); }
-       if(isInformalPair(tId,sid)){ mul*=1.5; tags.push('两人本来就有私交 ×1.5'); }
-       if(isResistant(sid)){ mul*=0.6; tags.push('学员不服他 ×0.6'); }
-       if(weak){ mul*=0.6; tags.push('讲师自己刚过线 ×0.6'); }
+       if(bridge){ mul*=1.4; tags.push(_en?'teacher is a bridge ×1.4':'讲师是桥梁 ×1.4'); }
+       if(isInformalPair(tId,sid)){ mul*=1.5; tags.push(_en?'they already know each other ×1.5':'两人本来就有私交 ×1.5'); }
+       if(isResistant(sid)){ mul*=0.6; tags.push(_en?'student does not buy him ×0.6':'学员不服他 ×0.6'); }
+       if(weak){ mul*=0.6; tags.push(_en?'teacher barely passed himself ×0.6':'讲师自己刚过线 ×0.6'); }
        const mulUsed=Math.min(1.8, mul);
-       if(mul>1.8+1e-9) tags.push('合计按 ×1.8 计');
+       if(mul>1.8+1e-9) tags.push(_en?'capped at ×1.8':'合计按 ×1.8 计');
+       /* v133：倍率只缩放「力度」，不改方向——私交深的坏课一样更能把人带偏 */
+       const amt=Math.max(-9, Math.min(20, Math.round(Math.sign(_qRaw)*Math.abs(_qRaw)*mulUsed)));
        const before=q.status;
-       const r=applyGain(sid, Math.round(15*mulUsed), '培训', 'direct');
-       const up = (STATUS_LABELS[q.status]!==STATUS_LABELS[before]) ? `（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）` : '';
-       details.push(`${q.name} 听了 ${t.name} 的课，${gainText(sid, r.amount)}${up}${tags.length?'（'+tags.join('、')+'）':''}。`);
+       const r=applyGain(sid, amt, '培训', 'direct');
+       const real=Math.round(r.amount);
+       const up = (STATUS_LABELS[q.status]!==STATUS_LABELS[before])
+         ? (_en ? ` (${String(I18N.t(STATUS_LABELS[before])||STATUS_LABELS[before]).trim()}→${String(I18N.t(STATUS_LABELS[q.status])||STATUS_LABELS[q.status]).trim()})`
+                : `（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）`) : '';
+       const _gainTxt = real<0
+         ? (_en ? `${real} pts` : `反而退了 ${Math.abs(real)} 分`)
+         : (_en ? `+${real} pts` : `+${real} 分`);
+       details.push(_en
+         ? `${q.name} sat in ${t.name}'s session: ${_gainTxt}${up}${tags.length?' ('+tags.join(', ')+')':''}.`
+         : `${q.name} 听了 ${t.name} 的课，${_gainTxt}${up}${tags.length?'（'+tags.join('、')+'）':''}。`);
        /* v58(user)：小组动作也要有溢出——学员上完课回去会跟身边的人讲。
           这里只登记，由动作末尾统一按人合并、取最强一份，
           免得同一个人被三位学员各带一次。 */
        const gained=seedTrust(tId,sid,14);
-       spreadSources.push({id:sid, amount:Math.round(15*mulUsed), conc:spillConcentration(students.length), type:'赋能'});
-       if(gained>0) details.push(`🤝 ${t.name} ↔ ${q.name} 信任 +${gained}——一起备课、答疑，比任何动作都长得快。`);
+       /* v133：坏课不制造「学员替讲师说话」的溢出——他们只会跟人说这课没用 */
+       if(real>0) spreadSources.push({id:sid, amount:real, conc:spillConcentration(students.length), type:'赋能'});
+       if(gained>0) details.push(_en
+         ? `🤝 ${t.name} ↔ ${q.name} trust +${gained} — preparing a session together builds trust faster than any action.`
+         : `🤝 ${t.name} ↔ ${q.name} 信任 +${gained}——一起备课、答疑，比任何动作都长得快。`);
      });
-     /* v56：讲师本人也受益 +4（讲过的话自己更得做到），占用生产时间压力 +1 */
-     applyGain(tId, 4, '培训', 'direct');
-     details.push(`${t.name} 讲完这一课，自己也更认这件事了（+4）：公开讲过的话，自己更得做到。`);
+     /* v56：讲师本人也受益（讲过的话自己更得做到）；v133：自己都没走通的人讲一堂课，
+        不会因此更认同——只有站到「有限认同」以上才拿得到这份 +4。 */
+     const _tGain = _st>=4 ? 4 : (_st===3 ? 3 : (_st===2 ? 1 : 0));
+     if(_tGain>0){
+       applyGain(tId, _tGain, '培训', 'direct');
+       details.push(_en
+         ? `${t.name} believes it a bit more after teaching (+${_tGain}) — once you say it out loud, you have to live up to it.`
+         : `${t.name} 讲完这一课，自己也更认这件事了（+${_tGain}）：公开讲过的话，自己更得做到。`);
+     } else {
+       details.push(_en
+         ? `${t.name} gains nothing from teaching: you cannot teach what you have not done yourself.`
+         : `${t.name} 自己都还没走通，讲完这一课也没有更认同——讲不出做法的人，教不会别人。`);
+     }
      state.pressure=Math.min(10, state.pressure+1);
-     details.push('⏳ 占用生产时间，压力 +1。');
-     details.unshift(`🎓 内部培训：${t.name} 带 ${students.length} 位学员。中后期由自己人讲，比外部专家更能推到底。`);
+     details.push(_en ? '⏳ Took production time — pressure +1.' : '⏳ 占用生产时间，压力 +1。');
+     /* v133：开头一句把「这堂课到底有没有用」直接说破，学生才知道下次怎么挑讲师 */
+     const _verdict = _q>=0.9
+       ? (_en ? 'Someone who has walked the walk carries more weight than any outside expert.'
+              : '自己人讲自己走过的路，比外部专家更能推到底。')
+       : _q>=0.4
+         ? (_en ? 'Half-way there: the direction lands, the method does not.'
+                : '讲师自己只走到一半：方向讲得清，做法讲不出。')
+         : _q>0
+           ? (_en ? 'The teacher has barely moved himself — what the room hears is slogans.'
+                  : '讲师自己还没走通，学员听到的只是口号。')
+           : (_en ? 'The teacher has not moved himself: the room walks out less convinced than it walked in.'
+                  : '讲师自己都没转过弯，这堂课把学员往回带了。');
+     details.unshift(_en
+       ? `🎓 Internal training: ${t.name} teaches ${students.length} ${students.length===1?'student':'students'} (teacher: ${_tDesc}). ${_verdict}`
+       : `🎓 内部培训：${t.name} 带 ${students.length} 位学员（讲师：${_tDesc}）。${_verdict}`);
      /* v58(user)：小组动作统一走溢出——这里按人合并，取最强的一份 */
      const _spreadDetail = applySpill(spreadSources, '培训');
      if(_spreadDetail) details.push(_spreadDetail);
      handleConversions([], details, '培训');
-     return {story:`你让 ${t.name} 给 ${students.map(i=>state.people[i].name).join('、')} 讲了一堂课。`, details};
+     return {story: _en
+       ? `You had ${t.name} run a session for ${students.map(i=>state.people[i].name).join(', ')}.`
+       : `你让 ${t.name} 给 ${students.map(i=>state.people[i].name).join('、')} 讲了一堂课。`, details};
    }},
   /* v56(user)：公开课堂＝早期播种、后期退场。
      早场没人做成时，大课把方向讲清、给全员一记启动推力（cost 2，比原来便宜）；
@@ -5138,6 +5196,9 @@ function drawNetwork(svgId, forceView){
   }
 
   // 节点
+  /* v133：偏好角标的字宽要等 g 挂进文档才量得准（游离子树量到的是浏览器默认字体，宽一圈），
+     所以先记下来，最后统一修一次宽度。 */
+  const _prefFix=[];
   Object.entries(state.people).forEach(([id,p])=>{
     /* v90：已经离场的人不再画在图上——位置空着，人没了 */
     if(p.removed) return;
@@ -5300,26 +5361,40 @@ function drawNetwork(svgId, forceView){
       const _pv=_mul-1;
       if(Math.abs(_pv)>1e-9){
         const _pos=_pv>0;
-        const _bx=p.x-17*NSCALE, _by=YF(p.y)+17*NSCALE;   // 左下角
-        /* v50(user)：▲▼ 太抽象，改成「喜 / 厌」单字——绿喜=吃这套，红厌=反感，一眼看懂。 */
-        const prefBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        prefBadge.setAttribute('class','pref-badge');
-        prefBadge.setAttribute('cx',_bx); prefBadge.setAttribute('cy',_by);
-        prefBadge.setAttribute('r',(8.5*NSCALE).toFixed(1));
-        prefBadge.setAttribute('fill',_pos?'#2f9e5f':'#c0392b');
-        prefBadge.setAttribute('stroke','#fff'); prefBadge.setAttribute('stroke-width',(1.6*NSCALE).toFixed(1));
-        prefBadge.setAttribute('pointer-events','none');
+        const _bx=p.x-14*NSCALE, _by=YF(p.y)+17.5*NSCALE;   // 左下角
+        /* v133(user)：英文 Like / Dislike 比中文「喜/厌」宽得多，塞进 r=8.5 的小圆里
+           字全糊成一团。改成「按字宽画胶囊」：中文单字仍是一个小圆，
+           英文按文字实际宽度把底撑开、字号放大一档，一眼读得清。 */
+        const _en=!!(window.I18N && I18N.lang==='en');
+        const _txt=_en?(_pos?'Like':'Dislike'):(_pos?'喜':'厌');
+        const _fs=(_en?8.4:10.2)*NSCALE;
         const prefGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
         prefGlyph.setAttribute('class','pref-glyph');
         prefGlyph.setAttribute('x',_bx); prefGlyph.setAttribute('y',_by);
         prefGlyph.setAttribute('text-anchor','middle'); prefGlyph.setAttribute('dominant-baseline','central');
-        prefGlyph.setAttribute('font-size',(9.5*NSCALE).toFixed(1)); prefGlyph.setAttribute('font-weight','800');
+        prefGlyph.setAttribute('font-size',_fs.toFixed(1)); prefGlyph.setAttribute('font-weight','800');
         prefGlyph.setAttribute('fill','#fff'); prefGlyph.setAttribute('pointer-events','none');
-        /* v52：统一写「喜/厌」，英文由 i18n 词典翻成 +/−。
-           切语言不重绘 SVG，所以不能靠 JS 判断——否则切回中文时 +/− 无法还原。 */
-        prefGlyph.textContent=_pos?'喜':'厌';
-        nodeG.appendChild(prefBadge);
-        nodeG.appendChild(prefGlyph);
+        /* v133：语言切换会走 render() 整张重画（i18n:changed），所以这里直接按当前语言写字，
+           不再靠词典在渲染后替换——那样量不到字宽，胶囊也撑不开。 */
+        prefGlyph.textContent=_txt;
+        nodeG.appendChild(prefGlyph);                     // 先挂上，稍后统一量宽度
+        const _h=17*NSCALE;
+        let _tw=0;
+        try{ _tw=prefGlyph.getComputedTextLength(); }catch(_){}
+        if(!(_tw>0)) _tw=_txt.length*_fs*(_en?0.58:1);    // 量不到（离线导出）时的兜底估算
+        const _w=Math.max(_h, _tw+8*NSCALE);
+        const prefBadge=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        prefBadge.setAttribute('class','pref-badge');
+        prefBadge.setAttribute('x',(_bx-_w/2).toFixed(1));
+        prefBadge.setAttribute('y',(_by-_h/2).toFixed(1));
+        prefBadge.setAttribute('width',_w.toFixed(1));
+        prefBadge.setAttribute('height',_h.toFixed(1));
+        prefBadge.setAttribute('rx',(_h/2).toFixed(1));
+        prefBadge.setAttribute('fill',_pos?'#2f9e5f':'#c0392b');
+        prefBadge.setAttribute('stroke','#fff'); prefBadge.setAttribute('stroke-width',(1.6*NSCALE).toFixed(1));
+        prefBadge.setAttribute('pointer-events','none');
+        nodeG.insertBefore(prefBadge, prefGlyph);         // 底压在字下面
+        _prefFix.push({rect:prefBadge, glyph:prefGlyph, bx:_bx, h:_h});
       }
     }
 
@@ -5410,6 +5485,16 @@ function drawNetwork(svgId, forceView){
   });
 
   svg.appendChild(g);
+
+  /* v133：现在才量得准——按真实字宽把胶囊底重排一次，英文 Like / Dislike 左右留白才对称 */
+  _prefFix.forEach(it=>{
+    let tw=0;
+    try{ tw=it.glyph.getComputedTextLength(); }catch(_){}
+    if(!(tw>0)) return;
+    const w=Math.max(it.h, tw+8*NSCALE);
+    it.rect.setAttribute('width', w.toFixed(1));
+    it.rect.setAttribute('x', (it.bx-w/2).toFixed(1));
+  });
 }
 
 function updateNodePosition(svgId, personId){
@@ -5498,21 +5583,22 @@ function renderActions(){
     const groupActions = group.ids.map(id => ACTIONS.findIndex(x=>x.id===id)).filter(i=>i>=0);
     if(groupActions.length===0) return;
     const isOpen = state.groupOpen[group.key] === true;
-    const availCount = groupActions.filter(i=>{
+    /* v133：动作永远可选，所以「N/M 可用」这个计数没有意义了——改成「几个动作」，
+       顺手告诉学生这一组里几张是零代价的（其余照样能点，只是要付代价）。 */
+    const freeCount = groupActions.filter(i=>{
       const a=ACTIONS[i];
       const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
-      /* v83：这里原来只算冷却/信誉/资源，把「没有讲师」这种真点不动的卡也数成可用。
-         v84：案例分享不再是硬条件（改成错选有代价），所以只保留讲师这一条。 */
-      const noTeacher = a.roleMode==='teacher' && !Object.keys(state.people).some(id=>id!=='pm'&&state.people[id]&&state.people[id].status===4);
-      /* v91：信誉不再是闸门，只是价格——所以不计入「可用」数 */
-      return !(wait>0 || state.resources<actionCostMin(a) || noTeacher);
+      return !(wait>0 || state.resources<actionCostMin(a));
     }).length;
     const groupWrap = document.createElement('div');
     groupWrap.className = 'action-group' + (isOpen?' open':'');
+    const _enG = !!(window.I18N && I18N.lang === 'en');
     groupWrap.innerHTML = `<div class="action-group-header" role="button" tabindex="0" aria-expanded="${isOpen}" data-gkey="${group.key}" title="${group.hint||''}">
         <span class="group-toggle" aria-hidden="true">${isOpen?'▼':'▶'}</span>
         <span class="group-label">${group.label}</span>
-        <span class="group-meta">${availCount}/${groupActions.length} 可用</span>
+        <span class="group-meta">${freeCount===groupActions.length
+          ? (_enG?`${groupActions.length} action${groupActions.length>1?'s':''}`:`${groupActions.length} 个动作`)
+          : (_enG?`${groupActions.length} actions · ${freeCount} no-cost`:`${groupActions.length} 个动作 · ${freeCount} 个零代价`)}</span>
       </div>`;
     const body = document.createElement('div');
     body.className='action-group-body';
@@ -5567,14 +5653,12 @@ function buildActionCard(a, idx){
     card.setAttribute('aria-pressed', state.selectedAction===idx ? 'true' : 'false');
     const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
     const credBad=state.credibility<a.reqCred;
-    // v21: credBad 不再阻断卡片点击——可信度不足时仍可选中（强行执行模式）
-    // 只有冷却中或资源不足才真正禁用
-    // v39：内部培训需要一位完全配合的讲师
-    const noTeacher = a.roleMode==='teacher' && !Object.keys(state.people).some(id=>id!=='pm'&&state.people[id]&&state.people[id].status===4);
-    const isHardDisabled=wait>0||state.resources<actionCostMin(a)||noTeacher;
-    const isDisabled=isHardDisabled; // credBad 仅作为视觉警告，不禁用卡片
-    if(isHardDisabled) card.classList.add('disabled');
-    else if(credBad) card.classList.add('cred-override'); // 新增：可信度不足但可强行
+    /* v133(user)：所有动作永远可选——冷却没到、资源不够、讲师成色差，都不再锁卡，
+       只是选了以后有后果（抢跑加压力、透支挪预算、内训讲砸把人往回带）。
+       卡片只负责把「现在点下去要付什么代价」说清楚。 */
+    const shortRes = state.resources < actionCostMin(a);
+    if(credBad) card.classList.add('cred-override');   // 可信度不足：照样能做，代价更大
+    else if(wait>0 || shortRes) card.classList.add('costly');  // 有代价但不拦
     const toggleIcon=state.selectedAction===idx?'▼':'▶';
 
     const targetsHtml = a.need ? `<div class="target-selector ${state.selectedAction===idx?'show':''}">
@@ -5596,7 +5680,7 @@ function buildActionCard(a, idx){
             : `已选 ${state.selectedTargets.length} 人 · 需 ${tRangeText(a)}`}</div>
       </div>
       <div style="font-size:11px;color:var(--muted);margin:-2px 0 10px;line-height:1.45">${a.roleMode==='teacher'
-        ? '先点一位<span style="color:var(--success);font-weight:700">完全配合</span>的人当讲师，再点一到三位还没动的学员。学员跟他有没有私交，直接决定这堂课有没有人真听。'
+        ? '先点一位讲师——谁都能上去讲，但讲得好不好，看他自己走到了哪一步、喜不喜欢教：<span style="color:var(--success);font-weight:700">完全配合</span>的人讲得出做法，刚有点动心的人只讲得出口号。再点一到三位还没动的学员；学员跟他有没有私交，直接决定这堂课有没有人真听。'
         : a.roleMode==='transfer'
           ? '先点要调整汇报线的人（总部 CEO / CFO、区域总经理除外），再点他新的上级。新上级越认同这件事，这条线越值钱——换到谁名下，由你决定。'
           : '谈过的人会标出他吃哪一套（▲ 偏好 / ▼ 抵触）。这个动作对他现在这一步对不对路、能推多少，执行后在结果页逐人告诉你。'}</div>
@@ -5609,19 +5693,20 @@ function buildActionCard(a, idx){
       </div>` : '';
 
     const reasonChips = [];
-    if(credBad) reasonChips.push('<span class="chip warn reason-chip">信誉 '+state.credibility+'/'+a.reqCred+' · 压力 +'+Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))+'</span>');
-    if(wait>0) reasonChips.push('<span class="chip bad reason-chip">还需等待'+wait+'轮</span>');
-    if(state.resources<actionCostMin(a)) reasonChips.push('<span class="chip bad reason-chip">资源不足（需 '+actionCostMin(a)+'）</span>');
-    if(noTeacher) reasonChips.push('<span class="chip bad reason-chip">还没有完全配合的人可以当讲师</span>');
 
-    // v14：头部可见的禁用原因简要提示
-    const headerBadge = isHardDisabled
-      ? `<span class="disabled-badge" title="${[noTeacher?'还没有完全配合的人可以当讲师':'' ,wait>0?'冷却中还需'+wait+'轮':'',state.resources<actionCostMin(a)?'资源不足需 '+actionCostMin(a):''].filter(Boolean).join(' · ')}">
-          ⛔ ${noTeacher?'还没有讲师':(wait>0?'冷却'+wait+'轮':'资源数不足')}
+    /* v133：卡片上不再有「⛔ 不可用」。有代价的动作挂一个琥珀色提醒，
+       点下去照样执行——代价在执行结果里结算。 */
+    const _en = !!(window.I18N && I18N.lang === 'en');
+    const headerBadge = credBad
+      ? `<span class="disabled-badge" style="background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)" title="${_en?`Low credibility (needs ${a.reqCred}, have ${state.credibility}): you can still do it, but it buys you no credit and costs pressure +${Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))}`:`信誉不足（建议 ${a.reqCred}，当前 ${state.credibility}）：照样能做，但这次换不来认可，压力 +${Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))}`}">
+          ${_en?'💳 Low credibility · costly':'💳 信誉不足 · 有代价'}
         </span>`
-      : credBad
-        ? `<span class="disabled-badge" style="background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)" title="信誉不足（建议 ${a.reqCred}，当前 ${state.credibility}）：照样能做，但这次换不来认可，压力 +${Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))}">
-            💳 信誉不足 · 有代价
+      : (wait>0 || shortRes)
+        ? `<span class="disabled-badge" style="background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)" title="${[
+            wait>0?(_en?`Cooldown: ${wait} more round(s). Doing it now counts as jumping the gun — pressure +1`:`冷却中还差 ${wait} 轮——硬开算抢跑，组织压力 +1`):'',
+            shortRes?(_en?`Not enough resources (needs ${actionCostMin(a)}, have ${state.resources}) — you will have to raid another budget, pressure +2`:`资源不够（需 ${actionCostMin(a)}，剩 ${state.resources}）——硬开会挪别的预算，压力 +2`):''
+          ].filter(Boolean).join(' · ')}">
+            ${wait>0?(_en?'⚠️ Jumping the gun · costly':'⚠️ 抢跑 · 有代价'):(_en?'⚠️ Short on resources · costly':'⚠️ 资源不够 · 有代价')}
           </span>`
         : '';
     
@@ -5631,11 +5716,11 @@ function buildActionCard(a, idx){
     
         // v20: 渐进式信息展示 - 计算成功率估计
     const successHint = (() => {
-      // v45：已经不可用时别再打"可执行"的绿标，两个徽章互相打脸
-      if(isHardDisabled) return { label: '⛔ 不可用', cls: 'bad', tip: [noTeacher?'还没有完全配合的人可以当讲师':'' ,wait>0?'冷却中还需'+wait+'轮':'',state.resources<actionCostMin(a)?'资源不足需 '+actionCostMin(a):''].filter(Boolean).join(' · ') };
-      if(credBad) return { label: '⚠️ 强行', cls: 'warn', tip: '可信度不足，强行执行将增加压力' };
-      if(a.disrupt >= 3 && isEarlyChange()) return { label: '⚡ 高风险', cls: 'bad', tip: '早期使用高扰动动作会引发组织反弹' };
-      return { label: '✓ 可执行', cls: 'good', tip: '当前条件满足，可以执行此动作' };
+      if(credBad) return { label: _en?'⚠️ Forced':'⚠️ 强行', cls: 'warn', tip: _en?'Low credibility: doing it anyway costs extra pressure':'可信度不足，强行执行将增加压力' };
+      if(wait>0) return { label: _en?'⏩ Jumping the gun':'⏩ 抢跑', cls: 'warn', tip: _en?`Cooldown: ${wait} more round(s). You can still do it, but the room reads it as repeating yourself — pressure +1`:`冷却还差 ${wait} 轮：照样能做，但组织会当你在重复表态，压力 +1` };
+      if(shortRes) return { label: _en?'💸 Overdraft':'💸 透支', cls: 'warn', tip: _en?`Not enough resources (needs ${actionCostMin(a)}, have ${state.resources}): you can still do it, but it raids another budget — pressure +2`:`资源不够（需 ${actionCostMin(a)}，剩 ${state.resources}）：照样能做，但要挪别的预算，压力 +2` };
+      if(a.disrupt >= 3 && isEarlyChange()) return { label: _en?'⚡ High risk':'⚡ 高风险', cls: 'bad', tip: _en?'High-disruption moves this early trigger pushback':'早期使用高扰动动作会引发组织反弹' };
+      return { label: _en?'✓ Available':'✓ 可执行', cls: 'good', tip: _en?'Conditions are fine — you can run this action':'当前条件满足，可以执行此动作' };
     })();
 
     /* v66：卡片上不再挂 ADKAR 字母角标。
@@ -5647,7 +5732,7 @@ function buildActionCard(a, idx){
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <strong>${a.label}</strong>
           ${headerBadge}
-          ${successHint.label==='⚡ 高风险'?`<span class="chip ${successHint.cls}" style="font-size:11px" title="${successHint.tip}">${successHint.label}</span>`:''}
+          ${successHint.cls==='bad'?`<span class="chip ${successHint.cls}" style="font-size:11px" title="${successHint.tip}">${successHint.label}</span>`:''}
         </div>
         <!-- v20: 核心信息行（始终可见） -->
         <div class="chips" style="margin-top:6px">
@@ -5668,7 +5753,7 @@ function buildActionCard(a, idx){
               : '执行此动作消耗的资源数';
             return `<span class="chip" title="${tip}">⏱ ${label} 资源</span>`;
           })()}
-          <span class="chip ${a.need===0?'good':''}" title="${a.roleMode==='teacher'?'先点讲师（必须完全配合），再点一到三位学员':a.roleMode==='transfer'?'先点要调整的人，再点他新的上级':(a.need?'需要指定 '+tRangeText(a)+' 目标人物':'此动作影响所有人物，无需选择目标')}">${a.roleMode==='teacher'?'🎓 1 讲师 + 1–3 学员':a.roleMode==='transfer'?'🔁 1 人 + 1 新上级':(a.need?'👤 '+tRangeText(a):'🌐 全体')}</span>
+          <span class="chip ${a.need===0?'good':''}" title="${a.roleMode==='teacher'?'先点讲师（谁都能讲，成色看他自己走到哪一步），再点一到三位学员':a.roleMode==='transfer'?'先点要调整的人，再点他新的上级':(a.need?'需要指定 '+tRangeText(a)+' 目标人物':'此动作影响所有人物，无需选择目标')}">${a.roleMode==='teacher'?'🎓 1 讲师 + 1–3 学员':a.roleMode==='transfer'?'🔁 1 人 + 1 新上级':(a.need?'👤 '+tRangeText(a):'🌐 全体')}</span>
           ${a.id==='showcase' ? (()=>{
             const n=convertedCount();
             const aw=Object.keys(state.people).filter(id=>id!=='pm'&&state.people[id].status>=2).length;
@@ -5691,7 +5776,7 @@ function buildActionCard(a, idx){
             return `<span class="chip ${ready?'good':''}" title="${tip}">🎯 过线专精 ${ready?'· 有目标':'· 待时机'}</span>`;
           })() : ''}
           ${credBad ? `<span class="chip warn" title="当前信誉 ${state.credibility}，建议 ${a.reqCred}：不足也能做，代价是压力 +${Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))}、这次换不来认可">💳 信誉 ${state.credibility}/${a.reqCred}</span>` : ''}
-          ${wait>0 ? `<span class="chip bad" title="冷却中">⏳ 冷却${wait}轮</span>` : ''}
+          ${wait>0 ? `<span class="chip warn" title="冷却中——照样能点，只是要付抢跑的压力代价">⏳ 冷却${wait}轮</span>` : ''}
         </div>
         <span class="desc-toggle" role="button" tabindex="0">ⓘ 说明</span>
       </div>
@@ -5715,13 +5800,13 @@ function buildActionCard(a, idx){
         try{ openActionInfo(idx, card.querySelector('.chips')); }catch(_){}
         return;
       }
-      if(isHardDisabled){ whyDisabled(a, wait, noTeacher); return; }
+      /* v133：卡片永远可选——冷却/资源/讲师成色都不拦，代价在执行结果里结算 */
       chooseAction(idx);
     });
     card.addEventListener('keydown',(e)=>{
       if(e.key==='Enter'||e.key===' '){
         e.preventDefault();
-        if(isHardDisabled) whyDisabled(a, wait, noTeacher); else chooseAction(idx);
+        chooseAction(idx);
       }
     });
     return card;
@@ -5795,31 +5880,42 @@ function updateFlowBar(){
   const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
   const credOk=state.credibility>=a.reqCred;
   // v20: 可信度不足时仍允许执行（强行模式），但显示警告
-  const ready=(tCountOk(a,state.selectedTargets.length) && wait===0 && state.resources>=actionCostNow(a));
+  /* v133：唯一还拦着的是「人还没选够」——那不是动作不可用，是这一步没填完。
+     冷却、资源、信誉都只决定代价，按钮照样亮。 */
+  const costNow=actionCostNow(a);
+  const ready=tCountOk(a,state.selectedTargets.length);
   btn.disabled=!ready;
   const needMore = a.need>0 ? Math.max(0, tMin(a)-state.selectedTargets.length) : 0;
+  const costly = wait>0 || state.resources<costNow;
   /* v119：按钮和「选动作」并排，位置不够——文案压到最短，细节留给上面的提示行 */
-  btn.textContent = ready
-    ? '▶ 确定执行'
-    : (needMore>0 ? `还差 ${needMore} 人` : (wait>0 ? `还需等 ${wait} 轮` : '资源不够 · 换动作'));
+  const _enF = !!(window.I18N && I18N.lang === 'en');
+  btn.textContent = !ready
+    ? (_enF ? `${needMore} more` : `还差 ${needMore} 人`)
+    : (costly ? (_enF?'▶ Run anyway':'▶ 仍然执行') : (_enF?'▶ Run it':'▶ 确定执行'));
   setStep(ready ? 3 : 2);
-  let h=`已选动作：${a.label}`;
+  let h=_enF?`Selected: ${String(I18N.t(a.label)||a.label).trim()}`:`已选动作：${a.label}`;
   const problems=[];
   const warnings=[];
-  if(a.need>0 && state.selectedTargets.length<tMin(a)) problems.push(`还需选${tMin(a)-state.selectedTargets.length}人（最少 ${tMin(a)} 人）`);
-  if(wait>0) problems.push(`该动作还需等待${wait}轮`);
-  if(state.resources<actionCostNow(a)){
-    const n=state.selectedTargets.length, c=actionCostNow(a);
+  if(a.need>0 && state.selectedTargets.length<tMin(a)) problems.push(_enF?`pick ${tMin(a)-state.selectedTargets.length} more (min ${tMin(a)})`:`还需选${tMin(a)-state.selectedTargets.length}人（最少 ${tMin(a)} 人）`);
+  if(wait>0) warnings.push(_enF?`⏩ Jumping the gun: cooldown needs ${wait} more round(s) — the room reads it as repeating yourself (pressure +1)`:`⏩ 抢跑：冷却还差 ${wait} 轮，硬开会当你在重复表态（压力 +1）`);
+  if(state.resources<costNow){
+    const n=state.selectedTargets.length, c=costNow;
     const cheaper = a.need>0 && n-1>=tMin(a) && actionCost(a,n-1)<c;
-    problems.push(a.need>0
-      ? `资源不足（${n} 人需 ${c}，剩 ${state.resources}）${cheaper?'——少带一个人就能执行':''}`
-      : `资源不足（需 ${c}，剩 ${state.resources}）`);
+    warnings.push(_enF
+      ? `💸 Short on resources (${c} needed, ${state.resources} left) — you can still run it, but it raids another budget (pressure +2)${cheaper?'; dropping one person avoids the overdraft':''}`
+      : (a.need>0
+        ? `💸 资源不够（${n} 人需 ${c}，剩 ${state.resources}）——照样能开，但要挪别的预算（压力 +2）${cheaper?'；少带一个人就不用透支':''}`
+        : `💸 资源不够（需 ${c}，剩 ${state.resources}）——照样能开，但要挪别的预算（压力 +2）`));
   }
-  if(a.reqPressure && state.pressure < a.reqPressure) warnings.push(`⚠️ 当前压力为 ${state.pressure}，此动作需要压力 ≥ ${a.reqPressure} 才有实质效果（执行后会浪费资源）`);
-  if(!credOk) warnings.push(`💳 信誉不足（${state.credibility}/${a.reqCred}）——照样能执行，代价是压力 +${Math.min(3, Math.ceil((a.reqCred-state.credibility)/2))}，这次也换不来认可`);
-  if(problems.length){ say(h + ' · ' + problems.join('；'), 'warn'); }
-  else if(warnings.length){ say(h + ' · ' + warnings.join('；') + '，确认强行执行', 'warn'); }
-  else { say(h + ' · 点下面的按钮执行'); }
+  if(a.reqPressure && state.pressure < a.reqPressure) warnings.push(_enF
+    ? `⚠️ Pressure is ${state.pressure}; this action needs pressure ≥ ${a.reqPressure} to have real effect (it will burn resources)`
+    : `⚠️ 当前压力为 ${state.pressure}，此动作需要压力 ≥ ${a.reqPressure} 才有实质效果（执行后会浪费资源）`);
+  if(!credOk) warnings.push(_enF
+    ? `💳 Low credibility (${state.credibility}/${a.reqCred}) — still runnable, but pressure +${Math.min(3, Math.ceil((a.reqCred-state.credibility)/2))} and it buys no credit`
+    : `💳 信誉不足（${state.credibility}/${a.reqCred}）——照样能执行，代价是压力 +${Math.min(3, Math.ceil((a.reqCred-state.credibility)/2))}，这次也换不来认可`);
+  if(problems.length){ say(h + ' · ' + problems.join(_enF?'; ':'；'), 'warn'); }
+  else if(warnings.length){ say(h + ' · ' + warnings.join(_enF?'; ':'；') + (_enF?', confirm to run anyway':'，确认仍然执行'), 'warn'); }
+  else { say(_enF?`${h} · press the button below`:`${h} · 点下面的按钮执行`); }
 }
 /* v119：推进栏高度写进 CSS 变量——手机抽屉要停在它上面，底栏才一直露着 */
 function syncFooterMetrics(){
@@ -6640,14 +6736,9 @@ function checkEnding(){
   if(state.resources < minCost){
     state.ended = true; state.endingType = loseOrWin(cr); return true;
   }
-  // v20 修复：所有可负担的动作均在冷却中时，也视为死局
-  const affordableAndReady = ACTIONS.filter(a => {
-    const wait = Math.max(0, (state.nextAvailable[a.id] || state.round) - state.round);
-    return state.resources >= actionCostMin(a) && wait === 0;
-  });
-  if(affordableAndReady.length === 0){
-    state.ended = true; state.endingType = loseOrWin(cr); return true;
-  }
+  /* v133：「所有可负担的动作都在冷却中 → 死局」这条撤掉了。
+     冷却不再是闸门（硬开＝抢跑，付压力），所以只要还剩资源就没有死局；
+     资源耗尽已在上面判过。 */
   return false;
 }
 
@@ -7045,10 +7136,10 @@ function toggleTarget(id){
   const p=state.people[id];
   /* v90：已经离场的人不能再被选为目标 */
   if(!p || p.removed){ state.targetHint='这个人已经不在场上了。'; refreshAfterTargetChange(); return; }
-  // v39：内部培训——第一个点的是讲师，必须已经转化；完全配合的人不占学员名额
+  // v39：内部培训——第一个点的是讲师；v133：不再要求「已经转化」，谁都能讲，讲得怎么样由效果说话
   if(a.roleMode==='teacher'){
     if(arr.length===0){
-      if(p.status!==4){ state.targetHint='讲师必须是已经转化的人——先有人真的信了，才谈得上让他去带人。'; refreshAfterTargetChange(); return; }
+      if(id==='pm'){ state.targetHint='你自己是推动者，不是讲师——点一位同事上去讲，让这堂课替你说话。'; refreshAfterTargetChange(); return; }
     } else {
       if(p.status===4){ state.targetHint='已经转化的人当讲师，不当学员。'; refreshAfterTargetChange(); return; }
       if(arr.length-1>=3){ state.targetHint='一堂课只带三个人，再多就成公开课了。'; refreshAfterTargetChange(); return; }
@@ -7615,7 +7706,27 @@ function runTurn(){
   /* v91：信誉不再是闸门。哪怕信誉见底，动作也做得了——只是要付代价（压力涨、换不来认可）。 */
   const credOverride = !credOk;
   const turnCost=actionCost(a, state.selectedTargets.length);   // v85：按实际带的人数算
-  if(!tCountOk(a,state.selectedTargets.length) || wait>0 || state.resources<turnCost) return;
+  /* v133(user)：动作永远可选——只有「人没选够」还拦（那是这一步没填完，不是动作不可用）。
+     冷却没到 = 抢跑，资源不够 = 透支，都放行，代价当场结算。 */
+  if(!tCountOk(a,state.selectedTargets.length)){
+    cheatToast(`🎯 「${a.label}」还差人：先选够目标人物（${tRangeText(a)}）再执行。`);
+    return;
+  }
+  const rushPenalty=[];
+  const _enR = !!(window.I18N && I18N.lang === 'en');
+  if(wait>0){
+    state.pressure = Math.min(10, state.pressure + 1);
+    rushPenalty.push(_enR
+      ? `⏩ Jumping the gun: this action ran only a round ago and still has ${wait} round(s) of cooldown — the room hears you repeating yourself and stops listening. Pressure +1 (now ${state.pressure}).`
+      : `⏩ 抢跑：这个动作上一轮刚用过，冷却还差 ${wait} 轮就硬开——组织当你在重复表态，不再认真听。压力 +1（现 ${state.pressure}）。`);
+  }
+  const overdraw = state.resources < turnCost;
+  if(overdraw){
+    state.pressure = Math.min(10, state.pressure + 2);
+    rushPenalty.push(_enR
+      ? `💸 Overdraft: this step needs ${turnCost} resources and you only have ${state.resources} — you raided another budget to cover it. Pressure +2 (now ${state.pressure}).`
+      : `💸 透支：这一步要 ${turnCost} 份资源，你只剩 ${state.resources}——只能挪别的预算顶上。压力 +2（现 ${state.pressure}）。`);
+  }
   /* v91：这里原来有一道「可信度 0 就不许动」的硬闸门，已撤掉。信誉只影响代价，不影响能不能做。 */
 
   // v51：先放节拍，再算账——过场结束才揭结果
@@ -7632,7 +7743,7 @@ function runTurn(){
   /* v91：制度锚定的窗口按「动作次数」计，不是按回合数——学生做一次动作算一个回合。
      在动作真正执行前扣，这样本回合刚设的锚定完整生效，下一回合才开始倒数。 */
   if(state.ruleAnchor>0) state.ruleAnchor--;
-  state.resources -= turnCost;
+  state.resources = Math.max(0, state.resources - turnCost);   // v133：透支不再把资源压成负数
   // v14.1 修复：冷却 N = 执行后 N 个回合内不可用（原实现下一回合就解锁，相当于 cooldown-1）
   state.nextAvailable[a.id] = state.round + a.cooldown + 1;
   state.usedActions.add(a.id);
@@ -7691,6 +7802,7 @@ function runTurn(){
   }
   const consequences = applyConsequences(a, impact);
   if(credOverridePenalty.length) consequences.unshift(...credOverridePenalty);
+  if(rushPenalty.length) consequences.unshift(...rushPenalty);   // v133：抢跑 / 透支的代价
 
   /* v30：组织会自己冷静下来
      原来压力只升不降（除了"缓解压力"动作和首次转化），一次失手就永久背着。
