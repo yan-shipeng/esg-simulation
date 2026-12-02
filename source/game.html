@@ -30,7 +30,8 @@
        v126 收 1360、v127 给超宽屏放到 1440——在 4K（系统缩放后视口约 1700）上还是占八成宽，
        图铺成一条。固定 1280 之后：1440 屏左右各留 80、1700 各留 210、1920 各留 320。
        想改宽度只动这一个数。 */
-    body.sim-active .app{max-width:1280px}
+    /* v129：再窄 1/4——1280 → 960（按用户 4K 屏的观感）。1440 屏左右各留 240、1700 各留 370。 */
+    body.sim-active .app{max-width:960px}
     .muted{color:var(--muted)}
     .small{font-size:13px}
     .small.muted{color:var(--muted)}
