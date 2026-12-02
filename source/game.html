@@ -186,7 +186,9 @@
     body.decision-active .hud .kpi{padding:10px 14px;border-radius:12px}
     body.decision-active .hud .kpi .num{font-size:23px;margin:1px 0 0}
     body.decision-active .hud .kpi .small{font-size:11.5px}
-    .decision-grid{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:12px;align-items:start}
+    /* v123：图的列给大头——原来图 560 / 卡片 620，主角比配角还窄。
+       现在 1.45 : 1（1440 下约 810 / 560），人排得更开，卡片列也还放得下一张卡。 */
+    .decision-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:12px;align-items:start}
     /* 决策页子块被极光铺底规则统一抬到 z-index:1，会形成层叠上下文，
        把抽屉的 fixed 和遮罩的层级锁在里面。这里把网格放回 auto。 */
     #screen-decision > .decision-grid{z-index:auto;background:none}
