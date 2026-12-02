@@ -26,6 +26,8 @@
     body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;line-height:1.6}
     button{font:inherit;cursor:pointer}
     .app{max-width:1520px;margin:0 auto;padding:24px}
+    /* v126：宽屏不必把宽度吃满——模拟里收到 1360，左右各留一条，图不贴着屏幕边 */
+    body.sim-active .app{max-width:1360px}
     .muted{color:var(--muted)}
     .small{font-size:13px}
     .small.muted{color:var(--muted)}
@@ -4945,9 +4947,10 @@ function drawNetwork(svgId, forceView){
   const _ar=(_hw>8&&_hh>8)?_hw/_hh:0;
   if(_ar>0){
     if(_vbW0/_vbH0 < _ar){
-      /* 容器更宽：横向拉开（人左右更疏）。v124：上限 1.9→2.6——
-         桌面改成单栏后图占满 1392px，1.9 只用到四成宽，两边空一大条 */
-      XSP=Math.min(3.2, Math.max(1, (_ar*_vbH0-PADL-PADR)/_spanX));
+      /* 容器更宽：横向拉开（人左右更疏）。v124 上限 1.9→2.6：
+         桌面单栏后图很宽，1.9 只用到四成；再往上拉意义不大——v126 起页面宽度收到 1360，
+         两边本来就该留白，硬撑满反而散 */
+      XSP=Math.min(2.6, Math.max(1, (_ar*_vbH0-PADL-PADR)/_spanX));
     } else {
       /* 容器更高：纵向拉开，最多 2.9 倍（v121：2.2 在高瘦的手机上填不满，底下空一大条） */
       YSP=Math.min(2.9, Math.max(1.02, (_vbW0/_ar-_padY)/_spanY));
