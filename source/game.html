@@ -88,7 +88,8 @@
     /* v118：决策页的读图工具 / 实时消耗 / 图例。
        图例进正常流（不压节点），消耗与工具浮在图的角上、pointer-events 关掉，点得到人。 */
     #decisionStage .stage-map{position:relative}
-    .stage-tools{position:absolute;top:8px;right:8px;z-index:6;display:flex;gap:6px}
+    /* v121：工具条在图上方，右对齐，不再浮在图上 */
+    .stage-tools{position:static;display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 3px}
     .stage-tool{padding:5px 10px;border-radius:8px;cursor:pointer;
       border:1px solid rgba(255,255,255,.16);background:rgba(6,17,26,.78);color:#b9d5e0;
       font:700 11.5px/1.2 'Noto Sans SC',sans-serif;backdrop-filter:blur(6px);
@@ -113,15 +114,21 @@
     .stage-cost.bad .sc-sub{color:#ff9b9b}
     .stage-cost.pulse{animation:scPulse .4s ease}
     @keyframes scPulse{0%{transform:scale(1)}45%{transform:scale(1.055)}100%{transform:scale(1)}}
-    .map-help{position:absolute;top:44px;right:8px;z-index:7;width:min(392px,calc(100% - 16px));
-      max-height:min(62vh,440px);overflow:auto;padding:12px 14px 13px;border-radius:12px;
+    /* v121：读图说明一律排在图下面（流内），不再做浮层——浮层会盖住人，也会被视口切掉 */
+    .map-help{position:static;width:100%;max-height:none;margin:8px 0 0;box-sizing:border-box;
+      padding:12px 14px 13px;border-radius:12px;z-index:auto;
       border:1px solid rgba(13,139,150,.48);background:rgba(8,22,32,.975);
-      box-shadow:0 16px 44px rgba(0,0,0,.55);color:#cfe3ec;font-size:12px;line-height:1.55}
+      box-shadow:none;color:#cfe3ec;font-size:12px;line-height:1.55}
     .map-help[hidden]{display:none}
     .map-help .mh-title{font-weight:900;color:#fff;font-size:13px;margin-bottom:8px;letter-spacing:.2px}
     .map-help .mh-list{margin:0;padding:0;list-style:none;display:grid;gap:7px}
     .map-help .mh-list li{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
-    .map-help .mh-list li>span:last-child{flex:1 1 240px;min-width:0}
+    .map-help .mh-list li>span:last-child{flex:1 1 150px;min-width:0}
+    /* v121：桌面读图是宽条，双栏排——省下的高度全给图 */
+    @media (min-width:1100px){
+      .map-help .mh-list{grid-template-columns:1fr 1fr;gap:7px 22px}
+      .map-help .mh-list li.mh-tiers{grid-column:1 / -1}
+    }
     .map-help b{color:#fff}
     .mh-halo{flex:0 0 auto;width:13px;height:13px;border-radius:50%;margin-top:2px;
       border:2.5px solid #ff3ea5;box-shadow:0 0 8px rgba(255,62,165,.55)}
@@ -142,16 +149,9 @@
     .map-help .mh-list li.mh-tiers{gap:5px}
     .mh-tiers b{margin-right:5px}
     .mh-note{flex:1 1 100%;color:#8fb2c2;font-size:11px;margin-top:1px}
-    /* v120：窄屏（右栏收成抽屉）时，读图说明是图下面的一块，不是浮层——
-       浮层会盖住人、也会被视口切掉。由 JS 打 .help-inline（和抽屉同一个断点）。 */
-    #decisionStage.help-inline .map-help{position:static;width:100%;max-height:none;margin:8px 0 0;
-      box-sizing:border-box;border-radius:11px;padding:11px 12px 12px;z-index:auto;
-      font-size:11.5px;line-height:1.55;box-shadow:none;background:rgba(13,32,44,.92)}
-    #decisionStage.help-inline .map-help .mh-list{gap:6px}
-    #decisionStage.help-inline .map-help .mh-list li>span:last-child{flex:1 1 100%}
-    #decisionStage.help-inline .map-help .mh-title{margin-bottom:6px}
-    #decisionStage.help-inline.help-open .stage-legend,
-    #decisionStage.help-inline.help-open .map-slot-hint{display:none}
+    /* 展开读图时，图例和提示行让位（说明里都讲到了） */
+    #decisionStage.help-open .stage-legend,
+    #decisionStage.help-open .map-slot-hint{display:none}
     .stage-legend{margin:4px 0 5px;font-size:11px;gap:5px 12px;color:#8fb2c2}
     .stage-legend .lg-line{width:17px}
     .stage-legend .lg-dot{width:9px;height:9px}
@@ -178,7 +178,9 @@
       .stage-legend .lg-dot{width:8px;height:8px}
       .lg-tier i{width:5px;height:9px}
       .stage-tool{padding:4px 8px;font-size:11px}
-      .map-help{top:40px;right:6px;width:calc(100% - 12px);max-height:56vh}
+      .map-help{padding:11px 12px 12px;font-size:11.5px}
+      .map-help .mh-list{gap:6px}
+      .map-help .mh-list li>span:last-child{flex:1 1 150px}
       /* v120：推进栏左边那颗就是「选动作」，这行提示多余，还会被底栏压住 */
       .map-slot-hint{display:none}
     }
@@ -723,10 +725,10 @@
       .swipe-hint{display:flex !important}
     }
     /* v120：决策页的图已经撑到推进栏上方，再留 130px 内边距只会多出一整屏空白 */
+    /* v121：读图展开时页面会变长（桌面也一样），给底部留出能滚过推进栏的余量 */
+    #decisionStage.help-open .map-help{margin-bottom:calc(var(--footer-h,56px) + 10px)}
     @media (max-width:1099px){
       body.decision-active #screen-decision{padding-bottom:0}
-      /* 读图展开时页面会变长，给底部留出能滚过推进栏的余量 */
-      #decisionStage.help-inline.help-open .map-help{margin-bottom:calc(var(--footer-h,56px) + 10px)}
     }
     @media (max-width:768px){.hud{grid-template-columns:repeat(3,1fr)}.title{font-size:28px}.hero h2{font-size:32px}.layout{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:flex-start}.action{padding:12px}.chips{flex-wrap:wrap}.targets{flex-direction:column}.target{width:100%}.modal-card{padding:20px}.sidebar{margin-top:20px}}
     @media (max-width:640px){.hud{grid-template-columns:repeat(2,1fr)}.title{font-size:24px}.hero h2{font-size:28px}.section{padding:16px}.action{padding:10px;font-size:13px}.action-header{flex-direction:column}.chip{font-size:11px}.landing{grid-template-columns:1fr}.sidebar{margin-top:20px}}
@@ -2510,13 +2512,15 @@
       <div class="decision-grid" id="decisionGrid">
         <div class="panel section" id="decisionStage" style="padding:10px 12px 8px">
           <div class="map-slot stage-map" id="decisionMapSlot">
-            <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>
-            <!-- v118：选人时的实时消耗读数——贴着图，不用回右栏找 -->
-            <div class="stage-cost" id="stageCost" aria-live="polite" hidden></div>
+            <!-- v121：读图/重播移到图上方——原来是绝对定位压在图的右上角，
+                 那块正好是「当地区域总经理」，按钮把人脸盖住了。 -->
             <div class="stage-tools">
               <button type="button" class="stage-tool" id="mapHelpBtn" aria-expanded="false" aria-controls="mapHelp">? 读图</button>
               <button type="button" class="stage-tool" id="networkReplayBtn" title="重播本回合的网络推进">↻ 重播</button>
             </div>
+            <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>
+            <!-- v118：选人时的实时消耗读数——贴着图，不用回右栏找 -->
+            <div class="stage-cost" id="stageCost" aria-live="polite" hidden></div>
             <!-- v118：原「网络图」页的读图说明搬到这里——红圈、问号、档位色、喜/厌、❄ 都在这一张图上 -->
             <div class="map-help" id="mapHelp" hidden>
               <div class="mh-title">这张图怎么读</div>
@@ -4686,14 +4690,15 @@ window.addEventListener('i18n:changed', ()=>{
     if(stage) stage.classList.toggle('help-open', !!open);
     try{ syncStageSize(); }catch(_){}
     try{ drawNetwork('networkSvg2', (state && state.netView) || 'all'); }catch(_){}
-    if(open && !railIsPersistent()){
+    /* v121：说明在图下面，展开后把它滚进视野（桌面也一样）——图留在上面看得见 */
+    if(open){
       try{ panel.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){}
     }
   };
   btn.addEventListener('click',(e)=>{ e.stopPropagation(); set(panel.hidden); });
   panel.addEventListener('click',(e)=>e.stopPropagation());
-  /* 桌面浮层：点空白处收起。手机上是页面里的一块，点哪儿都不该把它关掉 */
-  document.addEventListener('click',()=>{ if(!panel.hidden && railIsPersistent()) set(false); });
+  /* v121：说明已经是图下面的一块，不再盖住任何东西——点空白不该把它收掉（读着读着就没了）。
+     收起靠按钮本身和 Esc。 */
   document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && !panel.hidden) set(false); });
 })();
 
@@ -4936,8 +4941,8 @@ function drawNetwork(svgId, forceView){
       /* 容器更宽：横向拉开（人左右更疏），最多拉到 1.9 倍 */
       XSP=Math.min(1.9, Math.max(1, (_ar*_vbH0-PADL-PADR)/_spanX));
     } else {
-      /* 容器更高：纵向拉开，最多 2.2 倍 */
-      YSP=Math.min(2.2, Math.max(1.02, (_vbW0/_ar-_padY)/_spanY));
+      /* 容器更高：纵向拉开，最多 2.9 倍（v121：2.2 在高瘦的手机上填不满，底下空一大条） */
+      YSP=Math.min(2.9, Math.max(1.02, (_vbW0/_ar-_padY)/_spanY));
     }
   }
   const XC=(_x0+_x1)/2;
@@ -5747,12 +5752,8 @@ window.addEventListener('resize', ()=>{
     try{ if(state && state.currentScreen==='decision') drawNetwork('networkSvg2', (state.netView)||'all'); }catch(_){}
   }, 180);
 });
-/* v120：窄屏时读图说明是图下面的一块，不是浮层（由 JS 打类，和抽屉同一个断点） */
-function syncHelpMode(){
-  const st=el('decisionStage');
-  if(!st) return;
-  st.classList.toggle('help-inline', !railIsPersistent());
-}
+/* v121：读图说明改成图下面的常驻块，不再有「浮层/内嵌」两套，这个开关留作空壳兼容旧调用 */
+function syncHelpMode(){}
 
 /* v120：决策页把剩下的高度全给网络图——图下面不再留一大片空白。
    直接量「推进栏顶 − 决策屏顶」，减去消耗条/图例/提示占的高度，剩下的都归 SVG。 */
@@ -5765,16 +5766,16 @@ function syncStageSize(){
     return false;
   }
   const f=el('decisionFooter');
-  const avail=Math.max(300, (f?f.getBoundingClientRect().top:window.innerHeight) - scr.getBoundingClientRect().top - 6);
-  /* 内嵌的读图块会占掉高度，要把它从「其它块」里扣掉；桌面是浮层，不占位 */
+  /* v121：量文档坐标而不是视口坐标——读图展开后页面会滚动，
+     用视口坐标会把「已滚掉的那一段」也算成可用高度，图越开越大。 */
+  const scrTopDoc=scr.getBoundingClientRect().top + (window.scrollY||0);
+  const footTop=(f?f.getBoundingClientRect().top:window.innerHeight);
+  const avail=Math.max(300, footTop - scrTopDoc - 6);
+  /* v121：读图说明是图下面的一块，展开时不去压图——图保持原尺寸，说明块把面板撑高、
+     页面往下滚。压到能一屏放下会把头像挤成 26px，那就不是「边看图边读说明」了。 */
   const help=el('mapHelp');
-  let helpH=0;
-  if(help && !help.hidden && stage.classList.contains('help-inline')){
-    /* 连外边距一起扣——那块的下外边距是为了让它能滚过推进栏，不该算进图的高度 */
-    const cs=getComputedStyle(help);
-    helpH=help.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
-  }
-  const others=stage.offsetHeight - wrap.offsetHeight - helpH;
+  if(help && !help.hidden) return false;
+  const others=stage.offsetHeight - wrap.offsetHeight;
   const h=Math.max(250, Math.round(avail-others));
   if(Math.abs(wrap.offsetHeight-h)>2){ wrap.style.height=h+'px'; return true; }
   return false;
