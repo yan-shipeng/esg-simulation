@@ -180,12 +180,30 @@
       /* v120：推进栏左边那颗就是「选动作」，这行提示多余，还会被底栏压住 */
       .map-slot-hint{display:none}
     }
-    /* v117：决策页把顶部读数条压矮——这一页的主角是网络图，六张大卡占掉 160px 不值得。
-       只在决策页生效（body.decision-active 由 showScreen 切换），任务页/复盘页照旧。 */
+    /* v117：决策页把顶部读数条压矮——这一页的主角是网络图，六张大卡占掉 160px 不值得。 */
     body.decision-active .hud{gap:8px;margin-bottom:12px}
     body.decision-active .hud .kpi{padding:10px 14px;border-radius:12px}
     body.decision-active .hud .kpi .num{font-size:23px;margin:1px 0 0}
     body.decision-active .hud .kpi .small{font-size:11.5px}
+    /* v125：桌面上的顶部 chrome 再压一档——大标题 28→17、六张 KPI 卡改成一行小条、
+       标签栏瘦一圈。原来是「标题 40 + KPI 96 + 标签 46 + 间距」，一共吃掉 220–300px，
+       图只能分到 260–440px。压完这些只剩一半，省下的高度全归网络图。 */
+    @media (min-width:821px){
+      body.sim-active .app{padding-top:12px}
+      body.sim-active .topbar{margin-bottom:8px;padding-bottom:7px}
+      body.sim-active .title{font-size:17px;line-height:1.2}
+      body.sim-active .hud{display:flex;gap:6px;margin-bottom:8px}
+      body.sim-active .hud .kpi{flex:1 1 0;min-width:0;padding:5px 10px;border-radius:10px;
+        background:rgba(255,255,255,.045);box-shadow:none;border-color:rgba(255,255,255,.07);
+        display:flex;align-items:baseline;justify-content:center;gap:7px;text-align:center}
+      body.sim-active .hud .kpi .small{font-size:10.5px;line-height:1.2;margin:0;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      body.sim-active .hud .kpi .num{font-size:16px;line-height:1.2;margin:0;letter-spacing:-.2px}
+      body.sim-active .hud #convertedKpiSub{display:none}
+      body.sim-active .hud .resources-bar-wrap{display:none}
+      body.sim-active #tabsBar{margin-bottom:8px;gap:6px}
+      body.sim-active #tabsBar .btn{padding:4px 12px;font-size:11.5px;border-radius:9px}
+    }
     /* v124：桌面也走手机那一套——图占满整宽排在上，动作从底部「选动作」抽屉里选。
        原来是「图在左、动作卡常驻右栏」，同一门课换台设备就得重新学一遍交互。 */
     .decision-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
