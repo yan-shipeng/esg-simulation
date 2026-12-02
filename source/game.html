@@ -238,6 +238,13 @@
     body:not(.decision-active) .action-rail{display:none}
     /* 图下那行「在右边选一张动作卡」——没有右栏了，方向指错；手机上本来就藏掉 */
     .map-slot-hint{display:none}
+    /* v130：抽屉顶部那块「怎么选人」提示（原来是塞在选中卡片里的，会把那张卡拉高一倍） */
+    .rail-guide{margin:12px 0 0;padding:10px 12px;border-radius:12px;
+      background:rgba(13,139,150,.10);border:1px solid rgba(13,139,150,.32)}
+    .rail-guide[hidden]{display:none}
+    .rail-guide .target-selector{padding:0;background:none;border:none;margin:0;border-radius:0}
+    .rail-guide .target-selector-title{font-size:12.5px}
+    .rail-guide .target-selector-count{font-size:11.5px;color:#8fb9d4;font-weight:700}
     @media (max-width:820px){
       #decisionStage{padding:8px 8px 6px !important}
     }
@@ -488,7 +495,6 @@
        右侧大片空白；桌面 ≥1100px 时一组两列排布，选中的卡横跨两列（图和选人区需要宽度）。 */
     @media (min-width:1100px){
       .action-group-body{grid-template-columns:1fr 1fr;align-items:start}
-      .action-group-body .action.selected{grid-column:1 / -1}
     }
     .action-group-body .action{background:rgba(255,255,255,.02)}
     /* v15：HUD 资源数进度条 */
@@ -2573,6 +2579,9 @@
             <span class="fs" data-fs="3">执行</span>
           </div>
           <div id="situationLine" style="margin-top:12px"></div>
+          <!-- v130：选中动作后的「怎么选人」提示放这里，不再塞进卡片里——
+               塞进卡片会把那张卡拉高一倍，抽屉里卡片大小就不一致了 -->
+          <div class="rail-guide" id="railGuide" hidden></div>
           <div id="actionList" class="cards" style="margin-top:14px"></div>
         </aside>
       </div>
@@ -5459,6 +5468,20 @@ function renderActions(){
     });
     box.appendChild(groupWrap);
   });
+
+  /* v130：卡片里那块「选择目标人物」的说明（价格行 + 怎么选）搬到抽屉顶部，
+     卡片本身不再因为选中而变高——抽屉里所有卡尺寸一致。
+     必须放在卡片都建好之后搬，否则 querySelector 找不到选中的那张。 */
+  try{
+    const guide=el('railGuide');
+    if(guide){
+      guide.innerHTML='';
+      const selCard=box.querySelector('.action.selected');
+      const ts=selCard && selCard.querySelector('.target-selector');
+      if(ts){ guide.appendChild(ts); ts.style.display='block'; guide.hidden=false; }
+      else guide.hidden=true;
+    }
+  }catch(_){}
 }
 
 function buildActionCard(a, idx){
@@ -5612,10 +5635,8 @@ function buildActionCard(a, idx){
           <span class="chip ${a.disrupt>=3?'warn':''}">扰动${a.disrupt}</span>
           ${reasonChips.join('')}
         </div>`;
-        if(state.selectedAction===idx){
-          return `<div class="action-details action-details-open" style="margin-top:4px">
-            <div class="ad-label">详细参数</div>${params}</div>`;
-        }
+        /* v130：选中的卡不再自动摊开详细参数——抽屉里每张卡高度一样，选中只靠高亮，
+           要看参数点「查看详细参数」。原来选中会把卡撑高、还会横跨两列，看着像布局错乱。 */
         return `<details class="action-details" style="margin-top:4px" ${(state.detailsOpen&&state.detailsOpen.has(a.id))?'open':''}>
           <summary style="cursor:pointer;font-size:12px;color:var(--muted);user-select:none;padding:4px 0">查看详细参数</summary>
           ${params}
@@ -6682,12 +6703,16 @@ function chooseAction(idx, opts){
     }
     return;
   }
+  const prevIdx=state.selectedAction;
   state.selectedAction=idx;
   // 换动作才清空已选目标；重复点同一张卡不会走到这里
   state.selectedTargets=[]; state.targetHint='';
   // v42：选中动作时只展开它所在的那一组
   if(!state.detailsOpen) state.detailsOpen=new Set();
-  state.detailsOpen.add(a.id);
+  /* v130：换动作时把上一张卡的「详细参数」收回去。
+     原来只 add 不 delete，选过 A 再选 B，A 会一直摊着——抽屉里两张卡一高一矮，
+     看着像布局坏了（用户反馈的「换动作以后大小不一致」就是这个）。 */
+  if(prevIdx!==null && prevIdx!==idx && ACTIONS[prevIdx]) state.detailsOpen.delete(ACTIONS[prevIdx].id);
   const g=ACTION_GROUPS.find(x=>x.ids.includes(a.id));
   if(g){
     ACTION_GROUPS.forEach(x=>{ state.groupOpen[x.key]=false; });
@@ -6838,7 +6863,9 @@ function refreshAfterTargetChange(){
      （通常是 ESG 访谈），于是小组聚会的「已选人数 / 💰消耗」永远不刷新，
      隐藏的访谈卡反而被写成聚会的数据。 */
   const card=(state.selectedAction!=null)?document.querySelector(`.action[data-i="${state.selectedAction}"]`):null;
-  const tsEl=card?card.querySelector('.target-selector'):null;
+  /* v130：这块说明已经搬到抽屉顶部 #railGuide，卡片里不再有 */
+  const _guide=el('railGuide');
+  const tsEl=(_guide && _guide.querySelector('.target-selector')) || (card?card.querySelector('.target-selector'):null);
   if(tsEl && a){
     const cnt=tsEl.querySelector('.target-selector-count');
     if(cnt){
@@ -7597,6 +7624,7 @@ function runTurn(){
     state.lastActionId = a.id;
     state.round++;
     state.selectedAction=null; state.selectedTargets=[];
+    if(state.detailsOpen) state.detailsOpen.delete(a.id);   // v130：用完把这张卡收回常态高度
     saveGame();
     // 构建反馈信息
     const sideEffects = [
@@ -7751,6 +7779,7 @@ function runTurn(){
   tickSoftening();
   state.selectedAction = null;
   state.selectedTargets = [];
+  if(state.detailsOpen) state.detailsOpen.delete(a.id);   // v130：用完把这张卡收回常态高度
   saveGame();
   // v51：有人跨过转化线，先给他一束光，再落到复盘弹窗
   revealAfter(()=>{ showModal(); render(); }, newlyConverted);
