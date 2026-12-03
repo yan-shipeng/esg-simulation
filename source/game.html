@@ -95,7 +95,7 @@
        图例进正常流（不压节点），消耗与工具浮在图的角上、pointer-events 关掉，点得到人。 */
     #decisionStage .stage-map{position:relative}
     /* v121：工具条在图上方，右对齐，不再浮在图上 */
-    .stage-tools{position:static;display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 3px}
+    .stage-tools{position:static;display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 3px;flex-wrap:wrap}
     .stage-tool{padding:5px 10px;border-radius:8px;cursor:pointer;
       border:1px solid rgba(255,255,255,.16);background:rgba(6,17,26,.78);color:#b9d5e0;
       font:700 11.5px/1.2 'Noto Sans SC',sans-serif;backdrop-filter:blur(6px);
@@ -103,7 +103,7 @@
     .stage-tool:hover{border-color:#0d8b96;background:rgba(13,139,150,.3);color:#fff}
     .stage-tool[aria-expanded="true"]{border-color:#0d8b96;background:rgba(13,139,150,.32);color:#fff}
     /* v135：网络视图切换——图左上角的分段开关 */
-    .net-view-sw{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:0;
+    .net-view-sw{position:static;margin-right:auto;z-index:6;display:flex;gap:0;flex:none;
       border:1px solid rgba(255,255,255,.16);border-radius:9px;overflow:hidden;
       background:rgba(6,17,26,.78);backdrop-filter:blur(6px)}
     .net-view-sw button{appearance:none;border:0;margin:0;padding:5px 9px;cursor:pointer;
@@ -2569,15 +2569,15 @@
             <!-- v121：读图/重播移到图上方——原来是绝对定位压在图的右上角，
                  那块正好是「当地区域总经理」，按钮把人脸盖住了。 -->
             <div class="stage-tools">
+              <!-- v135：网络视图切换——全部 / 正式 / 非正式，默认全部。放在工具行最左，和右侧按钮同一行。 -->
+              <div class="net-view-sw" id="netViewSw" role="group" aria-label="网络视图">
+                <button type="button" data-view="all" class="on">全部网络</button>
+                <button type="button" data-view="formal">正式网络</button>
+                <button type="button" data-view="informal">非正式网络</button>
+              </div>
               <button type="button" class="stage-tool" id="mapHelpBtn" aria-expanded="false" aria-controls="mapHelp">? 读图</button>
               <button type="button" class="stage-tool" id="networkReplayBtn" title="重播本回合的网络推进">↻ 重播</button>
               <button type="button" class="stage-tool" id="netRelayoutBtn" title="根据当前网络重新排布节点，让连线尽量避免从人物头像穿过">⇄ 网络重排</button>
-            </div>
-            <!-- v135：网络视图切换——全部 / 正式 / 非正式，默认全部。浮在图左上角。 -->
-            <div class="net-view-sw" id="netViewSw" role="group" aria-label="网络视图">
-              <button type="button" data-view="all" class="on">全部网络</button>
-              <button type="button" data-view="formal">正式网络</button>
-              <button type="button" data-view="informal">非正式网络</button>
             </div>
             <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>
             <!-- v118：选人时的实时消耗读数——贴着图，不用回右栏找 -->
