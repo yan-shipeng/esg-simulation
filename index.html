@@ -180,9 +180,11 @@
     }
     @media (max-width:1099px){
       /* 手机上图的四角都被节点占着——消耗读数改成图下方的一条，别压住 CEO 的名字 */
-      .stage-cost{position:static;margin:6px 0 0;width:100%;box-sizing:border-box;
+      .stage-cost{position:static;margin:6px 0 0;width:100%;box-sizing:border-box;transform:none;
         flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;
         gap:2px 10px;min-width:0;padding:5px 9px}
+      /* 桌面脉冲关键帧里带 translateX(-50%)，手机上会把它推回左半边——禁掉 */
+      .stage-cost.pulse{animation:none}
       .stage-cost .sc-row{gap:5px}
       .stage-cost .sc-cost{font-size:15px}
       .stage-cost .sc-sub{font-size:10px}
