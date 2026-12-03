@@ -466,6 +466,9 @@
     svg.grabbing{cursor:grabbing}
 
     .edge{stroke:rgba(255,255,255,.15);stroke-width:2;opacity:0.8;fill:none}
+    /* v137c：结果页里硬骨头发难的行——整行标红 */
+    .impact-table tr.hard-row td{background:rgba(224,90,90,.10)}
+    .impact-table tr.hard-row td:first-child{border-left:3px solid rgba(224,90,90,.75);color:#ff9b9b;font-weight:700}
     .edge.hot{stroke:var(--primary);stroke-width:3;opacity:1}
     .edge.spread{stroke:var(--success);stroke-width:2.4;opacity:.85;stroke-dasharray:4 3}
     .node{cursor:pointer}
@@ -6639,7 +6642,7 @@ function showModal(){
       const scoreCell = (r.revealed===false)
         ? `<span class="locked-score" title="没打探过他：你知道他这轮动了，但不知道他站在哪一格。谈一次就解锁。">🔒 打探解锁</span>`
         : `${r.scoreFrom} → ${r.scoreTo}`;
-      return `<tr>
+      return `<tr${r.hardPhase===1?' class="hard-row"':''}>
         <td>${r.name}</td>
         <td>${statusCell}</td>
         <td>${scoreCell}</td>
@@ -6650,9 +6653,19 @@ function showModal(){
     // v55：回冷只报平均，不报总数——7 个人一起掉 14 分，写总数像在训人
     const _decayTotal = Math.abs(decayed.reduce((s,r)=>s+r.delta,0));
     const _decayAvg = decayed.length ? Math.round(_decayTotal/decayed.length*10)/10 : 0;
+    /* v137c：硬骨头发难横幅——比表格更抢眼的红色提示，把「为什么反了」讲透 */
+    const _enR = (window.I18N && I18N.lang==='en');
+    const _backlashed = active.filter(r=>r.hardPhase===1);
+    const hardBanner = _backlashed.length
+      ? ('<div style="margin:0 0 10px;padding:10px 12px;background:rgba(224,90,90,.10);border:1px solid rgba(224,90,90,.45);border-left:4px solid #e05a5a;border-radius:8px">'+
+          '<strong style="color:#ff8585">💥 '+(_enR?'Someone pushed back in front of the group':'有人在小组场合当众发难')+'：'+_backlashed.map(r=>r.name).join('、')+'</strong>'+
+          '<div style="margin-top:5px;color:#e8b9b9;line-height:1.6">'+(_enR
+            ? 'Group activities backfire on a hard nut until they are genuinely won over — this round pushed them further away. Get them one-on-one first; bring them into the group only after they have come around. Once converted, they become the most persuasive voice at the table.'
+            : '固执的人在服气之前，被当众推着表态只会更逆反——这一轮他被推远了。先用一对一的场合把他谈下来，再带他进小组；等他真转化了，他会成为桌上最有分量的声音。')+'</div></div>')
+      : '';
     box.innerHTML='<strong>👤 这一步动了谁</strong>'+
       '<div class="small muted" style="margin:4px 0 8px">按影响大小排序。说服度 0-100，分三档，跨过 50 / 85 升一档。没打探过的人，你只能看出他「动了多少」，看不出他站在哪一格——精确到几分、他吃哪一套，得坐下来谈过才知道。</div>'+
-      '<table class="impact-table"><thead><tr><th>人物</th><th>状态</th><th>说服度</th><th>变化</th><th>为什么</th></tr></thead><tbody>'+
+      hardBanner+'<table class="impact-table"><thead><tr><th>人物</th><th>状态</th><th>说服度</th><th>变化</th><th>为什么</th></tr></thead><tbody>'+
       (rows||'<tr><td colspan="5" style="color:var(--muted)">这一步没有直接改变任何人的状态</td></tr>')+'</tbody></table>'+
       /* v73：错配时只讲一件事——分数是涨了，但这一手不是他现在最需要的。
          不再解释门槛、不再算"还差几分"，那是规则复述，学生要的是判断。 */
@@ -7338,10 +7351,19 @@ function buildPeopleImpact(before, after){
     const softEv=evs.find(e=>e.soft && e.soft>1.01);
     if(softEv) reasons.push('扩散加成×'+softEv.soft.toFixed(2));
     if(evs.some(e=>e.locked)) reasons.push('阈值锁（广覆盖打不穿最后一跳）');
+    /* v137c：硬骨头三段论在「为什么」里点明——发难的行整行标红（见渲染处） */
+    const hardEv=evs.find(e=>e.hard);
+    let hardPhase=0;
+    if(hardEv){
+      hardPhase=hardEv.hard;
+      if(hardPhase===1) reasons.push('在小组场合被推着表态，当众逆反');
+      else if(hardPhase===2) reasons.push('小组场合对他不领情（效果打折）');
+      else reasons.push('已转化，成了小组里的活招牌（加成）');
+    }
     const onlyDecay = evs.length>0 && evs.every(e=>e.mode==='decay');
     rows.push({id, name:state.people[id].name, from:b.status, to:a.status,
       scoreFrom:Math.round(b.score), scoreTo:Math.round(a.score), delta:dScore, reasons, onlyDecay, revealed,
-      stageBad, stageGood});
+      stageBad, stageGood, hardPhase});
   });
   // 被动作影响到的人排前面，纯自然衰减的沉到最后
   rows.sort((x,y)=>{
