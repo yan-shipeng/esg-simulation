@@ -946,5 +946,6 @@
  "根据当前网络重新排布节点，让连线尽量避免从人物头像穿过": "Re-compute node positions so lines steer clear of the avatars",
  "网络视图": "Network view",
  "⇄ 已按当前网络重新排布——连线会绕着人物头像走。不满意可以再点一次换一版。": "⇄ Layout recomputed — lines now steer clear of the avatars. Click again for another arrangement.",
- "⇄ Layout recomputed — lines now steer clear of the avatars. Click again for another arrangement.": "⇄ Layout recomputed — lines now steer clear of the avatars. Click again for another arrangement."
+ "⇄ Layout recomputed — lines now steer clear of the avatars. Click again for another arrangement.": "⇄ Layout recomputed — lines now steer clear of the avatars. Click again for another arrangement.",
+ "TA 比较固执：不太吃别人转述的那一套，你得亲自下功夫；可一旦真被你说服，TA 替你说的话格外有分量。": "Stubborn by nature: secondhand persuasion doesn't move them — you'll have to win them over in person. But once they truly come around, their word carries extra weight."
 }

@@ -5013,7 +5013,6 @@ function renderDetail(id, boxId){
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <strong style="font-size:15px">${p.name}</strong>
         ${p.faction?`<span style="display:inline-block;padding:3px 10px;background:${factionBg};color:${factionColor};border-radius:4px;font-size:11px;font-weight:600;border:1px solid ${factionColor}40">${p.faction}</span>`:''}
-        ${stubbornBadge}
       </div>
       <div class="small muted" style="margin-top:4px"><strong>${p.role}</strong></div>
       <div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -5024,6 +5023,7 @@ function renderDetail(id, boxId){
     </div>
   </div>
   ${bridgeNote?`<div style="margin-top:6px">${bridgeNote}</div>`:''}
+  ${stubbornBadge?`<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(192,0,0,.07);border-radius:8px;border-left:3px solid rgba(192,0,0,.5);line-height:1.55">${stubbornBadge}<div style="margin-top:3px;color:#c99">TA 比较固执：不太吃别人转述的那一套，你得亲自下功夫；可一旦真被你说服，TA 替你说的话格外有分量。</div></div>`:''}
   <div class="small" style="margin-top:6px;line-height:1.5">${p.desc}</div>
   <div class="small" style="margin-top:8px;padding:7px 10px;background:rgba(255,255,255,.04);border-radius:6px;border:1px solid rgba(255,255,255,.08);border-left:3px solid ${factionColor};display:grid;grid-template-columns:auto 1fr;gap:2px 10px;line-height:1.5;align-items:baseline">
     <strong style="color:${factionColor};grid-column:1/-1;font-size:11px;letter-spacing:.05em">📊 关键信息</strong>
