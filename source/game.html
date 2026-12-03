@@ -3865,6 +3865,24 @@ function initState(){
   st.seedHiddenReveal = {};
   randomizePrefs(st.people);
   assignGoals(st.people);
+  /* v139(user)：抽出 3 个阻力者后，起始分重置为 {6,7,8} 的随机排列——
+     对齐老设计的三颗冷启动钉子，跨局难度恒定；没抽中的人保留各自固定分。
+     分数本来就要打探才可见，不会泄露谁是阻力者。 */
+  (function(){
+    const bag=[6,7,8];
+    for(let i=bag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=bag[i];bag[i]=bag[j];bag[j]=t; }
+    st.resistantIds.forEach((id,k)=>{
+      const p=st.people[id]; if(!p) return;
+      p.score=bag[k];
+      /* 不能调 updateStatus/isResistant——它们读全局 state，此时 state 还没初始化完（TDZ）。
+         这里的人都是阻力者，直接按硬骨头档位换算状态（与 updateStatus 同款阈值）。 */
+      if(p.score>=90) p.status=4;
+      else if(p.score>=55) p.status=3;
+      else if(p.score>=45) p.status=2;
+      else if(p.score>=25) p.status=1;
+      else p.status=0;
+    });
+  })();
   return st;
 }
 
