@@ -246,11 +246,12 @@
       .action-rail{max-width:780px;margin:0 auto}
     }
     /* v138(user)：宽屏抽屉翻到上方——大屏盯着底边选卡太累，改成顶部悬挂、从上往下展开。
+       v138b：贴着 KPI 条（.hud，底边约 104px）下方，不压顶栏。
        （图顶会被遮住，但展开时背后有遮罩压暗，本来也不靠这张图选卡。） */
     @media (min-width:820px) and (min-height:640px){
-      .action-rail{top:10px;bottom:auto;
-        max-height:min(58dvh, calc(100dvh - 20px));
-        transform:translateY(calc(-100% - 24px));
+      .action-rail{top:112px;bottom:auto;
+        max-height:min(58dvh, calc(100dvh - 124px));
+        transform:translateY(calc(-100% - 126px));
         border-radius:0 0 18px 18px;
         box-shadow:0 14px 44px rgba(0,0,0,.5)}
     }
