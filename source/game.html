@@ -4186,7 +4186,7 @@ function applyGain(personId, rawAmount, actionType, mode, via){
   let hardPhase = 0;
   if(mode==='direct' && isResistant(personId) && state.activeActionId && isGroupAction(state.activeActionId)){
     if(p.status>=4){ hardPhase=3; amount = amount * 1.35; }
-    else if(p.status>=3){ hardPhase=2; amount = amount * 0.45; }
+    else if(p.status>=3){ hardPhase=2; amount = amount * 0.30; }
     else { hardPhase=1; amount = -Math.max(4, Math.round(Math.abs(amount)*0.5)); }
   }
   /* v54(user)：过线专精——50 分锁把广覆盖砍到三折，本意是让最后 50→85 这一跳只能靠定向。
