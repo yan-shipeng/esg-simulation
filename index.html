@@ -245,9 +245,14 @@
     @media (min-width:820px){
       .action-rail{max-width:780px;margin:0 auto}
     }
-    /* v135d：宽屏抽屉压低——图顶两排（总部CEO、区域总经理）得露出来，选动作时还能看见人 */
+    /* v138(user)：宽屏抽屉翻到上方——大屏盯着底边选卡太累，改成顶部悬挂、从上往下展开。
+       （图顶会被遮住，但展开时背后有遮罩压暗，本来也不靠这张图选卡。） */
     @media (min-width:820px) and (min-height:640px){
-      .action-rail{max-height:min(42dvh, calc(100dvh - var(--footer-h,56px) - 18px))}
+      .action-rail{top:10px;bottom:auto;
+        max-height:min(58dvh, calc(100dvh - 20px));
+        transform:translateY(calc(-100% - 24px));
+        border-radius:0 0 18px 18px;
+        box-shadow:0 14px 44px rgba(0,0,0,.5)}
     }
     .as-backdrop{display:block;position:fixed;top:0;left:0;right:0;z-index:1240;
       bottom:var(--footer-h,56px);
