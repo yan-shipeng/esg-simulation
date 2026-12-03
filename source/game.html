@@ -4145,6 +4145,12 @@ function replacedList(){
 }
 function replacedCount(){ return replacedList().length; }
 
+/* v137(user)：硬骨头 × 小组活动三段论（信息打探不算小组活动，全体/个人动作也不算）。
+   阶段一（强硬期，还没到「有限认同」）：成组的场合只会激起逆反——直接推成负的（反噬）；
+   阶段二（有限认同）：小组活动对他打折，用处有限；
+   阶段三（已转化）：他成了场子里的活证据——额外正面加成。 */
+const GROUP_ACTION_IDS=['gathering','training','internal-training','pilot','showcase','kpi','reorg'];
+function isGroupAction(id){ return GROUP_ACTION_IDS.indexOf(id)>=0; }
 function applyGain(personId, rawAmount, actionType, mode, via){
   // mode: 'direct' | 'broad' | 'spread'
   // via：扩散源头人物 id（v131：结果页要标出"经谁的关系带动"）
@@ -4174,6 +4180,14 @@ function applyGain(personId, rawAmount, actionType, mode, via){
     // v48：累计"工具用对/用错"的次数，供复盘诊断
     if(stageMul>=1.2) state.fitHit=(state.fitHit||0)+1;
     else if(stageMul<=0.8) state.fitMiss=(state.fitMiss||0)+1;
+  }
+  /* v137：硬骨头三段论（只作用于小组活动的直接推动，扩散/广覆盖另算）。
+     在档位匹配之后套用——他既「没到那一档」，又「是硬骨头」，两层一起算。 */
+  let hardPhase = 0;
+  if(mode==='direct' && isResistant(personId) && state.activeActionId && isGroupAction(state.activeActionId)){
+    if(p.status>=4){ hardPhase=3; amount = amount * 1.35; }
+    else if(p.status>=3){ hardPhase=2; amount = amount * 0.45; }
+    else { hardPhase=1; amount = -Math.max(4, Math.round(Math.abs(amount)*0.5)); }
   }
   /* v54(user)：过线专精——50 分锁把广覆盖砍到三折，本意是让最后 50→85 这一跳只能靠定向。
      但原来定向也只是「不打折」，推力不够，最后一跳谁都推不动，教学点落空。
@@ -4210,6 +4224,7 @@ function applyGain(personId, rawAmount, actionType, mode, via){
   try{
     state.turnEvents.push({id:personId, mode, actionType:actionType||'', base:baseAmount,
       pref:prefMul, soft:softMul, stage:stageMul, closer:closerMul, post:postMul, amount:Math.round(p.score-scoreBefore),
+      hard:hardPhase,
       from:Math.round(scoreBefore), to:Math.round(p.score),
       prev, now:p.status, locked: Math.round(amount) < preLock, via: via || ''});
   }catch(_){}
@@ -4413,6 +4428,11 @@ function affectTargets(ids, amount, story, spill=false, actionType, spillMul=1){
     })();
     const goalNote=(p.goalCat && actionType===p.goalCat)?'——这正对他最在意的事（×1.15）':'';
     details.push(`${p.name}获得直接推动${prefHint}${fitNote}${goalNote}，当前状态为${statusText(p.status)}（${gainText(id, r.amount)}）。`);
+    if(r.amount<0){
+      details.push((window.I18N && I18N.lang==='en')
+        ? `💥 ${p.name} was nudged to take a stand in front of the group — and pushed back. The harder the room leaned in, the colder they got (${gainText(id, r.amount)}).`
+        : `💥 ${p.name}在成组的场合被推着表态，反而更抵触了——人越多，他越往后坐（${gainText(id, r.amount)}）。`);
+    }
     if(r.newlyConverted) newlyConverted.push(id);
   });
   if(spill){
@@ -5023,7 +5043,7 @@ function renderDetail(id, boxId){
     </div>
   </div>
   ${bridgeNote?`<div style="margin-top:6px">${bridgeNote}</div>`:''}
-  ${stubbornBadge?`<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(192,0,0,.07);border-radius:8px;border-left:3px solid rgba(192,0,0,.5);line-height:1.55">${stubbornBadge}<div style="margin-top:3px;color:#c99">TA 比较固执：不太吃别人转述的那一套，你得亲自下功夫；可一旦真被你说服，TA 替你说的话格外有分量。</div></div>`:''}
+  ${stubbornBadge?`<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(192,0,0,.07);border-radius:8px;border-left:3px solid rgba(192,0,0,.5);line-height:1.55">${stubbornBadge}<div style="margin-top:3px;color:#c99">TA 比较固执：人一多就逆反——在他服气之前，小组活动只会适得其反（一对一单独谈才有用）；等他真被你说服了，又会成为桌上说话最有分量的那个。</div></div>`:''}
   <div class="small" style="margin-top:6px;line-height:1.5">${p.desc}</div>
   <div class="small" style="margin-top:8px;padding:7px 10px;background:rgba(255,255,255,.04);border-radius:6px;border:1px solid rgba(255,255,255,.08);border-left:3px solid ${factionColor};display:grid;grid-template-columns:auto 1fr;gap:2px 10px;line-height:1.5;align-items:baseline">
     <strong style="color:${factionColor};grid-column:1/-1;font-size:11px;letter-spacing:.05em">📊 关键信息</strong>
