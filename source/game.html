@@ -243,6 +243,10 @@
     @media (min-width:820px){
       .action-rail{max-width:780px;margin:0 auto}
     }
+    /* v135d：宽屏抽屉压低——图顶两排（总部CEO、区域总经理）得露出来，选动作时还能看见人 */
+    @media (min-width:820px) and (min-height:640px){
+      .action-rail{max-height:min(42dvh, calc(100dvh - var(--footer-h,56px) - 18px))}
+    }
     .as-backdrop{display:block;position:fixed;top:0;left:0;right:0;z-index:1240;
       bottom:var(--footer-h,56px);
       background:rgba(4,10,16,.5);opacity:0;pointer-events:none;transition:opacity .22s ease}
