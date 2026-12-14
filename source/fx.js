@@ -86,7 +86,8 @@ css.textContent = [
   '@keyframes fxFlashR{0%{box-shadow:0 0 0 0 rgba(224,90,90,.55)}100%{box-shadow:0 0 0 14px rgba(224,90,90,0)}}',
   /* KPI 迷你走势线 */
   '.kpi{position:relative}',
-  'canvas.fx-spark{position:absolute;left:8px;right:8px;bottom:6px;width:calc(100% - 16px);height:16px;opacity:.85;pointer-events:none}',
+  '.kpi .num{position:relative;z-index:1;text-shadow:none}',
+  'canvas.fx-spark{display:none!important}',
   /* 按钮涟漪 */
   '.btn,.net-toggle{position:relative;overflow:hidden}',
   'span.fx-ripple{position:absolute;border-radius:50%;background:rgba(159,232,192,.35);transform:scale(0);animation:fxRipple .6s ease-out forwards;pointer-events:none}',
@@ -141,27 +142,39 @@ css.textContent = [
   '.fx-replay-track{height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:8px;cursor:pointer}',
   '.fx-replay-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0d8b96,#2f9e5f);border-radius:3px}',
   /* 网络推进过场（全屏） */
-  '.fx-netcine{position:fixed;inset:0;z-index:2500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,9,14,.94);opacity:0;transition:opacity .3s ease;pointer-events:none}',
-  '.fx-netcine.on{opacity:1}',
-  '.fx-netcine canvas{width:min(1100px,94vw);height:min(640px,72vh);display:block}',
+  '.fx-netcine{position:fixed;inset:0;height:100vh;height:100dvh;z-index:2500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(14px,env(safe-area-inset-top,14px)) 16px max(42px,env(safe-area-inset-bottom,42px));gap:6px;box-sizing:border-box;background:rgba(3,9,14,.94);opacity:0;transition:opacity .3s ease;pointer-events:none}',
+  '.fx-netcine.on{opacity:1;pointer-events:auto}',
+  '.fx-netcine-launch{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 12px;pointer-events:none;z-index:5;transition:opacity .22s ease}',
+  '.fx-netcine-launch.off{opacity:0}',
+  '.fx-launch-row{display:inline-flex;align-items:center;gap:9px}',
+  '.fx-launch-pulse{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px}',
+  '.fx-netcine-launch i{position:absolute;inset:-5px;border-radius:50%;border:1.8px solid rgba(111,216,160,.6);animation:fxLaunch 1.4s ease-out infinite}',
+  '.fx-netcine-launch i:nth-of-type(2){animation-delay:.7s}',
+  '.fx-netcine-launch b{position:relative;font-size:15px;color:#eaf6ef;line-height:1}',
+  '.fx-netcine-launch .fx-launch-kicker{position:relative;font-size:15px;letter-spacing:4px;color:#6fd8a0;font-weight:800}',
+  'html[lang="en"] .fx-netcine-launch .fx-launch-kicker{letter-spacing:1.5px}',
+  '.fx-netcine-launch .fx-launch-name{position:relative;font-size:clamp(20px,2.5vw,26px);font-weight:900;color:#ffffff;line-height:1.22;text-align:center}',
+  '@keyframes fxLaunch{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.55);opacity:0}}',
+  '.fx-netcine canvas{width:min(1100px,94vw);height:min(580px,calc(100vh - 180px));height:min(580px,calc(100dvh - 180px));flex:1 1 auto;min-height:260px;display:block}',
   '.fx-netcine-cap{display:flex;align-items:baseline;gap:12px}',
-  '.fx-netcine-kicker{font-size:12px;letter-spacing:4px;color:#6fd8a0;font-weight:700}',
-  '.fx-netcine-action{font-size:20px;font-weight:800;color:#eaf6ef}',
-  /* v128：相位提示改到屏幕中央大字弹出——遮住图是有意的：这一刻要的是强调 */
-  '.fx-netcine-notes{position:absolute;top:calc(50% - 96px);left:0;right:0;display:flex;gap:14px;justify-content:center;align-items:center;pointer-events:none}',
-  '.fx-netcine-legend{position:absolute;bottom:22px;left:0;right:0;display:flex;gap:22px;justify-content:center;align-items:center;font-size:12px;letter-spacing:.5px;color:rgba(196,222,232,.8);pointer-events:none}',
+  '.fx-netcine-kicker{font-size:14px;letter-spacing:4px;color:#6fd8a0;font-weight:700}',
+  '.fx-netcine-action{font-size:23px;font-weight:800;color:#eaf6ef}',
+  '.fx-netcine-banner{position:relative;overflow:hidden;box-sizing:border-box;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:min(1060px,94vw);padding:6px 16px;border-radius:14px;background:rgba(10,26,36,.72);border:1px solid rgba(111,216,160,.22);pointer-events:none;z-index:4}',
+  '.fx-netcine-notes{position:static;display:flex;gap:14px;justify-content:center;align-items:center;pointer-events:none}',
+  '.fx-netcine-legend{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,22px));left:0;right:0;display:flex;gap:22px;justify-content:center;align-items:center;font-size:14px;letter-spacing:.5px;color:rgba(196,222,232,.8);pointer-events:none}',
   '.fx-netcine-legend span{display:inline-flex;align-items:center;gap:7px}',
   '.fx-netcine-legend i{display:inline-block;width:22px;height:3px;border-radius:2px}',
   '.fx-netcine-legend .lg-up i{background:#6ee2a5;height:3px}',
   '.fx-netcine-legend .lg-down i{background:#e86060;height:3px}',
   '.fx-netcine-legend .lg-tier{color:rgba(196,222,232,.62)}',
   '.fx-netcine-legend .lg-tier b{display:inline-block;width:22px;height:6px;border-radius:3px;background:#6ee2a5;margin-right:2px}',
-  '.fx-netcine-notes span{font-size:14px;font-weight:800;letter-spacing:4px;opacity:0;animation:fxNoteIn .45s forwards}',
+  '@media (max-width:768px){.fx-end-charts > div{grid-template-columns:1fr!important}.fx-end-charts canvas{max-width:100%}}',
+  '.fx-netcine-notes span{font-size:15.5px;font-weight:900;letter-spacing:2px;padding:3px 13px;border-radius:999px;border:1px solid currentColor;background:rgba(255,255,255,.06);opacity:0;animation:fxNoteIn .45s forwards}',
   /* v59：相位标签不再借用金/绿表示档位——直接推动用暖白，间接用绿，冷却用灰 */
   '.fx-n-direct{color:#eaf6ef}',
   '.fx-n-spread{color:#8ef0a8}',
   '.fx-n-decay{color:#9ab4c2}',
-  '.fx-netcine-line{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;text-align:center;'+'font-size:clamp(26px,4.6vw,44px);font-weight:900;letter-spacing:5px;line-height:1.3;color:#ffffff;white-space:normal;pointer-events:none;'+'text-shadow:0 0 24px rgba(120,235,175,.8),0 0 52px rgba(120,235,175,.4),0 3px 4px rgba(0,0,0,.85);opacity:0}',
+  '.fx-netcine-line{position:static;max-width:90vw;text-align:center;'+'font-size:clamp(22px,3.2vw,34px);font-weight:900;letter-spacing:3px;line-height:1.25;color:#ffffff;white-space:normal;pointer-events:none;'+'text-shadow:0 0 24px rgba(120,235,175,.8),0 0 52px rgba(120,235,175,.4),0 3px 4px rgba(0,0,0,.85);opacity:0}',
   '.fx-netcine-line.on{animation:fxBigIn .5s cubic-bezier(.2,1.4,.4,1) forwards}',
   '.fx-netcine-line.fx-n-direct{color:#ffffff;text-shadow:0 0 26px rgba(120,235,175,.85),0 0 56px rgba(120,235,175,.45),0 3px 4px rgba(0,0,0,.85)}',
   '.fx-netcine-line.fx-n-spread{color:#a9f2cf;text-shadow:0 0 24px rgba(111,216,160,.8),0 0 52px rgba(111,216,160,.4),0 3px 4px rgba(0,0,0,.85)}',
@@ -169,12 +182,18 @@ css.textContent = [
   '.fx-n-direct{color:#eaf6ef;font-weight:800}',
   '.fx-n-spread{color:#6fd8a0}',
   '.fx-n-decay{color:#8fb2c2}',
-  '.fx-netcine-skip{position:absolute;top:14px;right:14px;z-index:2600;padding:6px 13px;border-radius:999px;pointer-events:auto;'+'border:1px solid rgba(143,178,194,.35);background:rgba(10,24,33,.55);color:#cfe3ec;font:600 12px inherit;'+'cursor:pointer;letter-spacing:1px;opacity:.55;transition:all .2s ease}',
+  '.fx-netcine-skip{position:absolute;top:max(14px,env(safe-area-inset-top,14px));right:max(14px,env(safe-area-inset-right,14px));z-index:2600;padding:8px 16px;border-radius:999px;pointer-events:auto;'+'border:1px solid rgba(143,178,194,.35);background:rgba(10,24,33,.55);color:#cfe3ec;font:600 14.5px inherit;'+'cursor:pointer;letter-spacing:1px;opacity:.55;transition:all .2s ease}',
   '.fx-netcine-skip:hover,.fx-netcine-skip:focus-visible{border-color:rgba(166,244,255,.8);color:#fff;background:rgba(13,139,150,.45);opacity:1}',
   '@keyframes fxNoteIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
-  '@keyframes fxBigIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}',
+  '@keyframes fxBigIn{0%{opacity:0;transform:translateY(-4px) scale(1.16)}60%{opacity:1}100%{opacity:1;transform:none}}',
   /* 减少动态：全停 */
-  '@media (prefers-reduced-motion: reduce){.screen.active,.kpi .num.fx-pop,.fx-glass,.fx-holo,.fx-ms,.fx-wipe i{animation:none!important}}'
+  '@media (prefers-reduced-motion: reduce){.screen.active,.kpi .num.fx-pop,.fx-glass,.fx-holo,.fx-ms,.fx-wipe i{animation:none!important}}',
+  /* v213.9：低动态过场静态卡——零位移动画，只有淡入淡出 */
+  '.fx-netcine-low .fx-low-body{display:flex;gap:clamp(18px,6vw,54px);margin-top:8px}',
+  '.fx-netcine-low .fx-low-row{display:flex;flex-direction:column;align-items:center;gap:8px}',
+  '.fx-netcine-low .fx-low-n{font-size:clamp(34px,7vw,54px);font-weight:900;color:#eaf6ef;line-height:1}',
+  '.fx-netcine-low .fx-low-row span{font-size:13px;letter-spacing:3px;color:rgba(196,222,232,.85)}',
+  '.fx-netcine-low .fx-low-line{margin-top:14px;font-size:14px;letter-spacing:2px;color:#6fd8a0;font-weight:700}'
 ].join('\n');
 document.head.appendChild(css);
 
@@ -311,7 +330,15 @@ const nets = new Map();   /* svgId -> entry */
 function readVB(entry){
   try{
     const b=entry.svg.viewBox.baseVal;
-    if(b && b.width>0) entry.vb={x:b.x,y:b.y,w:b.width,h:b.height};
+    if(!b || b.width<=0) return;
+    /* v162：applyView 自己写回的 viewBox 不能再当新基准（否则每帧叠加漂移）。
+       只有与上次写入不同的 viewBox 才算外部（drawNetwork 重绘）重置——
+       此时清掉平移/缩放，让视野回到新布局。 */
+    const a=entry._applied;
+    if(a && Math.abs(a.x-b.x)<.01 && Math.abs(a.y-b.y)<.01 && Math.abs(a.w-b.w)<.01 && Math.abs(a.h-b.h)<.01) return;
+    entry.base={x:b.x,y:b.y,w:b.width,h:b.height};
+    entry.vb=entry.base;
+    entry.tx=entry.ty=entry.vx=entry.vy=0; entry.k=1; entry.inertia=false;
   }catch(_){}
 }
 function evb(entry){ return entry.vb || VB; }
@@ -347,6 +374,7 @@ function netEntry(svgId){
 /* 图坐标 → 屏幕坐标（含缩放平移） */
 function netMap(entry, gx, gy){
   const v = evb(entry);
+  if(typeof window!=='undefined' && window.__netX) gx=window.__netX(gx);   /* v162：横向拉伸与 drawNetwork 同一变换 */
   if(typeof window!=='undefined' && window.__netY) gy=window.__netY(gy);   /* v26：窄屏纵向拉伸，与 drawNetwork 同一变换 */
   /* 注：netUnmap 目前无调用方（缩放/拖拽已删），hover 判定全走 netMap 正变换，保持一致即可 */
   const r = entry.wrap.getBoundingClientRect();
@@ -363,19 +391,29 @@ function netUnmap(entry, sx, sy){
   return [ v.x + entry.tx + (sx - cx) / (base * entry.k), v.y + entry.ty + (sy - cy) / (base * entry.k) ];
 }
 function applyView(entry){
-  entry.svg.setAttribute('viewBox', `${VB.x + entry.tx} ${VB.y + entry.ty} ${VB.w / entry.k} ${VB.h / entry.k}`);
+  const b = entry.base || VB;
+  const nx=b.x+entry.tx, ny=b.y+entry.ty, nw=b.w/entry.k, nh=b.h/entry.k;
+  entry._applied={x:nx,y:ny,w:nw,h:nh};
+  entry.svg.setAttribute('viewBox', `${nx} ${ny} ${nw} ${nh}`);
+  entry.vb=entry._applied;
 }
 
 function setupNetInput(entry){
-  const { wrap } = entry;
-  /* v20：网络图固定——不允许滚轮缩放、不允许拖拽平移（人物点位即教学内容）。
-     这里原本还有 pointer capture 平移：capture 会把节点上的真实 click 重定向到
-     容器上，导致鼠标点节点完全无响应（查看人物资料、选人双双失效）。
-     现在只保留指针悬停跟踪，供光晕层跟随。 */
-  wrap.addEventListener('pointermove', e => {
+  const { wrap, svg } = entry;
+  /* v170（照 ESG）：地图视图固定——滚轮缩放/拖拽平移/惯性全部移除，
+     人物点位固定后视图也不允许漂移，点选才可靠。 */
+  /* 拖拽平移 + 惯性 */
+  /* v161 修复：pointerdown 不再立即 setPointerCapture——捕获会把后续
+     mouseup/click 全部重定向到 wrap（一个 DIV），网络上点人物头像的 click
+     永远到不了 g.node 监听器（"点头像没反应"的元凶）。
+     改为：平移确认（累计 >4px）后才捕获；纯点击（<4px）全程无捕获，
+     click 正常落在头像上。指针移出 wrap 时的平移连续性由文档级监听兜底
+     （已捕获时事件本就会重定向回 wrap，跳过防双重推进）。 */
+  const panStep = e => {
     const r = wrap.getBoundingClientRect();
     entry.ptr.x = e.clientX - r.left; entry.ptr.y = e.clientY - r.top; entry.ptr.inside = true;
-  });
+  };
+  wrap.addEventListener('pointermove', panStep);   /* 仅保留 hover 定位 */
   wrap.addEventListener('pointerleave', () => { entry.ptr.inside = false; entry.hover = null; });
 }
 
@@ -437,22 +475,75 @@ function netWave(entry, id, color, power){
    到达时冲击波 + 头顶浮出 ±N。v59：绿＝加分、红＝减分；线越粗＝跨了档。 */
 const NETCINE_MS = 6400;
 function playNetCinematic(a){
-  if(REDUCE || typeof state === 'undefined' || !state) return;
+  if(typeof state === 'undefined' || !state) return null;
   const P = state.people;
-  const li = state.lastImpact;
-  if(!P || !li) return;
-  const rows = (li.people || []).filter(r => P[r.id] && !P[r.id].removed);
+  if(!P) return null;
+  /* v213.9：低动态模式（prefers-reduced-motion）——不播逐帧动画，
+     换成一张静态摘要卡：无位移、无闪烁，但「这一步动了谁」的教学信息保留。 */
+  if(REDUCE){
+    const d = document.createElement('div');
+    d.className = 'fx-netcine fx-netcine-low';
+    const T = k => (typeof TXT==='function'?TXT(k):k);
+    d.innerHTML = '<div class="fx-netcine-cap"><span class="fx-netcine-kicker">' + T('网络推进') + '</span>' +
+      '<span class="fx-netcine-action">' + ((a && a.label) || '') + '</span></div>' +
+      '<div class="fx-low-body">' +
+        '<div class="fx-low-row"><b class="fx-low-n" data-k="direct">–</b><span>' + T('直接推动') + '</span></div>' +
+        '<div class="fx-low-row"><b class="fx-low-n" data-k="spread">–</b><span>' + T('间接带动') + '</span></div>' +
+        '<div class="fx-low-row"><b class="fx-low-n" data-k="decay">–</b><span>' + T('自然冷却') + '</span></div>' +
+      '</div>' +
+      '<div class="fx-low-line">' + T('动作正在组织里展开') + '</div>';
+    document.body.appendChild(d);
+    requestAnimationFrame(() => d.classList.add('on'));
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'fx-netcine-skip';
+    skip.textContent = T('跳过动画 ≫');
+    skip.addEventListener('click', ev => {
+      ev.stopPropagation();
+      try{ if(typeof _cineStart !== 'undefined') _cineStart = Date.now() - (typeof CINE_MS !== 'undefined' ? CINE_MS : 1250); }catch(_){ }
+      try{ if(typeof _cineBusy !== 'undefined') _cineBusy = false; }catch(_){ }
+      d.classList.remove('on');
+      d.style.opacity = '0';
+      setTimeout(() => { if(d.parentNode) d.remove(); }, 160);
+    });
+    d.appendChild(skip);
+    return {
+      run(li){
+        if(!d.parentNode) return;
+        const rows = ((li && li.people) || []).filter(r => P[r.id] && !P[r.id].removed);
+        const isDirect = row => (row.reasons || []).some(t => t === '直接推动' || t === '动作直接作用' || t === '广覆盖');
+        const isDecay = row => !isDirect(row) && (row.reasons || []).indexOf('自然衰减') >= 0 && (row.reasons || []).indexOf('网络扩散') < 0;
+        const setN = (k,v) => { const n = d.querySelector('[data-k="'+k+'"]'); if(n) n.textContent = v; };
+        setN('direct', rows.filter(isDirect).length);
+        setN('spread', rows.filter(r => !isDirect(r) && !isDecay(r)).length);
+        setN('decay', rows.filter(isDecay).length);
+        /* 静态卡停约 2.2 秒：把 revealAfter 的闹钟拨到数据落地后 2.2s */
+        try{ _cineStart = Date.now() + 2200 - (typeof CINE_MS !== 'undefined' ? CINE_MS : 1250) - 80; }catch(_){ }
+        setTimeout(() => { d.classList.remove('on'); setTimeout(() => { if(d.parentNode) d.remove(); }, 240); }, 1900);
+      },
+      abort(){
+        try{ if(typeof _cineStart !== 'undefined') _cineStart = Date.now() - (typeof CINE_MS !== 'undefined' ? CINE_MS : 1250) - 80; }catch(_){ }
+        d.classList.remove('on');
+        d.style.opacity = '0';
+        setTimeout(() => { if(d.parentNode) d.remove(); }, 160);
+      }
+    };
+  }
   const d = document.createElement('div');
   d.className = 'fx-netcine';
   d.innerHTML = '<div class="fx-netcine-cap"><span class="fx-netcine-kicker">网络推进</span>' +
-    '<span class="fx-netcine-action">' + (li.actionLabel || (a && a.label) || '') + '</span></div>' +
+    '<span class="fx-netcine-action">' + ((a && a.label) || '') + '</span></div>' +
+    '<div class="fx-netcine-banner">' +
+      '<div class="fx-netcine-launch">' +
+        '<span class="fx-launch-row"><span class="fx-launch-pulse"><i></i><i></i><b>▶</b></span>' +
+        '<span class="fx-launch-kicker">' + (typeof TXT==='function'?TXT('正在执行'):'正在执行') + '</span></span>' +
+        '<span class="fx-launch-name">' + ((a && a.label) || '') + '</span>' +
+      '</div>' +
+      '<div class="fx-netcine-notes"></div><div class="fx-netcine-line"></div>' +
+    '</div>' +
     '<canvas></canvas>' +
-    '<div class="fx-netcine-notes"></div>' +
-    '<div class="fx-netcine-line"></div>' +
     '<div class="fx-netcine-legend">' +
-      '<span class="lg-up"><i></i>加分</span>' +
-      '<span class="lg-down"><i></i>减分</span>' +
-      '<span class="lg-tier"><b></b>线条越粗＝跨档（升档实心／降档虚线）</span>' +
+      '<span class="lg-up"><i></i>' + (typeof TXT==='function'?TXT('动作触及与网络传递（已打探人物显示分值）'):'动作触及与网络传递（已打探人物显示分值）') + '</span>' +
     '</div>';
   document.body.appendChild(d);
   /* v124：快进按钮——课堂节奏自主掌握；点了就立刻收尾并放结果进来 */
@@ -471,33 +562,34 @@ function playNetCinematic(a){
   const ctx = cv.getContext('2d');
   requestAnimationFrame(() => d.classList.add('on'));
   const r0 = cv.getBoundingClientRect();
-  const W = r0.width, H = r0.height;
-  const bw = Math.min(W / VB.w, H / VB.h);
-  const ox = (W - VB.w * bw) / 2, oy = (H - VB.h * bw) / 2;
+  let W = r0.width > 10 ? r0.width : Math.min(1100, (window.innerWidth || 375) * 0.94);
+  let H = r0.height > 10 ? r0.height : Math.min(640, (window.innerHeight || 667) * 0.72);
+  let bw = 1, ox = 0, oy = 0;
+  const syncBox = (nw, nh) => {
+    if(nw > 10 && nh > 10){ W = nw; H = nh; }
+    bw = Math.min(W / VB.w, H / VB.h);
+    ox = (W - VB.w * bw) / 2; oy = (H - VB.h * bw) / 2;
+  };
+  syncBox(W, H);
   const pos = id => { const p = P[id]; return [ox + (p.x - VB.x) * bw, oy + (p.y - VB.y) * bw]; };
   /* v59(user)：颜色只讲一件事——绿＝加分，红＝减分，灰＝没动。
      「有没有升/降档」不再占用颜色，改成线条粗细：升档最粗（4 档厚）、降档最粗的另一种表达，
      普通得分细。颜色是"好坏方向"，粗细是"这一步有多重"，两个维度互不抢戏。
      原来五种颜色（金/绿/橙/红/灰）在深色背景上糊成一片，学生分不清哪个才是重点。 */
-  const GAIN = [110, 226, 165];      // 绿：加分
-  const LOSS = [232, 96, 96];        // 红：减分
-  const FLAT = [130, 156, 170];      // 灰：没动
-  const rowCol = row => row.delta > 0 ? GAIN : row.delta < 0 ? LOSS : FLAT;
-  /* 粗细三档：跨档 3.0 ／ 普通 ≈1.7 ／ 微量 1.2。档位变化一律加粗。 */
-  const tierMoved = row => row.to > row.from || row.to < row.from;
-  const rowW = row => {
-    const mag = Math.abs(row.delta || 0);
-    const base = mag >= 12 ? 2.0 : mag >= 6 ? 1.7 : 1.2;
-    return tierMoved(row) ? 3.0 : base;
-  };
-  /* 跨档节点再套一圈更粗的环（形状上也认得出，不只靠颜色） */
-  const rowRing = row => tierMoved(row) ? (row.to > row.from ? 3.4 : 3.0) : 1.6;
+  /* v221：统一单色能量线，不通过红绿暴露未打探阻力者，也不标识跨档粗细 */
+  const UNIFORM_COL = [78, 212, 190];
+  const FLAT = [130, 156, 170];
+  const rowCol = () => UNIFORM_COL;
+  const tierMoved = () => false;
+  const rowW = () => 1.8;
+  const rowRing = () => 2.0;
   const stCol = st => st === 4 ? CLR.green : st === 3 ? CLR.bright : st === 2 ? CLR.teal : [96, 116, 128];
   const pulses = [], waves = [], floats = [], cooling = [];
   const notes = d.querySelector('.fx-netcine-notes');
   const line = d.querySelector('.fx-netcine-line');
-  const LINES = { direct:'你亲自出马，正面推动', spread:'网络替你发力，层层带动', decay:'无人推动，自然回落' };
+  const LINES = { direct:'你亲自出马，正面推动', spread:'网络替你发力，层层带动', decay:'没被推动到，自然冷却' };
   const note = kind => {
+    const lb0 = d.querySelector('.fx-netcine-launch'); if(lb0) lb0.classList.add('off');
     if(notes){
       /* v128：中央舞台只留当前相位，旧标签清掉 */
       notes.innerHTML = '';
@@ -505,7 +597,7 @@ function playNetCinematic(a){
       el.className = 'fx-n-' + kind;
       /* v59：相位标签只说「这是哪一段」，不再暗示颜色含义——
          颜色已经收敛成绿/红两义，标签再掺一脚只会互相打脸。 */
-      el.textContent = { direct:'直接推动', spread:'间接推动', decay:'自然冷却' }[kind];
+      el.textContent = { direct:'🎯 直接作用', spread:'🕸 网络杠杆', decay:'❄ 自然回冷' }[kind];
       notes.appendChild(el);
     }
     if(line){
@@ -517,87 +609,26 @@ function playNetCinematic(a){
       line.classList.add('on');
     }
   };
-  /* 三分类：直接命中 / 网络带动 / 自然冷却（无能量流动） */
-  const isDirect = row => (row.reasons || []).some(t => t === '直接推动' || t === '动作直接作用' || t === '广覆盖');
-  const isDecay = row => !isDirect(row) && (row.reasons || []).indexOf('自然衰减') >= 0 && (row.reasons || []).indexOf('网络扩散') < 0;
-  rows.sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
-  const direct = rows.filter(isDirect).slice(0, 8);
-  const decay = rows.filter(isDecay).slice(0, 5);
-  const spread = rows.filter(r => !isDirect(r) && !isDecay(r)).slice(0, 8);
-  /* 间接推动的源头：从受影响最深、与其有关系的直接推动节点沿网络流过去 */
-  const srcOf = row => {
-    let best = null, bestScore = -1;
-    direct.forEach(dr => {
-      const p = P[row.id];
-      if(!p || !P[dr.id]) return;
-      if((p.ties || []).indexOf(dr.id) < 0 && (P[dr.id].ties || []).indexOf(row.id) < 0) return;
-      const score = Math.abs(dr.delta) + (P[dr.id].status || 0) * 2;
-      if(score > bestScore){ bestScore = score; best = dr.id; }
-    });
-    return best || 'pm';
-  };
   const STEEL = [130, 160, 175];
-  /* 三个明确错开的相位：直接 → 间接 → 冷却，各配旁白（v124：相位间隙拉长，节奏更从容） */
-  const D0 = 550, D_STEP = 175;
-  const iBase = D0 + direct.length * D_STEP + 1350;
-  const dBase = iBase + spread.length * 200 + 1250;
-  /* v127：片长按「最后一个视觉元素自然消散」来定——直接/间接的浮字有 1.5s 生命周期，
-     冷却环约 1s。短回合不必等满 NETCINE_MS，长回合自动延长，把 _cineStart 同步拨准，
-     揭结果永远跟在动画真正结束之后 ~330ms（淡出 320ms + 80ms 节拍）。 */
-  const directLast = direct.length ? D0 + (direct.length - 1) * D_STEP + 1050 + 1500 : 0;
-  const spreadLast = spread.length ? iBase + (spread.length - 1) * 200 + 1000 + 1500 : 0;
-  const decayLast  = decay.length  ? dBase + (decay.length - 1) * 170 + 200 + 950 : 0;
-  const life = Math.max(directLast, spreadLast, decayLast, 2200) + 250;
-  try{ _cineStart += (life - NETCINE_MS); }catch(_){ }
-  setTimeout(() => { d.classList.remove('on'); setTimeout(() => d.remove(), 240); }, life - 320);
-  /* 第一波：直接推动——从「你」直线出击 */
-  setTimeout(() => { if(d.parentNode) note('direct'); }, D0);
-  direct.forEach((row, i) => {
-    const delay = D0 + i * D_STEP;
-    setTimeout(() => { if(d.parentNode) pulses.push({ a:'pm', b:row.id, t:0, col:rowCol(row), w:rowW(row), power:Math.min(1.9, .95 + Math.abs(row.delta) / 7), kind:'direct' }); }, delay);
-    setTimeout(() => {
-      if(!d.parentNode) return;
-      const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:rowCol(row), w:rowW(row), ring:rowRing(row), tier:tierMoved(row) ? (row.to > row.from ? 'up' : 'down') : '', kind:'direct' });
-      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.9, col:rowCol(row), lw:rowRing(row), kind:'direct' });
-    }, delay + 1050);
-  });
-  /* 第二波：间接推动——沿网络边从邻居流过来 */
-  if(spread.length) setTimeout(() => { if(d.parentNode) note('spread'); }, iBase);
-  spread.forEach((row, i) => {
-    const delay = iBase + i * 200;
-    const src = srcOf(row);
-    /* v59：间接推动统一降一档粗细——能量是"借来的"，比亲自出手轻 */
-    const col = rowCol(row);
-    const w = Math.max(1.1, rowW(row) * .68);
-    setTimeout(() => { if(d.parentNode && P[src]) pulses.push({ a:src, b:row.id, t:0, col:col, w:w, power:Math.min(1.05, .4 + Math.abs(row.delta) / 12), kind:'spread' }); }, delay);
-    setTimeout(() => {
-      if(!d.parentNode) return;
-      const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:col, w:w, ring:Math.max(1.2, rowRing(row)*.75), tier:tierMoved(row) ? (row.to > row.from ? 'up' : 'down') : '', kind:'spread' });
-      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.75, col:col, lw:Math.max(1.2, rowRing(row)*.75), kind:'spread' });
-    }, delay + 1000);
-  });
-  /* 第三波：自然冷却——不发射脉冲、不点亮连线，只在节点上做向内收缩的降温环 */
-  if(decay.length) setTimeout(() => { if(d.parentNode) note('decay'); }, dBase);
-  decay.forEach((row, i) => {
-    const delay = dBase + i * 170;
-    setTimeout(() => {
-      if(!d.parentNode) return;
-      const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:FLAT, w:1.2, ring:1.4, tier:'', kind:'decay' });
-      cooling.push({ x:s2[0], y:s2[1], t:0 });
-    }, delay + 200);
-  });
-  setTimeout(() => { if(d.parentNode && P.pm){ const s2 = pos('pm'); waves.push({ x:s2[0], y:s2[1], r:6, alpha:.9, col:CLR.mint }); } }, 90);
   const seed = id => { let h = 0; for(let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return h / 997 * 6.28; };
+  const AVIMG = {};
+  const avImg = id => {
+    if(id in AVIMG) return AVIMG[id];
+    const src = (typeof AVATARS !== 'undefined') ? AVATARS[id] : null;
+    if(!src){ AVIMG[id] = null; return null; }
+    const im = new Image(); im.src = src; AVIMG[id] = im; return im;
+  };
+  setTimeout(() => { if(d.parentNode && P.pm){ const s2 = pos('pm'); waves.push({ x:s2[0], y:s2[1], r:6, alpha:.9, col:CLR.mint }); } }, 150);
   let last = 0;
   (function frame(now){
     if(!d.parentNode) return;
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
     const t = now / 1000;
-    const fw = cv.getBoundingClientRect().width, fh = cv.getBoundingClientRect().height;
-    if(cv.width !== Math.round(fw * DPR)){ cv.width = Math.round(fw * DPR); cv.height = Math.round(fh * DPR); }
+    const rect = cv.getBoundingClientRect();
+    const fw = rect.width, fh = rect.height;
+    if(fw < 2 || fh < 2){ requestAnimationFrame(frame); return; }
+    syncBox(fw, fh);
+    if(cv.width !== Math.round(fw * DPR) || cv.height !== Math.round(fh * DPR)){ cv.width = Math.round(fw * DPR); cv.height = Math.round(fh * DPR); }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, fw, fh);
     /* 边 */
@@ -671,9 +702,57 @@ function playNetCinematic(a){
       }
     }
     /* 节点 */
-    Object.keys(P).forEach(id => {
-      const p = P[id]; if(!p || p.removed || typeof p.x !== 'number') return;
-      const s2 = pos(id);
+    /* v206→v207：标签防重叠先做同列垂直避让（间距 <36px 时上面的挪到头像上方），
+       再做同行水平包围盒检测——v206 漏掉了后一种：Sales Supervisor 与 Key Account Sales、
+       Operations Supervisor 与 HR Director 是同「行」不同列，名字长，横向照样撞。
+       撞车时把靠左的标签挪到头像上方（上方是行间空隙，通常有富余）。 */
+    const visIds = Object.keys(P).filter(id => {
+      const p = P[id]; return p && !p.removed && typeof p.x === 'number';
+    });
+    ctx.font = '700 17px "Noto Sans SC",sans-serif';
+    const meta = {};
+    visIds.forEach(id => { const s2 = pos(id); meta[id] = { s2, tw: ctx.measureText(TXT(P[id].name)).width, side: 'below' }; });
+    /* 同列垂直避让 */
+    const cols = [];
+    visIds.forEach(id => {
+      const m = meta[id];
+      let col = cols.find(c => Math.abs(c.x - m.s2[0]) < 26);
+      if(!col){ col = { x: m.s2[0], items: [] }; cols.push(col); }
+      col.items.push({ id, y: m.s2[1] });
+    });
+    cols.forEach(col => {
+      col.items.sort((a, b) => a.y - b.y);
+      col.items.forEach((it, i) => {
+        const next = col.items[i + 1];
+        if(next && next.y - it.y < 52) meta[it.id].side = 'above';
+        const prev = col.items[i - 1];
+        if(prev && it.y - prev.y < 52 && meta[prev.id].side === 'above') meta[it.id].side = 'below';
+      });
+    });
+    /* 同行水平包围盒检测：所有「下方」标签两两比，横向重叠就把靠左的挪到上方 */
+    const boxOf = id => {
+      const m = meta[id];
+      const R = id === 'pm' ? 24 : 17;
+      const ly = m.side === 'above' ? m.s2[1] - R - 16 : m.s2[1] + R + 4;
+      return { x: m.s2[0], y: ly, hw: m.tw / 2 + 3 };
+    };
+    for(let guard = 0; guard < 4; guard++){
+      let flipped = false;
+      const below = visIds.filter(id => meta[id].side === 'below');
+      for(let i = 0; i < below.length && !flipped; i++){
+        for(let j = i + 1; j < below.length && !flipped; j++){
+          const A = boxOf(below[i]), B = boxOf(below[j]);
+          if(Math.abs(A.y - B.y) < 16 && Math.abs(A.x - B.x) < A.hw + B.hw + 4){
+            meta[A.x <= B.x ? below[i] : below[j]].side = 'above';
+            flipped = true;
+          }
+        }
+      }
+      if(!flipped) break;
+    }
+    visIds.forEach(id => {
+      const p = P[id];
+      const s2 = meta[id].s2;
       const c = id === 'pm' ? CLR.mint : stCol(p.status);
       const breath = .5 + .5 * Math.sin(t * 1.6 + seed(id));
       ctx.globalCompositeOperation = 'lighter';
@@ -682,15 +761,34 @@ function playNetCinematic(a){
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(s2[0], s2[1], 22, 0, TAU); ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
-      const R = id === 'pm' ? 13 : 10;
+      const R = id === 'pm' ? 24 : 17;
       ctx.fillStyle = 'rgba(8,20,28,.94)';
       ctx.beginPath(); ctx.arc(s2[0], s2[1], R, 0, TAU); ctx.fill();
-      ctx.strokeStyle = rgba(c, .92); ctx.lineWidth = id === 'pm' ? 2.2 : 1.6;
+      const av = avImg(id);
+      if(av && av.complete && av.naturalWidth > 0){
+        ctx.save();
+        ctx.beginPath(); ctx.arc(s2[0], s2[1], R - 2.5, 0, TAU); ctx.clip();
+        const sc = Math.max((R * 2 - 5) / av.naturalWidth, (R * 2 - 5) / av.naturalHeight);
+        const dw = av.naturalWidth * sc, dh = av.naturalHeight * sc;
+        ctx.drawImage(av, s2[0] - dw / 2, s2[1] - dh / 2, dw, dh);
+        ctx.restore();
+      }
+      ctx.strokeStyle = rgba(c, .92); ctx.lineWidth = id === 'pm' ? 3 : 2.2;
       ctx.beginPath(); ctx.arc(s2[0], s2[1], R, 0, TAU); ctx.stroke();
-      ctx.fillStyle = 'rgba(214,232,224,.88)';
-      ctx.font = '10.5px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText(TXT(p.name), s2[0], s2[1] + R + 4);
+      const label = TXT(p.name);
+      const tw = meta[id].tw;
+      const above = meta[id].side === 'above';
+      const ly = above ? s2[1] - R - 16 : s2[1] + R + 4;
+      ctx.fillStyle = 'rgba(4,12,18,.72)';
+      const pad = 3;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(s2[0] - tw/2 - pad, ly - 2, tw + pad*2, 19, 5);
+      else ctx.rect(s2[0] - tw/2 - pad, ly - 2, tw + pad*2, 19);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(222,240,232,.95)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(label, s2[0], ly);
     });
     /* 自然冷却：向内收缩的降温环（无能量流动，不碰连线） */
     for(let i = cooling.length - 1; i >= 0; i--){
@@ -738,20 +836,192 @@ function playNetCinematic(a){
     }
     requestAnimationFrame(frame);
   })(performance.now());
+  return {
+    /* 本回合 lastImpact 落地后才调度三波推进。
+       点击「执行」那一刻 state.lastImpact 还是上一回合的；服务端权威模式下
+       新数据要等 runTurn 的 fetch 回来——提前播会整场错数据，第一回合更惨：
+       lastImpact 根本不存在，学生对着空底图干等 NETCINE_MS。 */
+    run(li){
+      if(!d.parentNode) return;
+      const lb = d.querySelector('.fx-netcine-launch');
+      if(lb) setTimeout(() => { lb.classList.add('off'); setTimeout(() => { if(lb.parentNode) lb.remove(); }, 260); }, 320);
+      const cap = d.querySelector('.fx-netcine-action');
+      if(cap && li && li.actionLabel) cap.textContent = li.actionLabel;
+      const rows = ((li && li.people) || []).filter(r => P[r.id] && !P[r.id].removed);
+  /* 三分类：直接命中 / 网络带动 / 自然冷却（无能量流动） */
+  const isDirect = row => (row.reasons || []).some(t => t === '直接推动' || t === '动作直接作用' || t === '广覆盖');
+  const isDecay = row => !isDirect(row) && (row.reasons || []).indexOf('自然衰减') >= 0 && (row.reasons || []).indexOf('网络扩散') < 0;
+  rows.sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+  const direct = rows.filter(isDirect).slice(0, 8);
+  const decay = rows.filter(isDecay).slice(0, 5);
+  const spread = rows.filter(r => !isDirect(r) && !isDecay(r)).slice(0, 8);
+  /* 间接推动的源头：从受影响最深、与其有关系的直接推动节点沿网络流过去 */
+  const srcOf = row => {
+    let best = null, bestScore = -1;
+    direct.forEach(dr => {
+      const p = P[row.id];
+      if(!p || !P[dr.id]) return;
+      if((p.ties || []).indexOf(dr.id) < 0 && (P[dr.id].ties || []).indexOf(row.id) < 0) return;
+      const score = Math.abs(dr.delta) + (P[dr.id].status || 0) * 2;
+      if(score > bestScore){ bestScore = score; best = dr.id; }
+    });
+    return best || 'pm';
+  };
+  /* 三个明确错开的相位：直接 → 间接 → 冷却，各配旁白（v124：相位间隙拉长，节奏更从容） */
+  const D0 = 550, D_STEP = 175;
+  const iBase = D0 + direct.length * D_STEP + 1350;
+  const dBase = iBase + spread.length * 200 + 1250;
+  /* v127：片长按「最后一个视觉元素自然消散」来定——直接/间接的浮字有 1.5s 生命周期，
+     冷却环约 1s。短回合不必等满 NETCINE_MS，长回合自动延长，把 _cineStart 同步拨准，
+     揭结果永远跟在动画真正结束之后 ~330ms（淡出 320ms + 80ms 节拍）。 */
+  const directLast = direct.length ? D0 + (direct.length - 1) * D_STEP + 1050 + 1500 : 0;
+  const spreadLast = spread.length ? iBase + (spread.length - 1) * 200 + 1000 + 1500 : 0;
+  const decayLast  = decay.length  ? dBase + (decay.length - 1) * 170 + 200 + 950 : 0;
+  const life = Math.max(directLast, spreadLast, decayLast, 2200) + 250;
+  try{ _cineStart = Date.now() + life - (typeof CINE_MS !== 'undefined' ? CINE_MS : 1250) - 80; }catch(_){ }
+  /* 淡出收尾对齐结算弹窗：从当前实际开播时刻算完整 life */
+  const fadeDelay = Math.max(0, life - 320);
+  setTimeout(() => { d.classList.remove('on'); setTimeout(() => d.remove(), 240); }, fadeDelay);
+  /* 第一波：直接推动——从「你」直线出击 */
+  setTimeout(() => { if(d.parentNode) note('direct'); }, D0);
+  direct.forEach((row, i) => {
+    const delay = D0 + i * D_STEP;
+    setTimeout(() => { if(d.parentNode) pulses.push({ a:'pm', b:row.id, t:0, col:UNIFORM_COL, w:1.8, power:1.15, kind:'direct' }); }, delay);
+    setTimeout(() => {
+      if(!d.parentNode) return;
+      const s2 = pos(row.id);
+      if(row.revealed === true) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:UNIFORM_COL, w:1.8, ring:1.8, tier:'', kind:'direct' });
+      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.85, col:UNIFORM_COL, lw:2.2, kind:'direct' });
+    }, delay + 1050);
+  });
+  /* 第二波：间接推动——沿网络边从邻居流过来 */
+  if(spread.length) setTimeout(() => { if(d.parentNode) note('spread'); }, iBase);
+  spread.forEach((row, i) => {
+    const delay = iBase + i * 200;
+    const src = srcOf(row);
+    setTimeout(() => { if(d.parentNode && P[src]) pulses.push({ a:src, b:row.id, t:0, col:UNIFORM_COL, w:1.3, power:0.78, kind:'spread' }); }, delay);
+    setTimeout(() => {
+      if(!d.parentNode) return;
+      const s2 = pos(row.id);
+      if(row.revealed === true) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:UNIFORM_COL, w:1.3, ring:1.4, tier:'', kind:'spread' });
+      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.7, col:UNIFORM_COL, lw:1.5, kind:'spread' });
+    }, delay + 1000);
+  });
+  /* 第三波：自然冷却——不发射脉冲、不点亮连线，只在节点上做向内收缩的降温环 */
+  if(decay.length) setTimeout(() => { if(d.parentNode) note('decay'); }, dBase);
+  decay.forEach((row, i) => {
+    const delay = dBase + i * 170;
+    setTimeout(() => {
+      if(!d.parentNode) return;
+      const s2 = pos(row.id);
+      if(row.revealed === true) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:FLAT, w:1.2, ring:1.4, tier:'', kind:'decay' });
+      cooling.push({ x:s2[0], y:s2[1], t:0 });
+    }, delay + 200);
+  });
+  setTimeout(() => { if(d.parentNode && P.pm){ const s2 = pos('pm'); waves.push({ x:s2[0], y:s2[1], r:6, alpha:.9, col:CLR.mint }); } }, 90);
+    },
+    /* 兜底：回合始终没落地的失败路径——淡出收场，立即解锁 _cineStart */
+    abort(){
+      try{ if(typeof _cineStart !== 'undefined') _cineStart = Date.now() - (typeof CINE_MS !== 'undefined' ? CINE_MS : 1250) - 80; }catch(_){ }
+      d.classList.remove('on');
+      d.style.opacity = '0';
+      setTimeout(() => { if(d.parentNode) d.remove(); }, 160);
+    }
+  };
 }
 /* 用网络推进过场替换全屏过场：不再创建 #cine overlay。
    节奏：把 _cineStart 写到未来（NETCINE_MS - CINE_MS），revealAfter 的等待就被拉长到
    整场播完（~2.7s），结算弹窗/祝贺动画随后照常。 */
+/* 服务端权威模式的兜底：后端不下发 lastImpact（那是前端展示层对象），
+   动画数据由前端用点击时快照与新状态做差合成——行结构与 buildPeopleImpact 对齐。 */
+function synthImpactRows(a, targetIds, snap){
+  const rows = [];
+  try{
+    const tg = targetIds || [];
+    Object.keys(state.people).forEach(id => {
+      if(id === 'pm') return;
+      const p = state.people[id];
+      if(!p || p.removed) return;
+      const b = snap[id];
+      if(!b) return;
+      const delta = Math.round((p.score || 0) - b.score);
+      if(!delta && p.status === b.status) return;
+      let reasons;
+      if(a && a.need === 0) reasons = ['广覆盖'];
+      else if(tg.indexOf(id) >= 0) reasons = ['直接推动'];
+      else reasons = [delta < 0 ? '自然衰减' : '网络扩散'];
+      rows.push({ id, name: p.name, from: b.status, to: p.status,
+        scoreFrom: Math.round(b.score), scoreTo: Math.round(p.score || 0),
+        delta, reasons, onlyDecay: reasons.length === 1 && reasons[0] === '自然衰减', revealed: !!(state.revealed && state.revealed[id]) });
+    });
+  }catch(_){ }
+  return rows;
+}
+function snapshotPeopleScores(){
+  const snap = {};
+  try{
+    Object.keys(state.people).forEach(id => {
+      const p = state.people[id];
+      if(p) snap[id] = { score: p.score || 0, status: p.status || 0 };
+    });
+  }catch(_){ }
+  return snap;
+}
+
 function setupNetCinematic(){
   if(typeof playActionCinematic !== 'function' || playActionCinematic.__fxNetCine) return;
   const _pac = playActionCinematic;
   playActionCinematic = function(a, targetIds){
     if(typeof cineDisabled === 'function' && cineDisabled()){ _pac(a, targetIds); return; }
+    const pending = !!(typeof window !== 'undefined' && window.__turnPendingAt && (Date.now() - window.__turnPendingAt < 15000));
     try{
-      _cineStart = Date.now() + (REDUCE ? 0 : (NETCINE_MS - CINE_MS));
+      /* 等待数据期间先把 _cineStart 锁到未来 16s，防止网络慢时 revealAfter 抢先弹出结算框 */
+      _cineStart = Date.now() + (pending ? 16000 : (REDUCE ? (2200 - CINE_MS) : (NETCINE_MS - CINE_MS)));
       _cineBusy = true;
     }catch(_){ }
-    if(!REDUCE) setTimeout(() => { try{ playNetCinematic(a); }catch(_){ } }, 60);
+    /* v213.9：系统「减弱动态效果」（iOS 很常见）不再整场黑屏跳过——
+       改出零位移的静态摘要卡，教学信息不丢 */
+
+    /* 遮罩+底图立即上屏（点完执行马上有反馈）；
+       三波推进等本回合数据落地再调度（runTurn 会先把 __turnPendingAt 打上时间戳）。 */
+    let handle = null;
+    try{ handle = playNetCinematic(a); }catch(_){ }
+    if(!handle) return;
+    const snap = snapshotPeopleScores();   // 回合前快照，供服务端模式合成动画数据
+    if(!pending){
+      const replayLi = (typeof state !== 'undefined' && state) ? (state.lastImpact || state._lastCineImpact || null) : null;
+      try{ handle.run(replayLi); }catch(_){ }
+      return;
+    }
+    /* 落地信号：lastImpact 对象身份变化（本地模式 executeTurnCore 会新赋值）。
+       注意远端模式服务端不下发 lastImpact——身份永远不变，所以还要容忍
+       「身份没变但 state 已被 reviveState 整体替换」：额外盯 state 本身。 */
+    let liRef = null, stateRef = null, endedRef = false;
+    try{ liRef = state.lastImpact; stateRef = state; endedRef = !!state.ended; }catch(_){ }
+    let tries = 0;
+    (function waitData(){
+      if(typeof window !== 'undefined' && window.__turnFailedAt){
+        window.__turnFailedAt = 0;
+        try{ handle.abort(); }catch(_){ }
+        return;
+      }
+      let li = null, st = null, ed = false;
+      try{ li = state.lastImpact; st = state; ed = !!state.ended; }catch(_){ }
+      if(li !== liRef || st !== stateRef || ed !== endedRef){
+        try{ window.__turnPendingAt = 0; }catch(_){ }
+        /* 远端模式没有真 lastImpact → 用快照差分合成；本地模式用真数据 */
+        let useLi = li;
+        try{
+          if(!(useLi && useLi.people && useLi.people.length))
+            useLi = { actionLabel: a && a.label, people: synthImpactRows(a, targetIds, snap) };
+        }catch(_){ }
+        try{ if(typeof state !== 'undefined' && state && useLi) state._lastCineImpact = useLi; }catch(_){ }
+        try{ handle.run(useLi); }catch(e){ try{ console.error('RUNERR', e && e.message, e && e.stack); }catch(_){ } }
+        return;
+      }
+      if(++tries > 120){ try{ handle.abort(); }catch(_){ } return; }
+      setTimeout(waitData, 100);
+    })();
   };
   playActionCinematic.__fxNetCine = true;
 }
@@ -771,14 +1041,6 @@ function netFrame(now){
     if(REDUCE) return;
     const P = (typeof state !== 'undefined') ? state.people : null;
     if(!P) return;
-
-    /* 惯性衰减 */
-    if(entry.inertia && !entry.panning){
-      entry.tx += entry.vx; entry.ty += entry.vy;
-      entry.vx *= .92; entry.vy *= .92;
-      if(Math.abs(entry.vx) + Math.abs(entry.vy) < .02) entry.inertia = false;
-      applyView(entry);
-    }
 
     netObserve(entry);
 
@@ -998,15 +1260,6 @@ function setupKpi(){
   /* 初始基线 + 迷你走势画布 */
   KPI_WATCH.forEach(w => {
     const v = kpiNum(w.id); if(v !== null) kpiLast[w.id] = v;
-    const x = elx(w.id);
-    if(x){
-      const card = x.closest('.kpi');
-      if(card && !card.querySelector('canvas.fx-spark')){
-        const cv = document.createElement('canvas');
-        cv.className = 'fx-spark';
-        card.appendChild(cv);
-      }
-    }
   });
   /* 拦截 setText（KPI 更新的唯一通道）：数字滚动后恢复游戏原值（保留 % 等后缀）。
      不用 MutationObserver——会和翻译引擎互相触发形成回环 */
@@ -1037,7 +1290,7 @@ function setupKpi(){
     wrapped.__fxWrapped = true;
     setText = wrapped;
   }
-  addTask(drawSparks);
+  /* 去除 KPI 底部折线：保持数字清晰锐利 */
 }
 function pushKpiHist(id, v){
   const a = kpiHist[id] || (kpiHist[id] = []);
@@ -1094,7 +1347,7 @@ function setupRipple(){
 function setupTilt(){
   if(REDUCE || COARSE || LOW) return;
   document.addEventListener('pointermove', e => {
-    const card = e.target.closest && e.target.closest('.panel, .trend-card, .round-card');
+    const card = e.target.closest && e.target.closest('.panel:not(.action-rail):not(#decisionStage), .trend-card, .round-card');
     if(card !== tiltCur){
       if(tiltCur){ tiltCur.style.transform = ''; tiltCur.classList.remove('fx-tilt'); }
       tiltCur = card;
@@ -1141,6 +1394,93 @@ function setupAurora(){
 
 /* ═══ 结局页：环形仪表 + 雷达图 ══════════════════════════════ */
 /* v108：drawGauge / drawRadar 已随结局页图表一并移除 */
+function drawGauge(cv, total, grade){
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  const cx = w/2, cy = h/2, R = Math.min(w,h)/2 - 10 * DPR;
+  const t0 = performance.now(), dur = REDUCE ? 1 : 1300;
+  function frame(now){
+    const t = Math.min(1, (now - t0)/dur), e = easeOut(t);
+    ctx.clearRect(0,0,w,h);
+    /* 轨道 */
+    ctx.lineWidth = 9 * DPR; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI*.75, Math.PI*.25); ctx.stroke();
+    /* 分值弧（绿→金） */
+    const frac = Math.max(0, Math.min(1, total/100)) * e;
+    const grad = ctx.createLinearGradient(cx-R, cy, cx+R, cy);
+    grad.addColorStop(0, '#2f9e5f'); grad.addColorStop(1, '#ffd966');
+    ctx.strokeStyle = grad;
+    ctx.shadowColor = 'rgba(111,216,160,.55)'; ctx.shadowBlur = 14 * DPR;
+    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI*.75, -Math.PI*.75 + Math.PI*1.5*frac); ctx.stroke();
+    ctx.shadowBlur = 0;
+    /* 中央数字 + 评级 */
+    ctx.fillStyle = '#eaf6ef';
+    ctx.font = `700 ${Math.round(30*DPR)}px 'Noto Sans SC',sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(Math.round(total * e)), cx, cy - 6*DPR);
+    ctx.fillStyle = grade && 'S' === grade.k ? '#ffd966' : 'rgba(159,232,192,.9)';
+    ctx.font = `600 ${Math.round(13*DPR)}px 'Noto Sans SC',sans-serif`;
+    ctx.fillText(grade ? grade.k : '', cx, cy + 20*DPR);
+    if(t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function drawRadar(cv, dims){
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  const cx = w/2, cy = h/2 + 10*DPR, R = Math.min(w,h)/2 - 26*DPR;
+  const n = dims.length;
+  /* v130：维度名直接标在对应顶点外沿（canvas 不走 DOM 翻译，自带双语） */
+  const EN = (typeof I18N !== 'undefined' && I18N && I18N.lang === 'en');
+  const LABELS = EN
+    ? ['Outcome','Efficiency','Pace','Organization','Milestones']
+    : ['成果','效率','节奏','组织','里程碑'];
+  const t0 = performance.now(), dur = REDUCE ? 1 : 1100;
+  const shape = pts => { ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); };
+  function frame(now){
+    const t = Math.min(1, (now - t0)/dur), e = easeOut(t);
+    ctx.clearRect(0,0,w,h);
+    /* 网格 */
+    for(let ring = 1; ring <= 3; ring++){
+      const rr = R * ring / 3;
+      shape(dims.map((d,i) => {
+        const a = -Math.PI/2 + i * TAU / n;
+        return [cx + Math.cos(a)*rr, cy + Math.sin(a)*rr];
+      }));
+      ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = DPR; ctx.stroke();
+    }
+    /* 轴 + 顶点标签（维度名 + 分值/满分） */
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    dims.forEach((d,i) => {
+      const a = -Math.PI/2 + i * TAU / n;
+      ctx.strokeStyle = 'rgba(255,255,255,.09)';
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*R, cy+Math.sin(a)*R); ctx.stroke();
+      /* 维度点 */
+      const px = cx + Math.cos(a)*R*d.frac*e, py = cy + Math.sin(a)*R*d.frac*e;
+      ctx.fillStyle = rgba(CLR.bright, .95);
+      ctx.beginPath(); ctx.arc(px, py, 3*DPR, 0, TAU); ctx.fill();
+      /* 标签贴在外沿 */
+      const lx = cx + Math.cos(a)*(R + 17*DPR), ly = cy + Math.sin(a)*(R + 17*DPR);
+      ctx.font = `600 ${Math.round(10.5*DPR)}px 'Noto Sans SC',sans-serif`;
+      ctx.fillStyle = 'rgba(196,226,238,.92)';
+      ctx.fillText(LABELS[i], lx, ly - 5.5*DPR);
+      ctx.font = `${Math.round(9*DPR)}px 'Noto Sans SC',sans-serif`;
+      ctx.fillStyle = 'rgba(143,178,194,.78)';
+      ctx.fillText(Math.round((d.val||0) * e) + '/' + (d.max || ''), lx, ly + 7.5*DPR);
+    });
+    /* 数据面 */
+    const pts = dims.map((d,i) => {
+      const a = -Math.PI/2 + i * TAU / n;
+      return [cx + Math.cos(a)*R*d.frac*e, cy + Math.sin(a)*R*d.frac*e];
+    });
+    shape(pts);
+    ctx.fillStyle = 'rgba(47,158,95,.22)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(111,216,160,.85)'; ctx.lineWidth = 1.6*DPR; ctx.stroke();
+    if(t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
 function setupEndingFx(){
   if(typeof renderEndingScreen !== 'function') return;
   const _re = renderEndingScreen;
@@ -1150,9 +1490,20 @@ function setupEndingFx(){
       const body = elx('endingBody');
       if(!body || !body.innerHTML) return;
       try{ buildReplay(body); }catch(_){ }
-      /* v108：结局页末尾的蛛网图和总积分仪表盘已按需求移除，
-         只保留战局回放与结算彩带。 */
-      requestAnimationFrame(() => { try{ spawnConfetti(); }catch(_){ } });
+      if(body.querySelector('.fx-end-charts')) return;
+      const sc = scoreBreakdown();
+      const box = document.createElement('div');
+      box.className = 'log-item fx-end-charts';
+      /* v169：计分切成乘数制（转化/资源/组织系数）后，五维雷达没了对应维度——
+         删掉雷达，只留总积分表盘。 */
+      box.innerHTML = '<div style="text-align:center"><canvas class="fx-gauge" width="' + Math.round(210*DPR) + '" height="' + Math.round(180*DPR) + '" style="width:210px;height:180px"></canvas>' +
+        '<div class="small muted" style="margin-top:4px">本局总积分 · 满分 100<br>（转化 × 80 ＋ 资源 × 20）× 组织系数 ' + (sc.coef!=null?('×'+sc.coef.toFixed(2)):'') + '</div></div>';
+      const anchor = body.querySelector('.panel.section') || body;
+      anchor.appendChild(box);
+      requestAnimationFrame(() => {
+        drawGauge(box.querySelector('.fx-gauge'), sc.total, sc.grade);
+        spawnConfetti();
+      });
     }catch(_){ }
   };
 }

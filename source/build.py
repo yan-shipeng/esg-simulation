@@ -43,7 +43,7 @@ src_html = open('game.html', encoding='utf-8').read()
 import re as _re
 # keys whose next sibling node starts with EN punctuation (e.g. '：'->': ') —
 # padding them would render 'Wrap up : settle' instead of 'Wrap up: settle'
-NO_BOUNDARY_PAD = {'✅ 收工', '🔧 继续', '12 个人'}  # v65：'<em>12 个人</em>：…' 补空格会变成 '12 people : …'
+NO_BOUNDARY_PAD = {'✅ 收工', '🔧 继续', '12 个人'}
 sp = 0
 for k, v in list(final.items()):
     if '${' in k or '\n' in k or len(k) < 2 or k in NO_BOUNDARY_PAD:
@@ -63,16 +63,40 @@ json.dump(final, open('dict-merged.json', 'w', encoding='utf-8'), ensure_ascii=F
 # 4) coverage check against extracted list
 todo = json.load(open('to_translate_clean.json', encoding='utf-8'))
 missing = []
+# pattern 键（含 ${} 插值）的字面部分——提取器会把模板切成碎片，
+# 只要碎片是某个 pattern 键字面量的一部分，运行时就能被 pattern 翻译命中
+import re as _re
+lit_parts = []
+for k in final:
+    if '${' in k:
+        for part in _re.split(r'\$\{[^}]*\}', k):
+            if len(part.strip()) >= 2:
+                lit_parts.append(part)
+def covered_by_pattern(su):
+    return any(su in part for part in lit_parts)
+def is_noise(su):
+    s = su.strip()
+    # 提取器的结构性噪音，不是真正的用户可见字符串：
+    # 单字碎片（模板插值边界切出来的）、标签/属性残片、代码残片
+    if len(s) < 2: return True
+    if '<' in su or '>' in su: return True
+    if ';\n' in su or '//' in su or '="' in su: return True
+    if s[0] in '"\'' or s[-1] in '"\'>:': return True
+    return False
 for s in todo:
     su = unesc(s)
     if '${' in su:
         continue  # handled by patterns
-    if su not in final:
+    if su not in final and not is_noise(su) and not covered_by_pattern(su):
         missing.append(su)
 print('static strings missing translation:', len(missing))
 with open('missing.txt', 'w', encoding='utf-8') as f:
     for m in missing:
         f.write(m.replace('\n', '\\n') + '\n')
+# v154：漏译升级为构建失败——警告会被无视，失败不会
+if missing:
+    print('BUILD FAILED: untranslated user-visible strings above')
+    sys.exit(1)
 
 # 5) emit final HTML
 src = open('game.html', encoding='utf-8').read()
@@ -127,10 +151,10 @@ css = '''
     /* v114：Georgia reads smaller than Noto Sans — bump base sizes directly.
        (v113 used body{zoom:1.05}; Chromium repaints the whole zoomed layer on every
        hover transition frame → severe hover jank on the decision screen. Reverted.) */
-    html[lang="en"] body{font-size:17px}
-    html[lang="en"] .small{font-size:14px}
-    html[lang="en"] .btn{font-size:15px}
-    html[lang="en"] .target{font-size:14px}
+    html[lang="en"] body{font-size:18px}
+    html[lang="en"] .small{font-size:15.5px}
+    html[lang="en"] .btn{font-size:16px}
+    html[lang="en"] .target{font-size:15px}
     html[lang="en"] .impact-table th{white-space:normal}
     html[lang="en"] .lb-table th{white-space:normal}
     html[lang="en"] .modal-links button{white-space:normal}
@@ -140,36 +164,59 @@ css = '''
     /* i18n toggle button — v119: sits in the top bar next to the other actions, not floating */
     #langToggleBtn{position:static;padding:6px 12px;border-radius:9px;
       border:1px solid rgba(255,255,255,.18);background:rgba(13,30,42,.92);color:#d8eef4;
-      font:600 12px 'Noto Sans SC',sans-serif;cursor:pointer;transition:all .18s ease;white-space:nowrap}
-    #langToggleBtn:hover{border-color:#0d8b96;background:rgba(13,139,150,.3);color:#fff}
+      font:600 13.5px 'Noto Sans SC',sans-serif;cursor:pointer;transition:all .18s ease;white-space:nowrap}
+    #langToggleBtn:hover{border-color:#2f9e5f;background:rgba(47,158,95,.3);color:#fff}
     /* leaderboard button — v119: same top-bar treatment */
     #lbBtn{position:static;padding:6px 12px;border-radius:9px;
       border:1px solid rgba(255,255,255,.18);background:rgba(13,30,42,.92);color:#d8eef4;
-      font:600 12px 'Noto Sans SC',sans-serif;cursor:pointer;transition:all .18s ease;white-space:nowrap}
-    #lbBtn:hover{border-color:#0d8b96;background:rgba(13,139,150,.3);color:#fff}
+      font:600 13.5px 'Noto Sans SC',sans-serif;cursor:pointer;transition:all .18s ease;white-space:nowrap}
+    #lbBtn:hover{border-color:#2f9e5f;background:rgba(47,158,95,.3);color:#fff}
     /* leaderboard modal */
     #lbOverlay{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;
       background:rgba(4,10,16,.66);backdrop-filter:blur(4px)}
     #lbOverlay.open{display:flex}
-    .lb-panel{width:min(680px,92vw);max-height:82vh;overflow:auto;background:#0e2230;
+    .lb-panel{width:min(880px,94vw);max-height:84vh;overflow:auto;background:#0e2230;
       border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px 20px;color:#d8eef4;
-      font:14px 'Noto Sans SC',sans-serif;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+      font:15.5px 'Noto Sans SC',sans-serif;box-shadow:0 18px 60px rgba(0,0,0,.5)}
     .lb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
     .lb-title{font-size:17px;font-weight:700}
     .lb-close{background:none;border:none;color:#9db8c4;font-size:18px;cursor:pointer;padding:2px 6px}
     .lb-close:hover{color:#fff}
     .lb-status{color:#8fb2c2;font-size:12.5px;margin:4px 0 8px}
-    .lb-table{width:100%;border-collapse:collapse;font-size:13.5px}
+    .lb-table{width:100%;border-collapse:collapse;font-size:15px}
     .lb-table th{text-align:left;padding:7px 9px;color:#8fb2c2;border-bottom:1px solid rgba(255,255,255,.12);
       white-space:nowrap;font-weight:600}
     .lb-table td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.06)}
     .lb-table tr.lb-me td{background:rgba(90,184,74,.15)}
     .lb-empty{color:#8fb2c2;text-align:center;padding:16px}
     .lb-foot{margin-top:10px;color:#9fc6d8;font-size:13px}
+    .lb-step-btn{padding:4px 10px;border-radius:8px;border:1px solid rgba(62,207,154,.45);background:rgba(47,158,95,.18);color:#c8f7dc;font:700 13px 'Noto Sans SC',sans-serif;cursor:pointer;white-space:nowrap}
+    .lb-step-btn:hover{background:rgba(47,158,95,.35);color:#fff}
+    .lb-step-btn.lb-step-dim{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#8fb2c2}
+    #lbStepsOverlay{position:fixed;inset:0;z-index:100020;display:none;align-items:center;justify-content:center;background:rgba(3,9,14,.76);backdrop-filter:blur(4px);padding:16px}
+    #lbStepsOverlay.open{display:flex}
+    .lbs-panel{width:min(760px,94vw);max-height:84vh;display:flex;flex-direction:column;background:#0e2230;border:1px solid rgba(62,207,154,.4);border-radius:16px;padding:18px 20px;color:#eef8fc;font:15px 'Noto Sans SC',sans-serif;box-shadow:0 22px 70px rgba(0,0,0,.65)}
+    .lbs-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .lbs-title{font-size:17px;font-weight:800;color:#fff}
+    .lbs-body{flex:1;overflow:auto;padding:12px 0;min-height:0}
+    .lbs-list{display:flex;flex-direction:column;gap:8px}
+    .lbs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+    .lbs-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+    .lbs-round{flex:0 0 auto;padding:3px 9px;border-radius:999px;background:rgba(47,158,95,.22);border:1px solid rgba(62,207,220,.4);color:#7ce8f5;font-size:12.5px;font-weight:800}
+    .lbs-act{min-width:0}
+    .lbs-act b{font-size:15.5px;color:#fff}
+    .lbs-targets{font-size:13.5px;color:#9fc2d2;margin-top:2px}
+    .lbs-chips{display:flex;gap:6px;flex-wrap:wrap}
+    .lbs-chip{padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.07);color:#d8eef4}
+    .lbs-chip.good{background:rgba(90,184,74,.18);color:#8ef0a8}
+    .lbs-chip.bad{background:rgba(224,80,104,.18);color:#ff8a9a}
+    .lbs-empty{padding:24px 12px;text-align:center;color:#9fc2d2;font-size:15px;line-height:1.7}
+    .lbs-foot{padding-top:10px;border-top:1px solid rgba(255,255,255,.1);text-align:right}
+    .lbs-close-btn{padding:8px 20px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:700 14.5px 'Noto Sans SC',sans-serif;cursor:pointer}
     /* toast */
     #lbToast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);z-index:100001;
-      background:rgba(13,30,42,.95);border:1px solid rgba(13,139,150,.5);color:#d8eef4;padding:10px 18px;
-      border-radius:10px;font:600 13.5px 'Noto Sans SC',sans-serif;opacity:0;pointer-events:none;
+      background:rgba(13,30,42,.95);border:1px solid rgba(47,158,95,.5);color:#d8eef4;padding:10px 18px;
+      border-radius:10px;font:600 15px 'Noto Sans SC',sans-serif;opacity:0;pointer-events:none;
       transition:all .25s ease;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center}
     #lbToast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 '''
@@ -179,16 +226,10 @@ data_js += 'Object.assign(window.__ZH_EN_SRC__||{}, window.__I18N_DICT__);\n'
 # engine references __ZH_EN_SRC__ created inside its own scope; simplest: load dict first, engine reads it
 inject = '<style>' + css + '</style>\n'
 inject += '<script>\n/* i18n dictionary */\n'
-# v57：这些词只做「整串匹配」，不能当片段去替换长句里的字眼。
-# 它们是结果页「过程细节」「教练提示」里反复出现的常用短语，一旦当片段处理，
-# 长中文句会被翻成半中半英（例：'先把几个人谈下来，再谈规矩。' → '…谈下来谈规矩。'；
-# '近 3 回合你碰了 7 个人' → '近 3你碰了 7 个人'）。
 inject += 'window.__I18N_EXACT_ONLY__ = ' + json.dumps([
   '姓名','角色','版本','导出时间','回合数','完全配合人数','达标线','之后的选择','本局总积分','还没决定',
   '非常成功','超额渗透','阶段达标','部分转化','未能达标',
-  '回合','私交','谈下来','谈规矩','把话','火力','说服度','扩散','阈值','偏好','背书','阻力',
-  # v65：层级名只整串匹配——「上级」会撞进「新上级」「原上级」这类已有词条的长句里
-  '上级','同级','下级','高层','中层','前线'
+  'ESG模拟','ESG 模拟','配合','转化','决策','日志','抗拒','阻力者','换动作','已探完','已访完','回合','私交','谈下来','谈规矩','把话','火力','说服度','扩散','阈值','偏好','背书','阻力','上级','同级','下级','高层','中层','前线'
 ]) + ';\n'
 inject += data_js + '</script>\n'
 # patch engine: make it use the preloaded dict
@@ -210,3 +251,20 @@ out = src.replace('</head>', font_link + '\n</head>')
 out = out.replace('</body>', inject + '</body>')
 open('game_i18n.html', 'w', encoding='utf-8').write(out)
 print('game_i18n.html bytes:', len(out.encode('utf-8')))
+
+# === v212 生产包：剥离服务端机制（防抄袭）+ 注入会话 API 地址 ===
+# game_i18n.html 保持完整本地机制（开发/测试用）；生产包只带渲染壳 + 远程结算
+from prod_strip import prod_strip
+prod_src, removed = prod_strip(src)
+inject_prod = inject + '<script>\n/* v212 服务端权威模式 */\nwindow.__API_BASE__ = ' + json.dumps(lb_base) + ';\n</script>\n'
+prod_out = prod_src.replace('</head>', font_link + '\n</head>')
+prod_out = prod_out.replace('</body>', inject_prod + '</body>')
+open('game_prod.html', 'w', encoding='utf-8').write(prod_out)
+print('game_prod.html bytes:', len(prod_out.encode('utf-8')), '| stripped:', len(removed))
+
+# 提取主脚本供 mechanics.js 本地测试
+import re as _re_ms
+_ms = _re_ms.findall(r'<script>([\s\S]*?)</script>', src)
+if _ms:
+    open('game_main_script.js', 'w', encoding='utf-8').write(max(_ms, key=len))
+    print('game_main_script.js bytes:', len(max(_ms, key=len).encode('utf-8')))
