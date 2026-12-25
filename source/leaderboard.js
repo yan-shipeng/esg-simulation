@@ -9,6 +9,8 @@ if(window.__LEADERBOARD_LOADED__) return; window.__LEADERBOARD_LOADED__ = true;
 const API_BASE = window.__LEADERBOARD_API_BASE__ || '';
 const API_QS   = window.__LEADERBOARD_API_QS__ || '';
 const COURSE_ID = window.__LEADERBOARD_COURSE_ID__ || 'esg';
+const SINCE_ISO = '2026-12-31T16:00:00Z';
+const SINCE_TS  = Date.parse('2027-01-01T00:00:00+08:00');
 
 if(!API_BASE) return;   // backend URL not configured yet — module stays inert
 
@@ -222,10 +224,10 @@ async function loadBoard(){
   status.textContent = '加载中…';
   body.innerHTML = ''; foot.textContent = '';
   try{
-    const r = await req('GET', '/api/leaderboard?limit=100&courseId=' + encodeURIComponent(COURSE_ID));
+    const r = await req('GET', '/api/leaderboard?limit=100&since=' + encodeURIComponent(SINCE_ISO) + '&courseId=' + encodeURIComponent(COURSE_ID));
     if(!r.ok) throw new Error('http ' + r.status);
     const data = await r.json();
-    const filtered = data.entries || [];
+    const filtered = (data.entries || []).filter(e => e && e.createdAt && Date.parse(e.createdAt) >= SINCE_TS);
     _lastBoardEntries = filtered;
     const rows = filtered.map((e, idx) => {
       const hasSteps = (Array.isArray(e.steps) && e.steps.length) || !!findLocalRunSteps(e);
@@ -238,19 +240,20 @@ async function loadBoard(){
       '<td>' + fmtDateCST(e.createdAt) + '</td>' +
       '<td><button type="button" class="lb-step-btn' + (hasSteps ? '' : ' lb-step-dim') + '" data-idx="' + idx + '">📋 步骤</button></td></tr>';
     }).join('');
-    body.innerHTML = rows || '<tr><td colspan="9" class="lb-empty">还没有成绩，来做第一个上榜的人</td></tr>';
+    body.innerHTML = rows || '<tr><td colspan="9" class="lb-empty">2027-01-01 起还没有成绩，来做第一个上榜的人</td></tr>';
     body.querySelectorAll('.lb-step-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const item = _lastBoardEntries[+btn.dataset.idx];
         if(item) openStepsModal(item);
       });
     });
-    status.textContent = '共 ' + (data.total || filtered.length) + ' 条成绩';
+    status.textContent = '2027-01-01 起共 ' + filtered.length + ' 条成绩';
   }catch(err){
     status.textContent = '排行榜服务暂不可用（后端未发布或网络异常）';
   }
+  if(!_lastBoardEntries.length) return;
   try{
-    const r2 = await req('GET', '/api/players/' + encodeURIComponent(playerId()) + '/best?courseId=' + encodeURIComponent(COURSE_ID));
+    const r2 = await req('GET', '/api/players/' + encodeURIComponent(playerId()) + '/best?courseId=' + encodeURIComponent(COURSE_ID) + '&since=' + encodeURIComponent(SINCE_ISO));
     if(r2.ok){
       const b = await r2.json();
       if(b && b.best != null) foot.textContent = '你的最好成绩：' + b.best + ' 分（第 ' + b.bestRank + ' 名 · 共 ' + b.games + ' 局）';

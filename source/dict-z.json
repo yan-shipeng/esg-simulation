@@ -1733,5 +1733,7 @@
   "🌱 早期大课：还没有人做成，但方向讲清了，全员各得启动推力。这是公开课堂最划算的时机。": "🌱 Early open lecture: nobody has converted yet, but the direction is clear — everyone gets an initial push. Best time for an open lecture.",
   "🎛️ ESG 转型负责人": "🎛️ ESG Transition Lead",
   "👆 请先点击 1 位要调整汇报线的人物": "👆 Click 1 person whose reporting line you want to adjust",
-  "💡 你还没摸清他的口味：这一下沟通偏好撞没撞上，全凭运气——先做一次「ESG 访谈」，再决定用什么工具推他。": "💡 You haven't uncovered his preferences yet — hitting the right communication style is pure luck. Run an \"ESG Interview\" first."
+  "💡 你还没摸清他的口味：这一下沟通偏好撞没撞上，全凭运气——先做一次「ESG 访谈」，再决定用什么工具推他。": "💡 You haven't uncovered his preferences yet — hitting the right communication style is pure luck. Run an \"ESG Interview\" first.",
+  "2027-01-01 起共 ${a} 条成绩": "${a} record(s) since 2027-01-01",
+  "2027-01-01 起还没有成绩，来做第一个上榜的人": "No records since 2027-01-01 yet — be the first on the board!"
 }
